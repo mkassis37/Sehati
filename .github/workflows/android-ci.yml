@@ -45,6 +45,16 @@ jobs:
       - name: Run unit tests
         run: gradle --no-daemon testDebugUnitTest
 
+      - name: Print unit test failure details
+        if: always()
+        run: |
+          for report in app/build/test-results/testDebugUnitTest/TEST-*.xml; do
+            if [ -f "$report" ]; then
+              echo "===== $report ====="
+              grep -E '<failure|<error|<testcase' "$report" || true
+            fi
+          done
+
       - name: Upload unit test reports (including failures)
         if: always()
         uses: actions/upload-artifact@v4

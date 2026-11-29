@@ -43,7 +43,7 @@ class LabOcrLayoutTest {
                 LabOcrToken("طبيعية", 180, 50, 235, 66)
             )
         )
-        assertEquals("Ferritin\t37.9\nطبيعية\tملاحظة", output)
+        assertEquals("Ferritin\t37.9\nملاحظة طبيعية", output)
     }
 
     @Test

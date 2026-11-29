@@ -19,7 +19,8 @@ internal fun reportRecords(
     return buildList {
         add(ReportRecord(ReportSection.PROFILE, "", combine(
             "الميلاد" to member.dateOfBirth, "الجنس" to member.sex, "فصيلة الدم" to member.bloodGroup,
-            "ملاحظات طبية" to member.medicalNotes, "معلومات إضافية" to member.additionalInfo
+            "رقم التواصل" to member.phone, "ملاحظات طبية" to member.medicalNotes,
+            "معلومات إضافية" to member.additionalInfo
         ).ifBlank { "لا توجد تفاصيل إضافية." }))
         allergies.filter { it.memberId == owner }.forEach {
             add(ReportRecord(ReportSection.ALLERGIES, reportDate(it.createdAt),

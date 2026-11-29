@@ -1,5 +1,6 @@
 package com.mkassis37.sehati.reports
 
+import android.content.ClipData
 import android.content.Intent
 import android.os.Bundle
 import android.os.CancellationSignal
@@ -86,8 +87,12 @@ internal fun rememberMedicalReportActions(): MedicalReportActions {
                     unsharedFile = file
                     currentCoroutineContext().ensureActive()
                     val uri = FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
-                    val send = Intent(Intent.ACTION_SEND).setType("application/pdf")
-                        .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "application/pdf"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        clipData = ClipData.newUri(context.contentResolver, "التقرير الطبي من صحتي", uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
                     context.startActivity(Intent.createChooser(send, "مشاركة التقرير الطبي"))
                     unsharedFile = null
                 } catch (cancelled: CancellationException) {
@@ -154,6 +159,9 @@ internal fun MedicalReportScreen(
     var preview by remember { mutableStateOf<ReportDraft?>(null) }
     val draft = preview
     val validDates = from.isEmpty() || until.isEmpty() || from <= until
+    val includedSections = type.sections.filter { it.name !in omitted }.toSet()
+    val canCreateReport = validDates && includedSections.isNotEmpty()
+    fun createDraft() = prepareReport(person, type, from, until, includedSections, records)
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (draft == null) {
             item {
@@ -178,11 +186,26 @@ internal fun MedicalReportScreen(
                         })
                     }
                 }
-                val included = type.sections.filter { it.name !in omitted }.toSet()
+                Text(
+                    "يمكنك إنشاء ملف PDF مباشرةً لمشاركته مع الطبيب أو المستشفى، أو حفظه على الجهاز.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Button(
-                    enabled = validDates && included.isNotEmpty(),
-                    onClick = { preview = prepareReport(person, type, from, until, included, records) }
-                ) { Text("معاينة التقرير") }
+                    enabled = canCreateReport,
+                    onClick = { actions.share(createDraft()) },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("إنشاء PDF ومشاركته مع جهة طبية") }
+                OutlinedButton(
+                    enabled = canCreateReport,
+                    onClick = { actions.save(createDraft()) },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("إنشاء PDF وحفظه على الجهاز") }
+                TextButton(
+                    enabled = canCreateReport,
+                    onClick = { preview = createDraft() },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("معاينة التقرير قبل إنشائه") }
             }
         } else {
             item {

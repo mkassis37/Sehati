@@ -9,13 +9,13 @@ Privacy: all benchmark inputs must be synthetic or public non-identifying sample
 Do not add PaddleOCR's Android SDK to the production app yet.
 
 Why:
-- The official Android SDK is a real on-device ONNX Runtime pipeline with text boxes, confidence scores, timings, and a separable SDK module.
-- The current official Android deployment guide documents PP-OCRv6 Android assets and PP-OCRv5 mobile assets. It does not document an Arabic recognition model for that Android SDK release.
-- PaddleOCR's documented Arabic recognizer is the older `arabic_PP-OCRv3_mobile_rec`, not PP-OCRv5/v6. The model list reports 73.55 average recognition accuracy on its benchmark and 17.3 MB in one current module table (an older model-list page reports 9.6 MB, so the exact converted asset size must be measured from the selected download).
-- PP-StructureV3 supports Arabic in its language appendix and provides layout/table/multicolumn processing, but its default recognizer is not Arabic. Its documented table-recognition modules do not establish Arabic clinical-table accuracy or an Android offline bundle for Arabic.
+- The official Android SDK is a real on-device ONNX Runtime pipeline with text boxes, confidence scores, timings, and a separable SDK module. It accepts explicit asset paths for the detection ONNX, recognition ONNX, and recognition dictionary/config.
+- Important new finding (checked 2026-11-29): PaddleOCR now publishes `arabic_PP-OCRv5_mobile_rec`, with Arabic, Persian, Uyghur, Urdu, Pashto, Kurdish, Sindhi, Balochi, and English listed as supported scripts/languages. The model catalog reports 81.27 average recognition accuracy and 7.6 MB size for this recognizer. This supersedes the older PP-OCRv3-only Arabic assessment.
+- The current Android deployment guide lists PP-OCRv5_mobile alongside the PP-OCRv6 ONNX mobile models, but does not explicitly state that the Arabic PP-OCRv5 recognition artifact is distributed as a ready-to-use ONNX pair. The Arabic recognizer has an official YAML training/config file and dictionary; we must verify/export the inference artifact to ONNX and confirm its input shape, normalization, CTC output, and dictionary exactly match the Android SDK before integration.
+- PP-StructureV3 lists Arabic in its general language appendix, but its version-to-language mapping lists Arabic under PP-OCRv3, not PP-OCRv5. Do not infer that the full PP-StructureV3 Arabic table pipeline uses the newer Arabic PP-OCRv5 recognizer without an explicit compatible pipeline test.
 - The SDK example uses ONNX Runtime 1.21.1 and OpenCV 4.5.3, while Sehati already uses OpenCV 4.14.0. Adding the demo dependency as-is risks duplicate/native ABI conflicts and an unnecessary downgrade. Any integration must first prove compatibility without changing the existing OpenCV, SQLCipher, camera, or signing setup.
 
-Therefore PaddleOCR is a strong isolated research candidate, not a production-ready drop-in replacement. Keep the existing Tesseract Arabic + ML Kit Latin pipeline as the baseline until an Arabic-compatible detector/recognizer pair and table strategy pass the same-device corpus.
+Therefore PaddleOCR is now the leading on-device Arabic OCR prototype candidate, but still not a production-ready drop-in replacement. Keep the existing Tesseract Arabic + ML Kit Latin pipeline as the baseline until the Arabic PP-OCRv5 ONNX pair, detection model, table/layout strategy, and same-device corpus all pass.
 
 ## Candidate comparison
 
@@ -24,9 +24,19 @@ Therefore PaddleOCR is a strong isolated research candidate, not a production-re
 | PDFBox Android (already used) | Extracts positioned text from text-based PDFs; preserves source coordinates | Cannot OCR scanned pages; PDF reading order can be irregular | Keep for digital PDFs |
 | Tesseract 4 Android + Arabic traineddata (already used) | Offline Arabic OCR; hOCR word boxes can preserve geometry | Recognition quality varies with scan quality/fonts; does not understand lab table semantics | Keep as Arabic baseline |
 | Google ML Kit Text Recognition Latin (already used) | On-device Latin/number recognition with element boxes | Latin script recognizer is not an Arabic recognizer | Keep for Latin/digits baseline |
-| PaddleOCR Android SDK | Official Android ONNX SDK, detection + recognition, confidence, boxes, performance timings | Current Android guide's documented models do not establish Arabic support; Arabic PP-OCRv3 model is a separate older model and must be checked for ONNX conversion/API compatibility | Prototype only |
-| PP-StructureV3 | Layout analysis, table structure, multi-column reading order, Markdown output; Arabic is listed as a supported OCR language | Main documented integration is Python/pipeline; Arabic table structure and on-device Android deployment are not proven by the docs | Offline reference benchmark / future conversion candidate |
-| Tabula Java | Extracts tables from text-based PDFs | Not OCR; poor fit for scanned PDFs and Android runtime needs separate compatibility testing | Optional PDF-only comparator, not production dependency |
+| PaddleOCR Android SDK + Arabic PP-OCRv5 mobile recognizer | Official Android ONNX SDK; Arabic PP-OCRv5 recognizer is listed at 81.27 average model accuracy and 7.6 MB | Must prove Arabic model export/ONNX compatibility, detector pairing, and dictionary consistency; OpenCV native version conflict must be resolved in the spike | First on-device prototype candidate |
+| PP-StructureV3 / Docling TableFormer | Layout detection and table row/column/cell structure; Docling can combine OCR backends (Tesseract, EasyOCR, RapidOCR, Surya) with table structure extraction | Python/document pipeline rather than a ready Android runtime; Arabic tables need corpus-specific validation | Offline benchmark/reference, not Android dependency |
+| Surya OCR | OCR, layout analysis, reading order and table recognition across many languages; current repo publishes Arabic benchmark results | Large model/runtime profile and not a ready Android SDK; its repository benchmark is not clinical-report accuracy | Desktop/server comparator only |
+| Tabula Java / Camelot | PDF-only table extraction; lattice for ruled lines, stream for whitespace-separated cells; Camelot adds network/hybrid/ML strategies | Text-based PDF only for the core parsers; not an OCR engine and needs separate Android compatibility work | Offline PDF layout comparator, not production dependency |
+| OpenAI Platform Responses API | Can pass PDFs with both text extraction and rendered page images; Structured Outputs can constrain responses to a strict JSON schema | Cloud API, needs internet and server-side key handling; medical reports leave the device and default API data controls include abuse-monitoring retention | Optional user-consented cloud comparison only; not default/offline path |
+
+## Root-cause analysis of current 15 failing tests (2026-11-29)
+
+The #495 CI XML report shows 15 assertion failures, all in LabReportParserTest. They are candidate-count mismatches (for example expected 3 but received 7, expected 2 but received 4, and expected 3 but received 9), while debug compilation and Android lint passed. This is not evidence of 15 independent OCR-model recognition faults.
+
+Source inspection found that the parser first tries a header-aware or conservative delimited/vertical-table path, then independently runs several inline regex parsers over all lines, and finally runs a separate tab-delimited parser. The fallback loops were not mutually exclusive and did not skip lines already consumed by a table parser. One physical row could therefore be interpreted again by another fallback with a slightly different inferred test name/unit/reference, creating extra candidates.
+
+A correction was committed to PR #12 at `db4afdcff598f7c4c6c6af3dd423ec284e35e957`: fallback parsing is now exclusive per source line, ordered from specific patterns (prefix flags, microscopy ranges, comparator rows) to general rows, and it skips lines already consumed by the structured parser. The next CI run must verify this hypothesis; no test has been deleted or weakened. If any failures remain, inspect the new XML values and fix the distinct parser rule rather than loosening expected counts.
 
 ## Target architecture
 
@@ -95,10 +105,11 @@ Hard safety gates:
 
 ### Phase B — independent engine prototype
 1. Download candidate model assets only from official release/model links and record exact version, SHA-256, license, and size.
-2. Verify whether the Arabic PP-OCRv3 recognition model is compatible with the current Android ONNX SDK's model input/output, dictionary YAML, and detection model. Do not assume compatibility from the language name alone.
-3. Prototype the SDK in this separate branch/module, not in the main app dependency graph.
-4. If dependency conflicts arise with OpenCV 4.14.0 or native libraries, stop and resolve in the prototype; do not downgrade production OpenCV.
-5. Run identical synthetic/public page fixtures through baseline and candidate on the same device.
+2. Acquire official `arabic_PP-OCRv5_mobile_rec` and its dictionary/config; verify license, exact archive SHA-256, actual compressed/uncompressed sizes, and whether the published inference artifact is ONNX or Paddle-native.
+3. If needed, export/convert the Arabic recognizer to ONNX using the official Paddle export/conversion path. Compare tensor input dimensions, normalization, output shape, CTC decoding, and dictionary ordering against the Android SDK. Pair it with a detector that can reliably locate Arabic/Latin lab lines.
+4. Prototype the SDK in this separate branch/module, not in the main app dependency graph.
+5. If dependency conflicts arise with OpenCV 4.14.0 or native libraries, stop and resolve in the prototype; do not downgrade production OpenCV.
+6. Run identical synthetic/public page fixtures through baseline and candidate on the same device.
 
 ### Phase C — layout/table evaluation
 1. Compare PP-StructureV3 output against PDFBox coordinates and the current hOCR/ML Kit geometry.
@@ -121,8 +132,17 @@ Hard safety gates:
 - PaddleOCR Android deployment: https://www.paddleocr.ai/latest/en/version3.x/inference_deployment/cross_platform/android_deployment.html
 - PaddleOCR PP-StructureV3 usage and supported languages: https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/pipeline_usage/PP-StructureV3.en.md
 - PaddleOCR PP-StructureV3 introduction: https://www.paddleocr.ai/main/en/version3.x/algorithm/PP-StructureV3/PP-StructureV3.html
-- PaddleOCR text recognition model list: https://www.paddleocr.ai/main/en/version3.x/module_usage/text_recognition.html
+- PaddleOCR current text recognition model list (includes arabic_PP-OCRv5_mobile_rec): https://www.paddleocr.ai/latest/en/version3.x/module_usage/text_recognition.html
+- PaddleOCR PP-OCRv5 multilingual model list: https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/algorithm/PP-OCRv5/PP-OCRv5_multi_languages.en.md
+- PaddleOCR Arabic PP-OCRv5 config: https://github.com/PaddlePaddle/PaddleOCR/blob/main/configs/rec/PP-OCRv5/multi_language/arabic_PP-OCRv5_mobile_rec.yaml
 - PaddleOCR Android SDK source: https://github.com/PaddlePaddle/PaddleOCR/tree/main/deploy/ppocr-android
+- Docling model catalog and pipeline options: https://docling-project.github.io/docling/usage/model_catalog/ and https://docling-project.github.io/docling/reference/pipeline_options/
+- Surya OCR: https://github.com/datalab-to/surya
+- Camelot PDF table extraction: https://camelot-py.readthedocs.io/en/stable/
+- OpenAI Responses PDF file inputs: https://developers.openai.com/api/docs/guides/file-inputs
+- OpenAI Structured Outputs: https://developers.openai.com/api/docs/guides/structured-outputs
+- OpenAI API data controls: https://developers.openai.com/api/docs/guides/your-data
+- OpenAI API key security: https://developers.openai.com/api/reference/overview
 - Tesseract: https://github.com/tesseract-ocr/tesseract
 - Tabula Java: https://github.com/tabulapdf/tabula-java
 - LOINC: https://loinc.org/
@@ -134,6 +154,9 @@ Hard safety gates:
 - Source inspection confirms Sehati already uses PDFBox Android, Tesseract4Android with local Arabic traineddata, and ML Kit Latin text recognition.
 - Source inspection confirms the current OCR flow is local and returns word/element geometry for the two OCR streams.
 - Source inspection confirms the app uses OpenCV 4.14.0; PaddleOCR's official Android SDK sample declares OpenCV 4.5.3 and ONNX Runtime 1.21.1.
-- Public documentation supports PP-StructureV3 Arabic OCR language selection, but this does not prove Arabic table structure accuracy or an offline Android Arabic model bundle.
+- Current public documentation lists arabic_PP-OCRv5_mobile_rec (81.27 average model accuracy; 7.6 MB) and lists Arabic as a supported language. These are vendor model-catalog metrics, not accuracy on Sehati's medical-report corpus.
+- The official Android deployment page provides an ONNX SDK and PP-OCRv5 mobile model integration path, but Arabic-specific ONNX pairing/decoding compatibility still needs proof.
+- Docling offers pluggable OCR backends and TableFormer table-structure extraction; it is a benchmark reference, not an Android dependency.
+- OpenAI Responses can inspect PDF text plus page images and return schema-constrained JSON, but this is a cloud path; do not send medical PDFs by default. Keep it strictly optional and user-consented if ever evaluated.
 - No Paddle model has yet been downloaded, converted, run against Sehati reports, or integrated.
 - No real-world OCR accuracy claim is made until the benchmark and device runs are completed.

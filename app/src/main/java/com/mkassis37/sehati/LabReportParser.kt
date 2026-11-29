@@ -353,67 +353,90 @@ object LabReportParser {
             """^(.+?)\s+(<=?|>=?)\s*([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s+((?:[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)\s*[-–]\s*[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))|(?:<=?|>=?)\s*[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))$"""
         )
 
-        lines.forEach { line ->
+        // Fallback parsing is deliberately exclusive: a source line is
+        // interpreted by at most one layout strategy. Previously each regex
+        // was run independently over every line, so one table row could be
+        // emitted several times with slightly different guessed fields.
+        lines.forEachIndexed { lineIndex, line ->
+            if (lineIndex in consumedTableLines) return@forEachIndexed
+
             inlinePrefixFlagResult.matchEntire(line)?.let { match ->
                 val (refValue, unitFromReference) = splitReferenceUnit(match.groupValues[5])
-                add(match.groupValues[1], match.groupValues[3], refValue,
-                    match.groupValues[4].ifBlank { unitFromReference.orEmpty() }, line, match.groupValues[2])
+                add(
+                    match.groupValues[1],
+                    match.groupValues[3],
+                    refValue,
+                    match.groupValues[4].ifBlank { unitFromReference.orEmpty() },
+                    line,
+                    match.groupValues[2]
+                )
+                consumedTableLines += lineIndex
+                return@forEachIndexed
             }
-            resultUnitReference.matchEntire(line)?.let { match ->
-                val (refValue, unitFromReference) = splitReferenceUnit(match.groupValues[5])
-                add(match.groupValues[1], match.groupValues[2] + match.groupValues[3],
-                    refValue, match.groupValues[4].ifBlank { unitFromReference.orEmpty() }, line)
-            }
+
             microscopyRangeRow.matchEntire(line)?.let { match ->
                 val unit = match.groupValues[4].takeIf { it.isNotBlank() }?.let { "/$it" }.orEmpty()
                 add(match.groupValues[1], match.groupValues[2], match.groupValues[3], unit, line)
+                consumedTableLines += lineIndex
+                return@forEachIndexed
             }
+
             comparatorResultRow.matchEntire(line)?.let { match ->
-                add(match.groupValues[1], match.groupValues[2] + match.groupValues[3],
-                    match.groupValues[4], "", line)
+                add(
+                    match.groupValues[1],
+                    match.groupValues[2] + match.groupValues[3],
+                    match.groupValues[4],
+                    "",
+                    line
+                )
+                consumedTableLines += lineIndex
+                return@forEachIndexed
             }
+
+            resultUnitReference.matchEntire(line)?.let { match ->
+                val (refValue, unitFromReference) = splitReferenceUnit(match.groupValues[5])
+                add(
+                    match.groupValues[1],
+                    match.groupValues[2] + match.groupValues[3],
+                    refValue,
+                    match.groupValues[4].ifBlank { unitFromReference.orEmpty() },
+                    line
+                )
+                consumedTableLines += lineIndex
+                return@forEachIndexed
+            }
+
+            inlineUnitBeforeReference.matchEntire(line)?.let { match ->
+                add(
+                    nameRaw = match.groupValues[1],
+                    resultRaw = match.groupValues[2] + match.groupValues[3],
+                    referenceRaw = match.groupValues[5],
+                    unitRaw = match.groupValues[4],
+                    source = line
+                )
+                consumedTableLines += lineIndex
+                return@forEachIndexed
+            }
+
+            inlineRow.matchEntire(line)?.let { match ->
+                add(
+                    nameRaw = match.groupValues[1],
+                    resultRaw = match.groupValues[2] + match.groupValues[3],
+                    referenceRaw = match.groupValues[4],
+                    unitRaw = match.groupValues[5],
+                    source = line
+                )
+                consumedTableLines += lineIndex
+                return@forEachIndexed
+            }
+
             qualitativeRow.matchEntire(line)?.let { match ->
                 add(match.groupValues[1], match.groupValues[2], null, "", line)
+                consumedTableLines += lineIndex
+                return@forEachIndexed
             }
         }
 
-        // Also accept a complete row when OCR returns the table as one line.
-        lines.forEach { line ->
-            val match = inlineRow.matchEntire(line) ?: return@forEach
-            val name = match.groupValues[1]
-            val value = match.groupValues[2]
-            val flag = match.groupValues[3]
-            val ref = match.groupValues[4]
-            val unit = match.groupValues[5]
-            add(name, value + flag, ref, unit, line)
-        }
-
-        lines.forEach { line ->
-            val match = inlineUnitBeforeReference.matchEntire(line) ?: return@forEach
-            add(
-                nameRaw = match.groupValues[1],
-                resultRaw = match.groupValues[2] + match.groupValues[3],
-                referenceRaw = match.groupValues[5],
-                unitRaw = match.groupValues[4],
-                source = line
-            )
-        }
-
-        // A number of laboratory exports use tab-separated columns in the order
-        // Test | Result | Unit | Reference, rather than the order used above.
-        lines.forEach { line ->
-            val cells = line.split('\t').map(String::trim).filter(String::isNotEmpty)
-            if (cells.size < 2) return@forEach
-            val resultIndex = cells.indexOfFirst { numericResult.matches(it) || it.lowercase() in qualitativeValues }
-            if (resultIndex <= 0) return@forEach
-            val name = cells.take(resultIndex).joinToString(" ")
-            val result = cells[resultIndex]
-            val tail = cells.drop(resultIndex + 1)
-            val referenceCell = tail.firstOrNull { reference(it) != null }
-            val unit = if (result.lowercase() in qualitativeValues) "" else
-                tail.firstOrNull { it != referenceCell && it.length <= 24 }.orEmpty()
-            add(name, result, referenceCell, unit, line)
-        }
         return found.values.toList()
     }
  

@@ -21,7 +21,7 @@ class LabOcrLayoutTest {
     }
 
     @Test
-    fun mergesArabicAndLatinWordsInPositionOrderAndKeepsColumnSeparators() {
+    fun keepsEnglishRowsEnglishWhenArabicEngineMisreadsTheSameLine() {
         val tokens = listOf(
             LabOcrToken("HbA1c", 180, 10, 220, 26),
             LabOcrToken("5.6", 120, 10, 145, 26),
@@ -30,7 +30,20 @@ class LabOcrLayoutTest {
             LabOcrToken("4.0-5.7", 5, 10, 52, 26)
         )
         val output = mergeLabOcrTokens(tokens)
-        assertEquals("الهيموغلوبين\tHbA1c\t5.6\t%\t4.0-5.7", output)
+        assertEquals("4.0-5.7\\t%\\t5.6\\tHbA1c", output)
+    }
+
+    @Test
+    fun retainsArabicCommentsWhenTheyOccupyTheirOwnVisualRow() {
+        val output = mergeLabOcrTokens(
+            listOf(
+                LabOcrToken("Ferritin", 10, 10, 70, 26),
+                LabOcrToken("37.9", 110, 10, 145, 26),
+                LabOcrToken("ملاحظة", 250, 50, 300, 66),
+                LabOcrToken("طبيعية", 180, 50, 235, 66)
+            )
+        )
+        assertEquals("Ferritin\\t37.9\\nطبيعية\\tملاحظة", output)
     }
 
     @Test

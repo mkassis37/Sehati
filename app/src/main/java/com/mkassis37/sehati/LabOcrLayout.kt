@@ -1,7 +1,6 @@
 package com.mkassis37.sehati
 
 import com.google.mlkit.vision.text.Text
-import java.util.Locale
 
 internal data class LabOcrToken(
     val text: String,
@@ -76,14 +75,17 @@ internal fun mergeLabOcrTokens(tokens: List<LabOcrToken>): String {
 
     return rows.sortedBy { row -> row.map { it.centerY }.average() }.joinToString("\n") { row ->
         val arabicTokens = row.filter { it.isArabic }
-        val rowMidpoint = row.map { (it.left + it.right) / 2f }.average().toFloat()
-        val arabicMidpoint = arabicTokens.takeIf { it.isNotEmpty() }
-            ?.map { (it.left + it.right) / 2f }?.average()?.toFloat()
-        // Infer row direction from where Arabic text sits in the table, rather
-        // than from the total number of Latin digits and unit tokens.
-        val rightToLeft = arabicMidpoint != null && arabicMidpoint > rowMidpoint
-        val ordered = if (rightToLeft) row.sortedByDescending { it.left }
-            else row.sortedBy { it.left }
+        val latinTokens = row.filterNot { it.isArabic }
+
+        // The two OCR engines may interpret the same English glyphs differently.
+        // Never splice Arabic-engine guesses into an English/Latin row: doing so
+        // corrupts test names, values and units. Arabic text on its own visual
+        // row is retained, so genuine Arabic comments remain available.
+        val rowTokens = if (latinTokens.isNotEmpty()) latinTokens else arabicTokens
+        val rightToLeft = latinTokens.isEmpty() && arabicTokens.isNotEmpty()
+        val ordered = if (rightToLeft) rowTokens.sortedByDescending { it.left }
+            else rowTokens.sortedBy { it.left }
+        if (ordered.isEmpty()) return@joinToString ""
         val typicalHeight = ordered.map { it.height }.sorted()[ordered.size / 2].coerceAtLeast(1)
         buildString {
             var previous: LabOcrToken? = null

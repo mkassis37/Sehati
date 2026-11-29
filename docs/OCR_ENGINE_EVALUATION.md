@@ -38,6 +38,17 @@ Source inspection found that the parser first tries a header-aware or conservati
 
 A correction was committed to PR #12 at `db4afdcff598f7c4c6c6af3dd423ec284e35e957`: fallback parsing is now exclusive per source line, ordered from specific patterns (prefix flags, microscopy ranges, comparator rows) to general rows, and it skips lines already consumed by the structured parser. The next CI run must verify this hypothesis; no test has been deleted or weakened. If any failures remain, inspect the new XML values and fix the distinct parser rule rather than loosening expected counts.
 
+## Cloud document-AI comparators (benchmark only; not the default app path)
+
+| Service | Documented strengths relevant to lab PDFs | Limitations / safety decision |
+|---|---|---|
+| Microsoft Azure AI Document Intelligence | Read OCR and Layout list Arabic support; Layout returns document text and table structure | Cloud processing; useful as an external quality reference only, not the offline-first default |
+| Google Cloud Document AI | Form Parser extracts OCR text, key-value pairs, tables, and checkboxes; documented for 200+ languages | Cloud processing; Google notes that key-value quality can be lower for some languages, so Arabic medical rows need independent measurement |
+| Amazon Textract | Supports tables/forms and lists Arabic within one of its language support categories | Language support differs by operation/category; verify the exact API operation before using it. Cloud processing only |
+| OpenAI Platform Responses API | PDF input processing can include extracted PDF text plus rendered page images; Structured Outputs can constrain an answer to a strict JSON schema | Schema-valid JSON is not proof that the medical data is correct. API data leaves the device; default data controls list 30-day abuse-monitoring retention for Responses/Chat Completions, with ZDR subject to eligibility/configuration. Never put an API key in an Android client. Optional user-consented comparison only |
+
+No cloud engine is enabled by this project or receives medical reports. Any future opt-in cloud experiment must be server-mediated, use a secret manager for credentials, disclose the transfer, allow cancellation, minimize/redact data, and be gated by the user's explicit action and the applicable data-retention/compliance configuration.
+
 ## Target architecture
 
 1. **Source intake** — preserve original PDF/image URI and page count; enforce current size/page limits.

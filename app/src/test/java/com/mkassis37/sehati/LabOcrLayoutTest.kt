@@ -30,7 +30,7 @@ class LabOcrLayoutTest {
             LabOcrToken("4.0-5.7", 5, 10, 52, 26)
         )
         val output = mergeLabOcrTokens(tokens)
-        assertEquals("4.0-5.7\\t%\\t5.6\\tHbA1c", output)
+        assertEquals("4.0-5.7\t%\t5.6\tHbA1c", output)
     }
 
     @Test
@@ -43,7 +43,7 @@ class LabOcrLayoutTest {
                 LabOcrToken("طبيعية", 180, 50, 235, 66)
             )
         )
-        assertEquals("Ferritin\\t37.9\\nطبيعية\\tملاحظة", output)
+        assertEquals("Ferritin\t37.9\nطبيعية\tملاحظة", output)
     }
 
     @Test

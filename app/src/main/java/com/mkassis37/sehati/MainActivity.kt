@@ -1074,12 +1074,6 @@ private fun MemberDetailsScreen(
                 Text(labCount.toString())
             }
         }
-        OutlinedButton(
-            onClick = { showDeleteConfirmation = true },
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
-        ) { Text("حذف الملف الطبي لهذا الفرد") }
-
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("ملخص الفرد", style = MaterialTheme.typography.titleLarge)
@@ -1103,6 +1097,11 @@ private fun MemberDetailsScreen(
                 }
             }
         }
+        OutlinedButton(
+            onClick = { showDeleteConfirmation = true },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+        ) { Text("حذف الملف الطبي لهذا الفرد") }
     }
     if (showDeleteConfirmation) AlertDialog(
         onDismissRequest = { showDeleteConfirmation = false },

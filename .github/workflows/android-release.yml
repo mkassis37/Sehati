@@ -79,6 +79,7 @@ jobs:
           test -x "$BUILD_TOOLS/zipalign"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
           "$BUILD_TOOLS/zipalign" -c -P 16 -v 4 "$APK"
+          bash .github/scripts/verify-16kb-native-libs.sh "$APK" app/build/outputs/bundle/release/app-release.aab
 
       - name: Prepare build artifacts
         run: |

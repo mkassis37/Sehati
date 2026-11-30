@@ -23,7 +23,6 @@ class LabOcrEnginesTest {
 
     @Test
     fun latinRecognizerExtractsSyntheticLaboratoryText() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
         val bitmap = syntheticLabBitmap("GLUCOSE 98 mg/dL")
         val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
         try {
@@ -53,7 +52,7 @@ class LabOcrEnginesTest {
         val tesseract = createArabicTesseract(context)
         try {
             tesseract.setImage(bitmap)
-            assertNotNull("Arabic Tesseract OCR returned no result object", tesseract.uTF8Text)
+            assertNotNull("Arabic Tesseract OCR returned no result object", tesseract.getUTF8Text())
         } finally {
             tesseract.recycle()
             bitmap.recycle()

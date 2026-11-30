@@ -323,7 +323,7 @@ private suspend fun recognizeLabBitmap(
     return combineLabOcr(arabic, latin)
 }
 
-private fun createArabicTesseract(context: android.content.Context): TessBaseAPI {
+internal fun createArabicTesseract(context: android.content.Context): TessBaseAPI {
     val root = File(context.filesDir, "tesseract")
     val data = File(root, "tessdata")
     if (!data.exists()) data.mkdirs()

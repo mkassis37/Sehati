@@ -269,7 +269,7 @@ private fun MedicationEditor(
                 MedicationDropdown(
                     label = "شكل الدواء",
                     selected = selectedForm,
-                    options = listOf("اختر الشكل") + medicationFormOptions,
+                    options = medicationFormOptions,
                     onSelected = { nextForm ->
                         val previousDose = currentDose()
                         selectedForm = nextForm

@@ -75,7 +75,7 @@ jobs:
           retention-days: 14
 
       - name: Run Android lint
-        if: always()
+        if: ${{ !cancelled() }}
         run: gradle --no-daemon lintDebug
 
       - name: Build Android instrumentation APK

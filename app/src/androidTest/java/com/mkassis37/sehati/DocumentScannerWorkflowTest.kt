@@ -43,7 +43,10 @@ class DocumentScannerWorkflowTest {
             composeRule.onNodeWithContentDescription("التقاط صورة").assertIsDisplayed()
             captureCurrentCameraPage()
 
-            composeRule.onNodeWithText("مراجعة وقص الصفحة").assertIsDisplayed()
+            // Assert the actual crop-screen controls; there is no separate title in this UI.
+            composeRule.onNodeWithText("أدوات المسح").assertIsDisplayed()
+            composeRule.onNodeWithText("اعتماد القص").assertIsDisplayed()
+            composeRule.onNodeWithText("صفحة كاملة").assertIsDisplayed()
             composeRule.onNodeWithText("تحسين المظهر").assertIsDisplayed().performClick()
             composeRule.onNodeWithText("أبيض وأسود").assertIsDisplayed().performClick()
             composeRule.onNodeWithText("حجم الورقة").assertIsDisplayed().performClick()

@@ -1767,6 +1767,9 @@ private fun CameraXPreview(
     val previewView = remember {
         PreviewView(context).apply {
             scaleType = PreviewView.ScaleType.FILL_CENTER
+            // TextureView keeps the preview clipped to its Compose box on Android 16.
+            // SurfaceView can draw above sibling controls on edge-to-edge windows.
+            implementationMode = PreviewView.ImplementationMode.COMPATIBLE
         }
     }
 

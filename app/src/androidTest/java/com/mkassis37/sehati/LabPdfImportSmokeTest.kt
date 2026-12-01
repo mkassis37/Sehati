@@ -30,9 +30,15 @@ class LabPdfImportSmokeTest {
                 document.addPage(page)
                 PDPageContentStream(document, page).use { stream ->
                     stream.beginText()
-                    stream.setFont(PDType1Font.HELVETICA, 16f)
-                    stream.newLineAtOffset(48f, 720f)
-                    stream.showText("Hemoglobin 11.5 L 13.2 - 16.6 g/dL")
+                    stream.setFont(PDType1Font.HELVETICA, 12f)
+                    stream.newLineAtOffset(48f, 760f)
+                    listOf(
+                        "Test Name", "Result", "Ref. Range", "Unit",
+                        "Hemoglobin", "11.5 L", "13.2 - 16.6", "g/dL"
+                    ).forEachIndexed { index, line ->
+                        if (index > 0) stream.newLineAtOffset(0f, -24f)
+                        stream.showText(line)
+                    }
                     stream.endText()
                 }
                 document.save(target)

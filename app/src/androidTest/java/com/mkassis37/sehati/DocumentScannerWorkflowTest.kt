@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.rule.GrantPermissionRule
@@ -39,6 +40,7 @@ class DocumentScannerWorkflowTest {
         val existingFiles = outputDirectory.listFiles().orEmpty().map { it.name }.toSet()
 
         try {
+            composeRule.onRoot().printToLog("document-scanner-root")
             composeRule.onNodeWithText("تصوير صفحة").assertIsDisplayed()
             captureCurrentCameraPage()
 

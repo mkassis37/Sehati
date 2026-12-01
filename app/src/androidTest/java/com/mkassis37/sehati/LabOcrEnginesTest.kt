@@ -9,6 +9,10 @@ import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextDirectionHeuristics
+import android.text.TextPaint
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.gms.tasks.Tasks
@@ -84,7 +88,7 @@ class LabOcrEnginesTest {
                     typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
                 }
                 page.canvas.drawText("GLUCOSE 98 mg/dL", 24f, 82f, paint)
-                page.canvas.drawText("الهيموجلوبين 13.2 g/dL", 24f, 178f, paint)
+                drawArabicLine(page.canvas, "الهيموجلوبين 13.2 g/dL", 24f, 105f, 850f, paint)
                 document.finishPage(page)
                 FileOutputStream(pdf).use(document::writeTo)
             } finally {
@@ -123,8 +127,25 @@ class LabOcrEnginesTest {
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         }
         text.lineSequence().forEachIndexed { index, line ->
-            canvas.drawText(line, 36f, 150f + index * 170f, paint)
+            if (line.any { it in '\u0600'..'\u06FF' }) {
+                drawArabicLine(canvas, line, 36f, 40f + index * 170f, 1700f, paint)
+            } else {
+                canvas.drawText(line, 36f, 150f + index * 170f, paint)
+            }
         }
         return bitmap
+    }
+
+    private fun drawArabicLine(canvas: Canvas, text: String, left: Float, top: Float, width: Float, paint: Paint) {
+        val textPaint = TextPaint(paint)
+        val layout = StaticLayout.Builder.obtain(text, 0, text.length, textPaint, width.toInt())
+            .setTextDirection(TextDirectionHeuristics.RTL)
+            .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+            .setIncludePad(false)
+            .build()
+        canvas.save()
+        canvas.translate(left, top)
+        layout.draw()
+        canvas.restore()
     }
 }

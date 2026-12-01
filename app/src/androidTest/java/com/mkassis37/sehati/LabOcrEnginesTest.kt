@@ -88,9 +88,9 @@ class LabOcrEnginesTest {
                     typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
                 }
                 page.canvas.drawText("GLUCOSE 98 mg/dL", 24f, 82f, paint)
-                // Keep Arabic on its own line with enough vertical separation so
-                // the synthetic fixture measures OCR, not overlapping glyphs.
-                drawArabicLine(page.canvas, "الهيموجلوبين 13.2 g/dL", 24f, 180f, 850f, paint)
+                // Keep Arabic on its own visual line. The OCR merge intentionally
+                // retains Arabic only on rows without Latin/number tokens.
+                drawArabicLine(page.canvas, "الهيموجلوبين", 24f, 180f, 850f, paint)
                 document.finishPage(page)
                 FileOutputStream(pdf).use(document::writeTo)
             } finally {

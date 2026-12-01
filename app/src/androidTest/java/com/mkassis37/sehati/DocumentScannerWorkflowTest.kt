@@ -95,7 +95,7 @@ class DocumentScannerWorkflowTest {
 
     private fun waitForCropReview() {
         composeRule.waitUntil(timeoutMillis = 90_000) {
-            composeRule.onAllNodesWithText("مراجعة وقص الصفحة").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("اعتماد القص").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText("اعتماد القص").assertIsDisplayed()
         composeRule.onNodeWithText("صفحة كاملة").assertIsDisplayed()

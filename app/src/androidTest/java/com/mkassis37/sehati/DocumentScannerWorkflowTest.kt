@@ -7,10 +7,9 @@ import android.os.ParcelFileDescriptor
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.rule.GrantPermissionRule
@@ -41,8 +40,7 @@ class DocumentScannerWorkflowTest {
         val existingFiles = outputDirectory.listFiles().orEmpty().map { it.name }.toSet()
 
         try {
-            composeRule.onRoot().printToLog("document-scanner-root")
-            composeRule.onNodeWithText("تصوير صفحة").assertIsDisplayed()
+            composeRule.onNodeWithContentDescription("التقاط صورة").assertIsDisplayed()
             captureCurrentCameraPage()
 
             composeRule.onNodeWithText("مراجعة وقص الصفحة").assertIsDisplayed()
@@ -59,13 +57,13 @@ class DocumentScannerWorkflowTest {
             waitForPageCount(1)
 
             // Both bottom actions must be visible and tappable after a page is added.
-            composeRule.onNodeWithText("حفظ PDF").assertIsDisplayed()
-            composeRule.onNodeWithText("تصوير صفحة").assertIsDisplayed().performClick()
+            composeRule.onNodeWithText("إنشاء PDF").assertIsDisplayed()
+            composeRule.onNodeWithContentDescription("التقاط صورة").assertIsDisplayed().performClick()
             waitForCropReview()
             composeRule.onNodeWithText("صفحة كاملة").assertIsDisplayed().performClick()
             waitForPageCount(2)
 
-            composeRule.onNodeWithText("حفظ PDF").assertIsDisplayed().performClick()
+            composeRule.onNodeWithText("إنشاء PDF").assertIsDisplayed().performClick()
             var exportedPdf: File? = null
             composeRule.waitUntil(timeoutMillis = 60_000) {
                 exportedPdf = outputDirectory.listFiles().orEmpty().firstOrNull {
@@ -91,7 +89,7 @@ class DocumentScannerWorkflowTest {
     }
 
     private fun captureCurrentCameraPage() {
-        composeRule.onNodeWithText("تصوير صفحة").performClick()
+        composeRule.onNodeWithContentDescription("التقاط صورة").performClick()
         waitForCropReview()
     }
 

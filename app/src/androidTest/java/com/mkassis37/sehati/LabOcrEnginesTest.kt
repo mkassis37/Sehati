@@ -79,7 +79,7 @@ class LabOcrEnginesTest {
         try {
             val document = PdfDocument()
             try {
-                val info = PdfDocument.PageInfo.Builder(900, 280, 1).create()
+                val info = PdfDocument.PageInfo.Builder(900, 420, 1).create()
                 val page = document.startPage(info)
                 page.canvas.drawColor(Color.WHITE)
                 val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -88,7 +88,9 @@ class LabOcrEnginesTest {
                     typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
                 }
                 page.canvas.drawText("GLUCOSE 98 mg/dL", 24f, 82f, paint)
-                drawArabicLine(page.canvas, "الهيموجلوبين 13.2 g/dL", 24f, 105f, 850f, paint)
+                // Keep Arabic on its own line with enough vertical separation so
+                // the synthetic fixture measures OCR, not overlapping glyphs.
+                drawArabicLine(page.canvas, "الهيموجلوبين 13.2 g/dL", 24f, 180f, 850f, paint)
                 document.finishPage(page)
                 FileOutputStream(pdf).use(document::writeTo)
             } finally {
@@ -99,7 +101,7 @@ class LabOcrEnginesTest {
                 PdfRenderer(descriptor).use { renderer ->
                     assertTrue("Synthetic scanned report should have one page", renderer.pageCount == 1)
                     renderer.openPage(0).use { page ->
-                        val bitmap = Bitmap.createBitmap(1800, 560, Bitmap.Config.ARGB_8888)
+                        val bitmap = Bitmap.createBitmap(1800, 840, Bitmap.Config.ARGB_8888)
                         try {
                             page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                             val text = recognizeLabImage(context, bitmap)

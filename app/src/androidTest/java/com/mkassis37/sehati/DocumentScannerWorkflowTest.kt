@@ -58,8 +58,7 @@ class DocumentScannerWorkflowTest {
 
             // Both bottom actions must be visible and tappable after a page is added.
             composeRule.onNodeWithText("إنشاء PDF").assertIsDisplayed()
-            composeRule.onNodeWithContentDescription("التقاط صورة").assertIsDisplayed().performClick()
-            waitForCropReview()
+            captureCurrentCameraPage()
             composeRule.onNodeWithText("صفحة كاملة").assertIsDisplayed().performClick()
             waitForPageCount(2)
 

@@ -1,6 +1,8 @@
 package com.mkassis37.sehati
 
 import android.app.Activity
+import android.Manifest
+import android.content.pm.PackageManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -11,6 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.mkassis37.sehati.data.MedicalDocument
 import com.mkassis37.sehati.data.SecureMedicalDocumentStore
@@ -98,7 +101,27 @@ internal fun rememberDocumentLibrary(
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(), ::complete)
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
         val file = cameraPath?.let { File(medicalShareDirectory(context), it) }
-        complete(if (success && file != null) FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file) else null)
+        complete(if (success && file != null && file.isFile && file.length() > 0L)
+            FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file) else null)
+    }
+    fun launchOrdinaryCamera() {
+        try {
+            val photo = File.createTempFile("sehati-camera-", ".jpg", medicalShareDirectory(context))
+            cameraPath = photo.name
+            camera.launch(FileProvider.getUriForFile(context, context.packageName + ".fileprovider", photo))
+        } catch (_: Exception) {
+            clear()
+            Toast.makeText(context, "تعذر تشغيل الكاميرا. تحققي من صلاحية الكاميرا ثم حاولي مجددًا.", Toast.LENGTH_LONG).show()
+        }
+    }
+    val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val memberId = owner
+        if (granted && memberId != null) {
+            launchOrdinaryCamera()
+        } else {
+            clear()
+            Toast.makeText(context, "يلزم السماح لصحتي باستخدام الكاميرا لالتقاط الصورة الطبية.", Toast.LENGTH_LONG).show()
+        }
     }
     val scannerLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -149,14 +172,16 @@ internal fun rememberDocumentLibrary(
         },
         capture = { memberId ->
             if (owner == null) {
-                try {
-                    val photo = File.createTempFile("sehati-camera-", ".jpg", medicalShareDirectory(context))
-                    cameraPath = photo.name
-                    owner = memberId
-                    camera.launch(FileProvider.getUriForFile(context, context.packageName + ".fileprovider", photo))
-                } catch (_: Exception) {
-                    clear()
-                    Toast.makeText(context, "تعذر تشغيل الكاميرا.", Toast.LENGTH_SHORT).show()
+                owner = memberId
+                if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                    launchOrdinaryCamera()
+                } else {
+                    try {
+                        cameraPermission.launch(Manifest.permission.CAMERA)
+                    } catch (_: Exception) {
+                        clear()
+                        Toast.makeText(context, "تعذر طلب صلاحية الكاميرا. تحققي من إعدادات التطبيق.", Toast.LENGTH_LONG).show()
+                    }
                 }
             }
         },

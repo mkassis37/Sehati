@@ -105,11 +105,15 @@ class MainActivity : FragmentActivity() {
             }
             return
         }
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        val screenshotPreferences = getSharedPreferences("sehati_privacy", MODE_PRIVATE)
+        val screenshotsInitiallyAllowed = screenshotPreferences.getBoolean("allow_screenshots", false)
+        if (screenshotsInitiallyAllowed) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        else window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         if (savedInstanceState == null) window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
         setContent {
             val appearanceStore = remember { AppearanceSettingsStore(applicationContext) }
             val appearance by appearanceStore.settings.collectAsState(initial = AppearanceSettings())
+            var allowScreenshots by rememberSaveable { mutableStateOf(screenshotsInitiallyAllowed) }
             val appearanceScope = rememberCoroutineScope()
             var showSplash by remember { mutableStateOf(savedInstanceState == null) }
             SehatiTheme(appearance = appearance) {
@@ -125,6 +129,13 @@ class MainActivity : FragmentActivity() {
                         SehatiApp(
                             db = db,
                             appearance = appearance,
+                            allowScreenshots = allowScreenshots,
+                            onAllowScreenshots = { enabled ->
+                                screenshotPreferences.edit().putBoolean("allow_screenshots", enabled).apply()
+                                allowScreenshots = enabled
+                                if (enabled) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                                else window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                            },
                             onPaletteSelected = { palette -> appearanceScope.launch { appearanceStore.updatePalette(palette) } },
                             onThemeModeSelected = { mode -> appearanceScope.launch { appearanceStore.updateMode(mode) } },
                             onResetAppearance = { appearanceScope.launch { appearanceStore.reset() } }
@@ -143,6 +154,8 @@ private enum class Screen { MEMBERS, DETAILS, FORM, HEALTH_RECORDS, ALLERGIES, L
 private fun SehatiApp(
     db: SehatiDatabase,
     appearance: AppearanceSettings,
+    allowScreenshots: Boolean,
+    onAllowScreenshots: (Boolean) -> Unit,
     onPaletteSelected: (SehatiPalette) -> Unit,
     onThemeModeSelected: (ThemeMode) -> Unit,
     onResetAppearance: () -> Unit
@@ -699,6 +712,8 @@ private fun SehatiApp(
                     onThemeModeSelected = onThemeModeSelected,
                     onResetAppearance = onResetAppearance,
                     lockEnabled = lockStore.isEnabled(),
+                    allowScreenshots = allowScreenshots,
+                    onAllowScreenshots = onAllowScreenshots,
                     biometricEnabled = lockStore.isBiometricEnabled(),
                     biometricAvailable = biometricAvailable,
                     onLockNow = {
@@ -996,63 +1011,41 @@ private fun MemberDetailsScreen(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var showPersonalDetails by rememberSaveable(member.id) { mutableStateOf(false) }
     var showDeleteConfirmation by rememberSaveable(member.id) { mutableStateOf(false) }
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("ملخص ${member.fullName}", style = MaterialTheme.typography.titleLarge)
-                DetailLine("الموعد القادم", upcomingAppointment ?: "لا يوجد موعد قادم")
-                DetailLine("الأدوية الحالية", if (activeMedications.isEmpty()) "لا توجد أدوية حالية" else
-                    activeMedications.take(3).joinToString("، ") { it.name } +
-                        if (activeMedications.size > 3) " (+${activeMedications.size - 3})" else "")
-                DetailLine("آخر تحليل", latestLab ?: "لا توجد نتائج محفوظة")
-                Button(onClick = onAddLab, modifier = Modifier.fillMaxWidth()) { Text("إضافة تحليل") }
-                if (activeMedications.isNotEmpty()) {
-                    val onlyMedication = activeMedications.singleOrNull()
-                    OutlinedButton(onClick = {
-                        if (onlyMedication == null) onMedications() else onRecordDose(onlyMedication.id)
-                    }, modifier = Modifier.fillMaxWidth()) {
-                        Text(if (onlyMedication == null) "فتح سجل الجرعات" else "تسجيل جرعة · ${onlyMedication.name}")
-                    }
-                }
-            }
-        }
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                TextButton(onClick = { showPersonalDetails = !showPersonalDetails }) {
-                    Text(if (showPersonalDetails) "إخفاء البيانات الشخصية" else "عرض البيانات الشخصية")
-                }
-                if (showPersonalDetails) {
-                    DetailLine("تاريخ الميلاد", member.dateOfBirth.toDisplayDate().ifBlank { "غير مسجل" })
-                    member.dateOfBirth.ageOnDate()?.let { DetailLine("العمر", "$it سنة") }
-                    DetailLine("الجنس", member.sex.ifBlank { "غير مسجل" })
-                    DetailLine("فصيلة الدم", member.bloodGroup.ifBlank { "غير مسجلة" })
-                    DetailLine("رقم التواصل", member.phone.ifBlank { "غير مسجل" })
-                    if (member.additionalInfo.isNotBlank()) DetailLine("معلومات إضافية", member.additionalInfo)
-                    DetailLine("التاريخ والملاحظات الطبية", member.medicalNotes.ifBlank { "لا توجد ملاحظات" })
-                }
+                Text("البيانات الشخصية", style = MaterialTheme.typography.titleLarge)
+                DetailLine("الاسم الكامل", member.fullName.ifBlank { "غير مسجل" })
+                DetailLine("تاريخ الميلاد", member.dateOfBirth.toDisplayDate().ifBlank { "غير مسجل" })
+                DetailLine("العمر", member.dateOfBirth.ageOnDate()?.let { "$it سنة" } ?: "غير محدد")
+                DetailLine("الجنس", member.sex.ifBlank { "غير مسجل" })
+                DetailLine("فصيلة الدم", member.bloodGroup.ifBlank { "غير مسجلة" })
+                DetailLine("رقم التواصل", member.phone.ifBlank { "غير مسجل" })
+                DetailLine("معلومات إضافية", member.additionalInfo.ifBlank { "لا توجد معلومات إضافية" })
+                DetailLine("التاريخ والملاحظات الطبية", member.medicalNotes.ifBlank { "لا توجد ملاحظات طبية" })
                 Button(onClick = onEdit, Modifier.fillMaxWidth()) {
-                    Icon(Icons.Outlined.Edit, null); Text("تعديل بيانات الفرد")
+                    Icon(Icons.Outlined.Edit, null)
+                    Text("تعديل بيانات الفرد")
                 }
             }
         }
         Card(Modifier.fillMaxWidth().clickable(onClick = onHealthRecords)) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("الملف الصحي المتكامل", style = MaterialTheme.typography.titleMedium)
                 Text("الحالات والعمليات والتاريخ السابق والقياسات وبطاقة الطوارئ", style = MaterialTheme.typography.bodySmall)
+                Text("فتح الملف الصحي", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
             }
         }
-        OutlinedButton(onClick = onAppointments, modifier = Modifier.fillMaxWidth()) {
-            Text("المواعيد والزيارات ($appointmentCount)")
-        }
+        OutlinedButton(onClick = onAppointments, modifier = Modifier.fillMaxWidth()) { Text("المواعيد والزيارات ($appointmentCount)") }
         OutlinedButton(onClick = onDocuments, modifier = Modifier.fillMaxWidth()) { Text("مكتبة الملفات الطبية") }
         OutlinedButton(onClick = onReports, modifier = Modifier.fillMaxWidth()) { Text("التقارير الطبية PDF") }
         OutlinedButton(onClick = onEmergency, modifier = Modifier.fillMaxWidth()) { Text("بطاقة الطوارئ") }
         Card(Modifier.fillMaxWidth().clickable(onClick = onAllergies)) {
-            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.WarningAmber, null, tint = MaterialTheme.colorScheme.primary)
                     Column {
@@ -1073,8 +1066,7 @@ private fun MemberDetailsScreen(
             }
         }
         Card(Modifier.fillMaxWidth().clickable(onClick = onLabResults)) {
-            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("الفحوصات المخبرية", style = MaterialTheme.typography.titleMedium)
                     Text("إدخال النتائج ومقارنتها عبر السنوات", style = MaterialTheme.typography.bodySmall)
@@ -1082,10 +1074,34 @@ private fun MemberDetailsScreen(
                 Text(labCount.toString())
             }
         }
-        OutlinedButton(onClick = { showDeleteConfirmation = true }, modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
-            Text("حذف الملف الطبي لهذا الفرد")
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("ملخص الفرد", style = MaterialTheme.typography.titleLarge)
+                DetailLine("الموعد القادم", upcomingAppointment ?: "لا يوجد موعد قادم")
+                DetailLine(
+                    "الأدوية الحالية",
+                    if (activeMedications.isEmpty()) "لا توجد أدوية حالية"
+                    else activeMedications.take(3).joinToString("، ") { it.name } +
+                        if (activeMedications.size > 3) " (+${activeMedications.size - 3})" else ""
+                )
+                DetailLine("آخر تحليل", latestLab ?: "لا توجد نتائج محفوظة")
+                Button(onClick = onAddLab, modifier = Modifier.fillMaxWidth()) { Text("إضافة تحليل") }
+                if (activeMedications.isNotEmpty()) {
+                    val onlyMedication = activeMedications.singleOrNull()
+                    OutlinedButton(
+                        onClick = { if (onlyMedication == null) onMedications() else onRecordDose(onlyMedication.id) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(if (onlyMedication == null) "فتح سجل الجرعات" else "تسجيل جرعة · ${onlyMedication.name}")
+                    }
+                }
+            }
         }
+        OutlinedButton(
+            onClick = { showDeleteConfirmation = true },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+        ) { Text("حذف الملف الطبي لهذا الفرد") }
     }
     if (showDeleteConfirmation) AlertDialog(
         onDismissRequest = { showDeleteConfirmation = false },
@@ -1095,7 +1111,6 @@ private fun MemberDetailsScreen(
         dismissButton = { TextButton(onClick = { showDeleteConfirmation = false }) { Text("إلغاء") } }
     )
 }
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DetailLine(label: String, value: String) {

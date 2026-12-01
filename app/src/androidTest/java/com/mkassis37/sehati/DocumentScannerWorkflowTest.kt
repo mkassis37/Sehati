@@ -89,6 +89,12 @@ class DocumentScannerWorkflowTest {
     }
 
     private fun captureCurrentCameraPage() {
+        // CameraX binds asynchronously; the shutter remains disabled until ImageCapture is ready.
+        composeRule.waitUntil(timeoutMillis = 60_000) {
+            runCatching {
+                composeRule.onNodeWithContentDescription("التقاط صورة").assertIsEnabled()
+            }.isSuccess
+        }
         composeRule.onNodeWithContentDescription("التقاط صورة").performClick()
         waitForCropReview()
     }

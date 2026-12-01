@@ -6,17 +6,22 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.graphics.pdf.PdfDocument
+import android.graphics.pdf.PdfRenderer
+import android.os.ParcelFileDescriptor
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.concurrent.TimeUnit
+import java.io.File
+import java.io.FileOutputStream
+import kotlinx.coroutines.runBlocking
 
 @RunWith(AndroidJUnit4::class)
 class LabOcrEnginesTest {
@@ -52,23 +57,74 @@ class LabOcrEnginesTest {
         val tesseract = createArabicTesseract(context)
         try {
             tesseract.setImage(bitmap)
-            assertNotNull("Arabic Tesseract OCR returned no result object", tesseract.getUTF8Text())
+            val recognized = tesseract.getUTF8Text().orEmpty()
+            assertTrue(
+                "Arabic Tesseract OCR did not recover any synthetic Arabic text: $recognized",
+                recognized.any { it in '\u0600'..'\u06FF' }
+            )
         } finally {
             tesseract.recycle()
             bitmap.recycle()
         }
     }
 
+    @Test
+    fun combinedOnDeviceOcrRecognizesSyntheticEnglishAndArabicLabText() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val pdf = File.createTempFile("synthetic-scanned-lab", ".pdf", context.cacheDir)
+        try {
+            val document = PdfDocument()
+            try {
+                val info = PdfDocument.PageInfo.Builder(900, 280, 1).create()
+                val page = document.startPage(info)
+                page.canvas.drawColor(Color.WHITE)
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.BLACK
+                    textSize = 45f
+                    typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+                }
+                page.canvas.drawText("GLUCOSE 98 mg/dL", 24f, 82f, paint)
+                page.canvas.drawText("الهيموجلوبين 13.2 g/dL", 24f, 178f, paint)
+                document.finishPage(page)
+                FileOutputStream(pdf).use(document::writeTo)
+            } finally {
+                document.close()
+            }
+
+            ParcelFileDescriptor.open(pdf, ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
+                PdfRenderer(descriptor).use { renderer ->
+                    assertTrue("Synthetic scanned report should have one page", renderer.pageCount == 1)
+                    renderer.openPage(0).use { page ->
+                        val bitmap = Bitmap.createBitmap(1800, 560, Bitmap.Config.ARGB_8888)
+                        try {
+                            page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                            val text = recognizeLabImage(context, bitmap)
+                            assertTrue("Scanned PDF OCR lost the English analyte: $text", text.contains("GLUCOSE", ignoreCase = true))
+                            assertTrue("Scanned PDF OCR lost the numeric value: $text", text.contains("98"))
+                            assertTrue("Scanned PDF OCR lost the synthetic Arabic analyte: $text", text.any { it in '\u0600'..'\u06FF' })
+                        } finally {
+                            bitmap.recycle()
+                        }
+                    }
+                }
+            }
+        } finally {
+            pdf.delete()
+        }
+    }
+
     private fun syntheticLabBitmap(text: String): Bitmap {
-        val bitmap = Bitmap.createBitmap(1500, 360, Bitmap.Config.ARGB_8888)
+        val bitmap = Bitmap.createBitmap(1800, 560, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         canvas.drawColor(Color.WHITE)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.BLACK
-            textSize = 112f
+            textSize = 90f
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         }
-        canvas.drawText(text, 36f, 210f, paint)
+        text.lineSequence().forEachIndexed { index, line ->
+            canvas.drawText(line, 36f, 150f + index * 170f, paint)
+        }
         return bitmap
     }
 }

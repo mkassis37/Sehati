@@ -11,6 +11,7 @@ import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
 import com.tom_roush.pdfbox.pdmodel.font.PDType1Font
 import java.io.File
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -31,9 +32,7 @@ class LabPdfImportSmokeTest {
                     stream.beginText()
                     stream.setFont(PDType1Font.HELVETICA, 16f)
                     stream.newLineAtOffset(48f, 720f)
-                    stream.showText("GLUCOSE 98 mg/dL")
-                    stream.newLineAtOffset(0f, -32f)
-                    stream.showText("REFERENCE RANGE 70-99 mg/dL")
+                    stream.showText("Hemoglobin 11.5 L 13.2 - 16.6 g/dL")
                     stream.endText()
                 }
                 document.save(target)
@@ -42,10 +41,12 @@ class LabPdfImportSmokeTest {
             val extractedText = PDDocument.load(target).use { document ->
                 LabColumnAwareTextStripper().getText(document)
             }
-            assertTrue("PDF text layer did not return the test name: $extractedText",
-                extractedText.contains("GLUCOSE", ignoreCase = true))
-            assertTrue("PDF text layer did not return the numeric result: $extractedText",
-                extractedText.contains("98"))
+            val candidate = LabReportParser.parse(extractedText).single()
+            assertEquals("Hemoglobin", candidate.testName)
+            assertEquals(11.5, candidate.value!!, 0.0001)
+            assertEquals("g/dL", candidate.unit)
+            assertEquals(13.2, candidate.referenceLow!!, 0.0001)
+            assertEquals(16.6, candidate.referenceHigh!!, 0.0001)
 
             ParcelFileDescriptor.open(target, ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
                 PdfRenderer(descriptor).use { renderer ->

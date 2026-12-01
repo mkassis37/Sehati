@@ -2,7 +2,7 @@ name: Android CI
 
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: [main]
   pull_request:
     branches: [main, "upgrade/android-api-36"]
   workflow_dispatch:
@@ -149,6 +149,7 @@ jobs:
         with:
           api-level: 36
           arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated
           disable-animations: true
           script: gradle --no-daemon connectedDebugAndroidTest
       - name: Upload instrumentation reports
@@ -187,6 +188,7 @@ jobs:
           api-level: 36
           target: google_apis_ps16k
           arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated
           disable-animations: true
           # The emulator action runs each line in script as a separate shell.
           # A multi-line loop is therefore split apart and fails before Gradle starts.

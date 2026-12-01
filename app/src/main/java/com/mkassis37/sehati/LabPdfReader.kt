@@ -290,7 +290,7 @@ private fun readLabImage(resolver: android.content.ContentResolver, uri: Uri): B
         ?: error("تعذر فك ترميز الصورة.")
 }
 
-private suspend fun recognizeLabImage(context: android.content.Context, bitmap: Bitmap): String {
+internal suspend fun recognizeLabImage(context: android.content.Context, bitmap: Bitmap): String {
     val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
     val tess = runCatching { createArabicTesseract(context) }.getOrNull()
     try {

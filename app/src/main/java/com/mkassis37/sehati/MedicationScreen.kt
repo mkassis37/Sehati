@@ -25,36 +25,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Locale
 
-private val medicationFormOptions = listOf(
-    "حبوب / أقراص",
-    "كبسولات",
-    "شراب",
-    "معلق فموي",
-    "قطرات",
-    "حقن",
-    "مرهم",
-    "كريم",
-    "جل",
-    "بخاخ",
-    "بخاخ أنفي",
-    "تحاميل",
-    "لصقات",
-    "أخرى"
-)
-
-private fun medicationDoseOptions(form: String): List<String> = when (form) {
-    "حبوب / أقراص" -> listOf("¼ حبة", "½ حبة", "حبة واحدة", "حبتان", "3 حبات", "4 حبات", "مخصص")
-    "كبسولات" -> listOf("كبسولة واحدة", "كبسولتان", "3 كبسولات", "4 كبسولات", "مخصص")
-    "شراب", "معلق فموي" -> listOf("2.5 مل", "5 مل", "7.5 مل", "10 مل", "15 مل", "20 مل", "مخصص")
-    "قطرات" -> listOf("قطرة واحدة", "قطرتان", "3 قطرات", "4 قطرات", "5 قطرات", "مخصص")
-    "حقن" -> listOf("0.5 مل", "1 مل", "2 مل", "أمبولة واحدة", "مخصص")
-    "مرهم", "كريم", "جل" -> listOf("طبقة رقيقة", "كمية صغيرة", "مخصص")
-    "بخاخ", "بخاخ أنفي" -> listOf("بخة واحدة", "بختان", "3 بخات", "مخصص")
-    "تحاميل" -> listOf("تحميلة واحدة", "تحميلتان", "مخصص")
-    "لصقات" -> listOf("لصقة واحدة", "مخصص")
-    else -> listOf("مخصص")
-}
-
 @Composable
 internal fun MedicationScreen(
     member: FamilyMember,
@@ -244,10 +214,9 @@ private fun MedicationEditor(
             context,
             { _, hour, minute ->
                 val picked = String.format(Locale.US, "%02d:%02d", hour, minute)
-                val updated = doseTimes.toMutableList()
-                if (index == null) updated.add(picked)
-                else if (index in updated.indices) updated[index] = picked
-                doseTimes = updated.distinct().sorted()
+                val update = updateDoseTime(doseTimes, index, picked)
+                doseTimes = update.times
+                error = update.error
             },
             current.hour,
             current.minute,
@@ -273,10 +242,10 @@ private fun MedicationEditor(
                     onSelected = { nextForm ->
                         val previousDose = currentDose()
                         selectedForm = nextForm
-                        if (previousDose !in medicationDoseOptions(nextForm)) {
-                            selectedDose = "مخصص"
-                            customDose = previousDose
-                        }
+                        val (nextDose, nextCustomDose) = doseSelectionAfterFormChange(previousDose, nextForm)
+                        selectedDose = nextDose
+                        customDose = nextCustomDose
+
                     }
                 )
                 if (selectedForm == "أخرى") {
@@ -337,7 +306,9 @@ private fun MedicationEditor(
                                 Text("الجرعة ${index + 1}  •  $time")
                             }
                             TextButton(onClick = {
-                                doseTimes = doseTimes.filterIndexed { itemIndex, _ -> itemIndex != index }
+                                doseTimes = removeDoseTime(doseTimes, index)
+                                error = ""
+
                             }) {
                                 Text("حذف", color = MaterialTheme.colorScheme.error)
                             }
@@ -377,12 +348,8 @@ private fun MedicationEditor(
             TextButton(onClick = {
                 val validStart = runCatching { LocalDate.parse(start); true }.getOrDefault(false)
                 val validEnd = end.isBlank() || runCatching { LocalDate.parse(end); true }.getOrDefault(false)
-                val selectedFormValue = when (selectedForm) {
-                    "اختر الشكل" -> ""
-                    "أخرى" -> customForm.trim()
-                    else -> selectedForm
-                }
-                val dosageValue = currentDose()
+                val selectedFormValue = resolveMedicationForm(selectedForm, customForm)
+                val dosageValue = resolveMedicationDose(selectedDose, customDose)
                 if (name.isBlank()) error = "أدخل اسم الدواء أو العلاج."
                 else if (!validStart || !validEnd) error = "استخدم صيغة التاريخ YYYY-MM-DD."
                 else if (end.isNotBlank() && end < start) error = "تاريخ الانتهاء يجب ألا يسبق البداية."
@@ -391,27 +358,22 @@ private fun MedicationEditor(
                     runCatching { LocalTime.parse(it) }.isFailure
                 }) error = "راجع أوقات الجرعات المدخلة."
                 else {
-                    val normalizedTimes = doseTimes.map { LocalTime.parse(it) }.distinct().sorted()
-                        .joinToString(", ") { it.toString() }
+                    val normalizedTimes = serializeDoseTimes(doseTimes)
                     onSave(
-                        MedicationRecord(
-                            id = initial?.id ?: 0,
+                        buildMedicationRecord(
                             memberId = memberId,
-                            name = name.trim(),
-                            strength = strength.trim(),
+                            initial = initial,
+                            name = name,
+                            strength = strength,
                             dosage = dosageValue,
                             form = selectedFormValue,
-                            frequency = frequency.trim(),
+                            frequency = frequency,
                             scheduledTimes = normalizedTimes,
                             startDate = start,
                             endDate = end,
-                            prescribingDoctor = doctor.trim(),
-                            instructions = instructions.trim(),
-                            notes = notes.trim(),
-                            isActive = initial?.isActive ?: true,
-                            createdAt = initial?.createdAt ?: System.currentTimeMillis(),
-                            updatedAt = System.currentTimeMillis(),
-                            completed = initial?.completed ?: false
+                            prescribingDoctor = doctor,
+                            instructions = instructions,
+                            notes = notes
                         )
                     )
                 }

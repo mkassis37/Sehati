@@ -192,6 +192,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
                 DocumentScannerUi(
                     permissionGranted = cameraPermissionGranted,
                     permissionDenied = cameraPermissionDenied,
+                    cameraReady = imageCapture != null,
                     pageCount = pages.size,
                     pageThumbnails = pages.map { it.thumbnail },
                     draftBitmap = draftBitmap,
@@ -991,6 +992,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
 private fun DocumentScannerUi(
     permissionGranted: Boolean,
     permissionDenied: Boolean,
+    cameraReady: Boolean,
     pageCount: Int,
     pageThumbnails: List<Bitmap>,
     draftBitmap: Bitmap?,
@@ -1354,11 +1356,11 @@ private fun DocumentScannerUi(
                             .size(68.dp)
                             .clip(androidx.compose.foundation.shape.CircleShape)
                             .background(
-                                if (permissionGranted && !busy && draftBitmap == null && pageCount < 20)
+                                if (permissionGranted && cameraReady && !busy && draftBitmap == null && pageCount < 20)
                                     Color.White else Color(0xFF7C858D)
                             )
                             .clickable(
-                                enabled = permissionGranted && !busy && draftBitmap == null && pageCount < 20
+                                enabled = permissionGranted && cameraReady && !busy && draftBitmap == null && pageCount < 20
                             ) { onCapture() },
                         contentAlignment = Alignment.Center
                     ) {

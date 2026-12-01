@@ -190,11 +190,22 @@ jobs:
           disable-animations: true
           script: |
             set -euo pipefail
-            adb wait-for-device
-            boot_completed="$(adb shell getprop sys.boot_completed | tr -d '\r' | tail -n 1)"
-            echo "Emulator boot completed: ${boot_completed}"
-            test "${boot_completed}" = "1"
-            api_level="$(adb shell getprop ro.build.version.sdk | tr -d '\r' | tail -n 1)"
+            adb -e wait-for-device
+            boot_completed=""
+            for attempt in $(seq 1 90); do
+              boot_completed="$(adb -e shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' | tail -n 1 || true)"
+              if [ "${boot_completed}" = "1" ]; then
+                break
+              fi
+              echo "Waiting for Android emulator boot (${attempt}/90); current value: '${boot_completed}'"
+              sleep 2
+            done
+            if [ "${boot_completed}" != "1" ]; then
+              echo "Android emulator did not report boot completion within 180 seconds."
+              adb devices -l || true
+              exit 1
+            fi
+            api_level="$(adb -e shell getprop ro.build.version.sdk | tr -d '\r' | tail -n 1)"
             echo "Emulator API level: ${api_level}"
             test "${api_level}" = "36"
             echo "Using the explicit google_apis_ps16k Android 16 emulator image."

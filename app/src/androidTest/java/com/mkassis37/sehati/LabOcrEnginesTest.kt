@@ -145,7 +145,7 @@ class LabOcrEnginesTest {
             .build()
         canvas.save()
         canvas.translate(left, top)
-        layout.draw()
+        layout.draw(canvas)
         canvas.restore()
     }
 }

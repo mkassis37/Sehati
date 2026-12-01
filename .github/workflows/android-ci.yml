@@ -189,9 +189,9 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: |
-            page_size_kb="$(adb shell "awk '/^KernelPageSize:/ {print \$2; exit}' /proc/self/smaps" | tr -d '\r' | tail -n 1)"
-            echo "Emulator kernel page size: ${page_size_kb} kB"
-            test "${page_size_kb}" = "16"
+            page_size_bytes="$(adb shell getconf PAGE_SIZE | tr -d '\r' | tail -n 1)"
+            echo "Emulator page size: ${page_size_bytes} bytes"
+            test "${page_size_bytes}" = "16384"
             gradle --no-daemon connectedDebugAndroidTest
       - name: Upload 16 KB instrumentation reports
         if: always()

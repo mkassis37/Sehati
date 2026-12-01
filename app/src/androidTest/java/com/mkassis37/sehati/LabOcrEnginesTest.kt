@@ -90,7 +90,7 @@ class LabOcrEnginesTest {
                 page.canvas.drawText("GLUCOSE 98 mg/dL", 24f, 82f, paint)
                 // Keep Arabic on its own visual line. The OCR merge intentionally
                 // retains Arabic only on rows without Latin/number tokens.
-                drawArabicLine(page.canvas, "الهيموجلوبين", 24f, 180f, 850f, paint)
+                drawArabicLine(page.canvas, "اختبار", 24f, 180f, 850f, paint)
                 document.finishPage(page)
                 FileOutputStream(pdf).use(document::writeTo)
             } finally {

@@ -1,58 +1,93 @@
-# Sehati – صحتي
+# صحتي | Sehati
 
-**Sehati** is an Android-first personal health record application designed to help users organize their medical information in one place.
+**صحتي** تطبيق Android لتنظيم السجل الصحي الشخصي باللغة العربية، مع واجهة من اليمين إلى اليسار. يهدف إلى حفظ المعلومات الصحية والوثائق الطبية ومتابعتها محلياً على جهاز المستخدم.
 
-## Product goals
+> هذا المستودع يصف التطبيق ووضع إعداده للنشر. لا يعني ذلك أن التطبيق منشور للعامة أو أن Google Play وافقت عليه. الملف المتاح حالياً هو Artifact اختباري من GitHub Actions.
 
-- Personal and medical profile, including medical history and procedures.
-- Flexible allergy records for medicines, foods, and environmental triggers.
-- Lab results with units, reference ranges, laboratory details, dates, and attachments.
-- Longitudinal result comparison and charts, with safeguards against comparing incompatible units or reference ranges.
-- Current and historical medications and treatments.
-- Medical visits, clinicians, diagnoses, and reports.
-- Secure storage of documents and medical images.
-- A chronological health timeline.
-- Configurable sections, categories, and custom fields.
+## حالة الإصدار
 
-## Current implementation
+| البند | القيمة |
+|---|---|
+| اسم التطبيق | صحتي (Sehati) |
+| المنصة | Android |
+| معرف التطبيق | `com.mkassis37.sehati` |
+| رقم الإصدار | `0.4.6` |
+| رقم البناء (versionCode) | `10` |
+| فرع المصدر | `main` |
+| Commit المصدر | `58573f5db772a94acfba2ac9ac917a93d3d11127` |
+| ملف التوزيع | Android App Bundle (AAB)، موقّع كـArtifact اختباري |
+| حالة Google Play | لم يتم رفع التطبيق أو إرساله للمراجعة أو نشره |
 
-The first Android foundation is being developed on `feature/android-foundation-plus`.
+### الحصول على Artifact الاختباري
 
-- Native Android app using Kotlin and Jetpack Compose.
-- Arabic interface with right-to-left layout and a teal light/dark design system.
-- Local Room database encrypted with SQLCipher.
-- Random database passphrase wrapped by a non-exportable Android Keystore AES-GCM key.
-- Medical profile and allergy records can be created, viewed, and updated/deleted locally.
-- Android cloud/device backup is disabled for the app's private data.
-- GitHub Actions workflow builds, tests, runs lint, and publishes a temporary debug APK artifact when checks pass.
+شغّل Android Release من GitHub Actions وافتح Artifact المسمى `Sehati-signed-test-10` في تشغيل الإصدار رقم 10:
 
-This is an in-progress foundation, not a medically validated product or a finished security review. No production APK or release should be considered ready until CI and device testing pass.
+https://github.com/mkassis37/Sehati/actions/runs/46620713783
 
-## Technical direction
+هذا Artifact مؤقت من GitHub Actions، وليس GitHub Release دائماً أو إصداراً منشوراً على Google Play. تحقّق من صلاحية التنزيل ومن محتويات الحزمة وتوقيعها قبل استخدامها. لا ترفع ملف APK مكان AAB في مسار يتطلب Android App Bundle.
 
-- Offline-first: the local database is the source of truth.
-- Kotlin, Jetpack Compose, Room, and SQLCipher.
-- Clear separation of presentation, data, and domain responsibilities.
-- Cloud synchronization is not configured or enabled. It will require a separate provider, privacy, consent, access-control, and cost review.
-- No real medical data, credentials, API keys, or signing keys belong in this repository.
+## ميزات التطبيق
 
-## Privacy and security notes
+تتضمن النسخة الحالية وظائف السجل الصحي الشخصي، ومنها:
 
-Medical information is highly sensitive. Use synthetic test data during development. Do not commit real patient records, test results, scans, prescriptions, credentials, API keys, signing keys, or production configuration.
+- الملف الطبي ومعلومات المستخدم الصحية.
+- الحساسية للأدوية والأطعمة والعوامل البيئية.
+- نتائج الفحوصات المخبرية، مع الوحدات والمدى المرجعي وتفاصيل المختبر والتواريخ والمرفقات.
+- عرض ومقارنة النتائج الصحية عند توافق الوحدات والمديات المرجعية.
+- الأدوية والعلاجات الحالية والسابقة والتذكيرات الطبية.
+- الزيارات والتشخيصات والتقارير.
+- حفظ المستندات والصور الطبية ومسح الوثائق.
+- التسلسل الزمني للسجل الصحي.
+- حقول وأقسام قابلة للتخصيص.
+- قراءة نصوص عربية من الصور والوثائق باستخدام OCR، مع مراجعة المستخدم للمعلومات قبل اعتمادها.
 
-The initial encrypted database key is protected by Android Keystore. If the app is uninstalled, device security state is reset, or the Keystore key is invalidated, the local database may become unrecoverable. A separately designed encrypted export/restore flow is required before users rely on the app as their only medical record.
+راجع التطبيق الفعلي قبل إكمال تصنيف المحتوى والإفصاحات في Play Console؛ يجب أن تصف البيانات المقدمة وظائف النسخة المرفوعة بالضبط.
 
-Before enabling cloud sync, define authentication, authorization, encryption, retention, deletion, backup, and account-recovery behavior. Any extracted data from PDFs or images must be reviewed by the user before it is saved as a medical record.
+## الخصوصية والأمان
 
-## Planned milestones
+- التطبيق مبني بأسلوب محلي أولاً؛ قاعدة البيانات المحلية هي مصدر البيانات الأساسي.
+- قاعدة البيانات مشفرة باستخدام SQLCipher، ومفتاحها محمي بمفتاح AES-GCM غير قابل للتصدير في Android Keystore.
+- النسخ الاحتياطي التلقائي لبيانات التطبيق الخاصة معطّل.
+- لا توجد مزامنة سحابية مفعّلة في إعداد الإصدار الحالي.
+- قد تصبح البيانات المحلية غير قابلة للاسترداد إذا حُذف التطبيق أو أُعيد ضبط الجهاز أو أُبطل مفتاح Android Keystore. لا تعتمد على التطبيق بوصفه النسخة الوحيدة من السجل الطبي.
+- التطبيق أداة لتنظيم السجلات ولا يغني عن استشارة مختص صحي أو التشخيص الطبي.
 
-1. Android foundation, navigation, design system, and encrypted local database.
-2. Medical profile and flexible allergy records.
-3. Lab results, attachments, and safe comparison rules.
-4. Medications, visits, reports, and timeline.
-5. Encrypted export/restore, lock screen, and security hardening.
-6. Automated tests, CI verification, device testing, and release.
+لا تضع في المستودع بيانات مرضى حقيقية أو نتائج فحوصات أو صوراً طبية أو بيانات اعتماد أو مفاتيح توقيع. استخدم بيانات تجريبية مصطنعة.
 
-## Language
+## التقنية والبناء
 
-The primary user interface is Arabic with right-to-left layout. English support is planned.
+- Kotlin وJetpack Compose.
+- Room وSQLCipher للتخزين المحلي المشفر.
+- Android Keystore لحماية مفتاح قاعدة البيانات.
+- يستخدم المشروع صلاحيات الكاميرا والإشعارات والإنترنت وبعض صلاحيات الجدولة اللازمة لوظائفه. راجع الإفصاحات الفعلية مع ملف الإصدار قبل الإرسال.
+- `minSdk = 26`، و`targetSdk = 36`.
+- يتولى GitHub Actions بناء وفحص حزم Android، ويتحقق إعداد Release من التوقيع وتوافق الذاكرة 16KB.
+
+## خطوات الإكمال على Google Play
+
+1. إنشاء حساب مطوّر Play Console والتحقق من الهوية وبيانات التواصل.
+2. إنشاء التطبيق واختيار نوع الحساب المناسب. الحساب الشخصي الجديد قد يتطلب اختباراً مغلقاً واستيفاء متطلبات Google قبل إتاحة التطبيق للعامة.
+3. إعداد صفحة المتجر: الاسم والوصف واللغة والأيقونة والصور وبيانات الدعم.
+4. إضافة رابط سياسة خصوصية عام يعمل ويشرح بوضوح بيانات السجل الصحي، والتخزين، وأي مشاركة أو معالجة للبيانات.
+5. إكمال تصنيف المحتوى والجمهور المستهدف وإقرارات التطبيقات الصحية.
+6. إكمال نموذج أمان البيانات بناءً على سلوك النسخة الفعلية وأي مكتبات SDK مضمّنة؛ لا تفترض أن البيانات لا تُجمع من دون مراجعة دقيقة.
+7. إكمال متطلبات التحقق من جهاز Android أو الاختبارات التي يعرضها Play Console للحساب.
+8. رفع ملف AAB موقّع إلى مسار اختبار مناسب، ومراجعته على أجهزة فعلية، ثم معالجة تحذيرات Play Console.
+9. بعد اجتياز المتطلبات، يمكن إعداد طلب مراجعة الإصدار. لا يتم الإرسال إلى الإنتاج أو النشر العام إلا بقرار صريح من مالك التطبيق.
+
+## متطلبات ما قبل الإرسال
+
+- تأكيد أن AAB يطابق `com.mkassis37.sehati` والإصدار `0.4.6 (10)` وأنه موقّع بمفتاح الإصدار الصحيح.
+- التأكد من حفظ مفتاح التوقيع وبياناته بأمان، وعدم مشاركتها أو رفعها إلى المستودع.
+- توفير سياسة خصوصية منشورة برابط ثابت ودقيق.
+- تعبئة جميع إفصاحات البيانات والصحة بحسب ما تفعله النسخة فعلياً.
+- تجربة التثبيت والتحديث والميزات الأساسية على أجهزة حقيقية، واختبار الاستعادة والتعامل مع فقد البيانات.
+- مراجعة أحدث متطلبات Play Console وقت الرفع، لأنها قد تتغير.
+
+## سجل الإصدار
+
+### 0.4.6 (versionCode 10)
+
+- إعداد إصدار Android 0.4.6 على commit `58573f5`.
+- توفير Android App Bundle موقّع ضمن Artifact اختباري من GitHub Actions.
+- الملف لم يُرفع إلى Play Console ولم يُرسل للمراجعة حتى الآن.

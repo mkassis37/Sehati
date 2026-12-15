@@ -31,6 +31,8 @@ import com.mkassis37.sehati.data.BackupStatusStore
 import com.mkassis37.sehati.drive.rememberDriveAuthorization
 import com.mkassis37.sehati.drive.scheduleDriveBackup
 import com.mkassis37.sehati.data.AppearanceSettingsStore
+import com.mkassis37.sehati.data.AppLanguage
+import com.mkassis37.sehati.data.LanguageSettingsStore
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.room.invalidationTrackerFlow
@@ -113,11 +115,15 @@ class MainActivity : FragmentActivity() {
         setContent {
             val appearanceStore = remember { AppearanceSettingsStore(applicationContext) }
             val appearance by appearanceStore.settings.collectAsState(initial = AppearanceSettings())
+            val languageStore = remember { LanguageSettingsStore(applicationContext) }
+            val selectedLanguage by languageStore.language.collectAsState(initial = AppLanguage.ARABIC)
             var allowScreenshots by rememberSaveable { mutableStateOf(screenshotsInitiallyAllowed) }
             val appearanceScope = rememberCoroutineScope()
             var showSplash by remember { mutableStateOf(savedInstanceState == null) }
             SehatiTheme(appearance = appearance) {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides if (selectedLanguage == AppLanguage.ENGLISH) LayoutDirection.Ltr else LayoutDirection.Rtl
+                ) {
                     if (showSplash) {
                         SehatiSplashScreen()
                         LaunchedEffect(Unit) {
@@ -129,6 +135,8 @@ class MainActivity : FragmentActivity() {
                         SehatiApp(
                             db = db,
                             appearance = appearance,
+                            selectedLanguage = selectedLanguage,
+                            onLanguageSelected = { language -> appearanceScope.launch { languageStore.updateLanguage(language) } },
                             allowScreenshots = allowScreenshots,
                             onAllowScreenshots = { enabled ->
                                 screenshotPreferences.edit().putBoolean("allow_screenshots", enabled).apply()
@@ -154,6 +162,8 @@ private enum class Screen { MEMBERS, DETAILS, FORM, HEALTH_RECORDS, ALLERGIES, L
 private fun SehatiApp(
     db: SehatiDatabase,
     appearance: AppearanceSettings,
+    selectedLanguage: AppLanguage,
+    onLanguageSelected: (AppLanguage) -> Unit,
     allowScreenshots: Boolean,
     onAllowScreenshots: (Boolean) -> Unit,
     onPaletteSelected: (SehatiPalette) -> Unit,
@@ -701,6 +711,8 @@ private fun SehatiApp(
                     section = settingsSection!!,
                     refreshToken = settingsRefresh,
                     appearance = appearance,
+                    selectedLanguage = selectedLanguage,
+                    onLanguageSelected = onLanguageSelected,
                     reminders = reminders,
                     backup = backup,
                     driveAuthorization = driveAuthorization,

@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.mkassis37.sehati.data.AppLanguage
 import com.mkassis37.sehati.data.EncryptedBackup
 import com.mkassis37.sehati.drive.DriveAuthorization
 import com.mkassis37.sehati.drive.DriveSettings
@@ -119,6 +120,8 @@ internal fun SettingsSectionScreen(
     section: SettingsSection,
     refreshToken: Int,
     appearance: AppearanceSettings,
+    selectedLanguage: AppLanguage,
+    onLanguageSelected: (AppLanguage) -> Unit,
     reminders: MedicalReminders,
     backup: EncryptedBackup,
     driveAuthorization: DriveAuthorization,
@@ -164,7 +167,7 @@ internal fun SettingsSectionScreen(
                 onModeSelected = onThemeModeSelected,
                 onReset = onResetAppearance
             )
-            SettingsSection.LANGUAGE -> LanguageRegionSection()
+            SettingsSection.LANGUAGE -> LanguageRegionSection(selectedLanguage, onLanguageSelected)
             SettingsSection.SECURITY -> SecuritySection(
                 lockEnabled, allowScreenshots, onAllowScreenshots, biometricEnabled, biometricAvailable,
                 onLockNow, timeoutMinutes, hasPin, onSetPin, onLockEnabled, onBiometric, onTimeout
@@ -184,13 +187,26 @@ internal fun SettingsSectionScreen(
 }
 
 @Composable
-private fun LanguageRegionSection() {
+private fun LanguageRegionSection(
+    selectedLanguage: AppLanguage,
+    onLanguageSelected: (AppLanguage) -> Unit
+) {
     InfoCard("اللغة والمنطقة") {
-        InfoRow("لغة الواجهة", "العربية")
-        InfoRow("دعم الإنجليزية", "غير مكتمل؛ لا يوجد خيار لغة حتى تكتمل الترجمة")
+        Text("لغة التطبيق", style = MaterialTheme.typography.titleSmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AppLanguage.entries.forEach { language ->
+                FilterChip(
+                    selected = selectedLanguage == language,
+                    onClick = { onLanguageSelected(language) },
+                    label = { Text(language.displayName) }
+                )
+            }
+        }
+        InfoRow("اتجاه الواجهة", if (selectedLanguage == AppLanguage.ENGLISH) "Left to Right (LTR)" else "من اليمين إلى اليسار (RTL)")
         InfoRow("تنسيق التاريخ", "يوم/شهر/سنة")
         InfoRow("المنطقة الزمنية", ZoneId.systemDefault().id)
         InfoRow("لغة الجهاز", Locale.getDefault().toLanguageTag())
+        Text("سيتم استكمال ترجمة جميع الشاشات والرسائل في الجزء التالي من العمل.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

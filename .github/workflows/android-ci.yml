@@ -2,7 +2,7 @@ name: Android CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "quality/bilingual-redesign"]
   pull_request:
     branches: [main, "upgrade/android-api-36"]
   workflow_dispatch:

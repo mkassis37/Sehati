@@ -218,7 +218,8 @@ internal class DocumentScannerActivity : ComponentActivity() {
                             val removed = pages.removeAt(index)
                             removed.file.delete()
                             removed.sourceFile.delete()
-                            removed.thumbnail.recycle()
+                            // Compose may still be drawing this thumbnail for the current frame.
+                            // Drop our reference and let the Bitmap be reclaimed after the UI releases it.
                         }
                     },
                     onCornersChanged = { draftCorners = it },
@@ -457,7 +458,8 @@ internal class DocumentScannerActivity : ComponentActivity() {
                 if (draftOwnsSourceFile) draftSourceFile?.delete()
                 draftSourceFile = rotated.first
                 draftOwnsSourceFile = true
-                bitmap.recycle()
+                // The previous draft is displayed by Compose and may still be in a draw layer.
+                // Do not recycle UI-owned bitmaps while Compose can retain a painter reference.
                 draftBitmap = rotated.second
                 draftCorners = fullPageCorners()
                 draftMessage = "دُوّرت الصورة. حدّدي زوايا الورقة من جديد."
@@ -517,7 +519,8 @@ internal class DocumentScannerActivity : ComponentActivity() {
                         ?: throw IllegalStateException("الصفحة التي نعدّلها لم تعد موجودة.")
                     pages[targetIndex] = replacement
                     old.file.delete()
-                    old.thumbnail.recycle()
+                    // The old thumbnail may still be referenced by a Compose draw layer.
+                    // Its native memory is reclaimed after all UI references are released.
                     if (old.sourceFile != sourceFile) old.sourceFile.delete()
                 }
                 draftOwnsSourceFile = false
@@ -543,7 +546,8 @@ internal class DocumentScannerActivity : ComponentActivity() {
     private fun clearDraft(deleteOwnedSource: Boolean) {
         val source = draftSourceFile
         if (deleteOwnedSource && draftOwnsSourceFile) source?.delete()
-        draftBitmap?.recycle()
+        // Do not recycle a bitmap that was exposed to Compose; its painter can outlive
+        // this state update until the current frame and draw layer have been disposed.
         draftBitmap = null
         draftSourceFile = null
         draftCorners = fullPageCorners()
@@ -634,7 +638,8 @@ internal class DocumentScannerActivity : ComponentActivity() {
         pages.forEach { page ->
             page.file.delete()
             page.sourceFile.delete()
-            page.thumbnail.recycle()
+            // Page thumbnails were exposed to Compose. Let their final UI references
+            // disappear before Android reclaims the bitmap allocations.
         }
         pages.clear()
         // The PDF is intentionally retained only after a successful result. The caller

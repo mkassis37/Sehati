@@ -1,0 +1,129 @@
+# Sehati Quality Review — 2026-12-15
+
+## Scope and safety boundaries
+
+- Repository: mkassis37/Sehati
+- Production branch: main (read-only during this review)
+- Review branch: quality/bilingual-redesign
+- Current published version: 0.4.6 (versionCode 10)
+- Application ID: com.mkassis37.sehati
+- User decisions: Arabic + English; full visual redesign; quality-first scope.
+- No database schema, signing configuration, application ID, release secrets, or production branch changes are included in this review.
+
+## Existing strengths to preserve
+
+1. Offline-first medical record storage using Room and SQLCipher.
+2. SQLCipher passphrase wrapped by a non-exportable Android Keystore AES-GCM key.
+3. Encrypted medical document storage.
+4. Versioned encrypted backup/restore, including legacy formats and streaming attachment handling.
+5. Member-scoped medical records and transactional cleanup on member deletion.
+6. Lab result parsing/comparison with safeguards around units and reference ranges.
+7. Local OCR pipeline combining Arabic Tesseract and Latin ML Kit recognition; tests cover synthetic Arabic and English lab content.
+8. Medication schedules, dose logs, reminders, appointments, documents, search, and PDF reporting.
+9. Unit and instrumentation tests covering database migrations, member separation, backup round trips, tamper handling, OCR, scanner workflow, and PDF output.
+
+## Findings
+
+### P0 — Localization architecture is not implemented
+
+- MainActivity.kt currently provides LayoutDirection.Rtl unconditionally in both app content paths.
+- SettingsScreens.kt explicitly says English support is incomplete.
+- UI strings are hardcoded in Arabic across major screens. A scan found 134 Arabic UI-literal lines in MainActivity.kt alone, plus many in MedicalHealthScreen.kt, LabResultsScreen.kt, MedicationScreen.kt, AppointmentScreen.kt, DocumentLibraryScreen.kt, SettingsScreens.kt, and reports.
+- The current values/strings.xml only defines app_name.
+- Consequence: adding an English selector alone would leave large parts of the application Arabic and would not correctly reverse layout direction.
+
+Required remediation:
+- Add a persisted app-language preference (system / Arabic / English or explicit Arabic / English according to product decision).
+- Apply locale at the application/activity resource layer without touching medical data.
+- Replace visible UI literals with Android string resources, including dialogs, errors, empty states, accessibility descriptions, notifications, and PDF/report labels.
+- Add values-en and verify all required keys exist in both locales.
+- Derive layout direction from the active locale and audit directional icons, charts, dates, numeric fields, and mixed Arabic/Latin content.
+- Add unit/instrumentation tests for preference persistence, locale selection, and RTL/LTR behavior.
+
+### P0 — Release quality evidence is stale
+
+- Latest visible successful workflow is Android Release for v0.4.6 on 2026-12-02.
+- Several earlier Android CI runs on a feature branch failed or were cancelled on 2026-12-01.
+- No fresh CI result for the current review branch exists yet.
+- A successful release build does not establish that all workflows behave correctly on current main.
+
+Required remediation:
+- Run the full CI pipeline on the review branch after each coherent change set.
+- Resolve failures before merging.
+- Run API 36 and 16 KB page-size instrumentation jobs where supported.
+- Validate installation, update-over-existing-install, database open, backup/restore, and reminder behavior on a physical device.
+
+### P1 — Package size
+
+- Published v0.4.6 APK asset is 254,558,785 bytes.
+- The app includes native OpenCV, CameraX, Tesseract, ML Kit, PDF processing, and offline OCR assets.
+- This is a user-experience and distribution concern; it is not proof of a defect by itself.
+
+Required remediation:
+- Produce an APK/AAB size breakdown by ABI, native library, asset, and dependency.
+- Check duplicate native architectures and unused resources.
+- Prefer ABI splits or store-generated device-specific APK delivery where supported.
+- Do not remove OCR models, scanning, or medical functionality without explicit approval and regression testing.
+
+### P1 — Visual consistency and usability
+
+- Screens are spread across several large composables with Arabic labels embedded in implementation.
+- Settings and appearance screens contain hardcoded labels.
+- A full visual redesign should be implemented as a design-system pass, not as a navigation/data rewrite.
+
+Required remediation:
+- Establish consistent spacing, typography, cards, form fields, section headers, empty states, and error/success feedback.
+- Preserve familiar navigation and existing feature coverage.
+- Test small phones, large phones, font scaling, keyboard visibility, and both text directions.
+
+### P1 — Medical report localization and correctness
+
+- PDF report screen contains Arabic labels and messages.
+- MedicalReportPdf.kt currently has no Arabic string literals in the Kotlin source, but the generated PDF content and fonts still require inspection.
+- Reports need localized titles, dates, units, labels, and direction-aware mixed text.
+
+Required remediation:
+- Localize report generation and printing separately from Compose UI.
+- Verify Arabic shaping and English text rendering in generated multi-page PDFs.
+- Keep source medical values unchanged.
+
+### P1 — Privacy and store disclosures
+
+- The repository contains a privacy policy describing local encrypted records and optional encrypted Google Drive backup.
+- INTERNET permission is present for online-dependent functionality.
+- Store declarations must be reconciled against the actual release variant and enabled integrations.
+
+Required remediation:
+- Review manifest permissions and build variants.
+- Verify optional Drive behavior and disclosures for the exact package submitted.
+- Keep the privacy policy aligned with the shipped build and avoid claims not supported by implementation.
+
+## Test inventory observed in repository
+
+Unit tests include appearance settings, OCR layout/parser logic, medication editor logic, settings sections, allergy severity, lab result comparison, medication date handling, Drive backup integrity, reminder scheduling, and release updater URL validation.
+
+Instrumentation tests include appearance preference storage, scanner startup/workflow, lab OCR engines and PDF import, encrypted backup round-trip, backup preview security, member health database behavior/migrations, and medical report PDF output.
+
+The presence of tests is positive, but they have not been executed by this review session. A new CI run is required to establish current pass/fail status.
+
+## Recommended execution order
+
+1. Capture baseline CI and branch metadata; keep main untouched.
+2. Implement locale preference and Arabic/English resource infrastructure.
+3. Migrate all visible UI text and notifications/reports to resources.
+4. Make layout direction locale-aware and add RTL/LTR regression tests.
+5. Apply the visual redesign using shared components while preserving feature behavior.
+6. Run unit, lint, API 36, 16 KB, scanner, OCR, backup/restore, and report tests.
+7. Measure package size and optimize only with evidence.
+8. Prepare a test release on the review branch; verify same application ID and existing signing identity before any distribution build.
+9. Open a pull request for review; do not merge to main or publish a release without explicit approval.
+
+## Explicit non-goals for this quality pass
+
+- No medical advice, diagnosis, or automated interpretation of test results.
+- No cloud migration.
+- No encryption removal or database reset.
+- No signing key replacement or secret rotation.
+- No changes to applicationId or package name.
+- No destructive schema migration.
+- No changes to main or existing release assets.

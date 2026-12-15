@@ -176,3 +176,25 @@ The presence of tests is positive, but they have not been executed by this revie
 - Phase 2 localization: not started.
 - Phase 3 redesign: not started.
 - No production data, schema, signing configuration, applicationId, or release artifact was modified.
+
+
+## Phase 1 completion update — 2026-12-15
+
+The review-branch CI baseline completed successfully on commit `aff76f3d7fa096dbbdedaa85c3bda483b2f763f8`.
+
+Verified successful jobs:
+- Build and test Android app: success.
+  - Offline Arabic OCR model verification: success.
+  - Debug build: success.
+  - 16 KB native ELF and APK ZIP alignment audit: success.
+  - Unit tests: success.
+  - Android lint: success.
+  - Instrumentation APK build: success.
+- Android device tests (API 36): success.
+- Android device tests (API 36, 16 KB pages): success.
+
+Run: https://github.com/mkassis37/Sehati/actions/runs/49601147863
+
+Phase 1 status: PASS for source/configuration review and CI baseline. Physical-device testing remains a later release validation requirement.
+
+Phase 2 is now authorized to begin on the review branch. First implementation slice will establish persisted language selection and locale-aware layout direction; subsequent slices will migrate all user-visible strings, notification text, and PDF/report output. Do not claim full bilingual support until the complete migration and tests are done.

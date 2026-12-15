@@ -335,7 +335,7 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
  */
 internal fun resolveScannedLabPdf(directory: File, fileName: String?): File? = runCatching {
     require(!fileName.isNullOrBlank())
-    require(fileName.matches(Regex("sehati-scan-[A-Za-z0-9_-]+\\\\.pdf")))
+    require(fileName.matches(Regex("""sehati-scan-[A-Za-z0-9_-]+\.pdf""")))
     val base = directory.canonicalFile
     val candidate = File(base, fileName).canonicalFile
     require(candidate.parentFile == base)

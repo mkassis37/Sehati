@@ -2,6 +2,7 @@ package com.mkassis37.sehati
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.app.Activity
 import android.content.Intent
 import android.graphics.pdf.PdfRenderer
 import com.googlecode.tesseract.android.TessBaseAPI
@@ -27,6 +28,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -34,6 +36,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.core.content.FileProvider
+import com.mkassis37.sehati.data.medicalShareDirectory
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -64,6 +68,16 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
     var selectedUri by remember { mutableStateOf<Uri?>(null) }
     var isImage by remember { mutableStateOf(false) }
     var pageBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    val scannerTemporaryFiles = remember { mutableListOf<File>() }
+
+    // Scanner output stays in the private cache only while this review screen is alive.
+    // Once the user leaves, the encrypted attachment (if saved) is the durable copy.
+    DisposableEffect(Unit) {
+        onDispose {
+            scannerTemporaryFiles.forEach { it.delete() }
+            scannerTemporaryFiles.clear()
+        }
+    }
     var pageCount by remember { mutableIntStateOf(0) }
     var pageIndex by remember { mutableIntStateOf(0) }
     var extractedText by remember { mutableStateOf("") }
@@ -72,18 +86,50 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
     var busy by remember { mutableStateOf(false) }
     var savingPdf by remember { mutableStateOf(false) }
     var pdfSaved by remember { mutableStateOf(false) }
+    fun selectSource(uri: Uri, image: Boolean) {
+        isImage = image
+        selectedUri = uri
+        pageIndex = 0
+        pageCount = 0
+        // pageBitmap is rendered by Compose. Drop the state reference without recycling
+        // the underlying allocation while a painter/draw layer may still hold it.
+        pageBitmap = null
+        extractedText = ""
+        candidates = emptyList()
+        pdfSaved = false
+        status = "تم اختيار التقرير. جارٍ فحص صفحاته..."
+    }
+
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            isImage = context.contentResolver.getType(uri)?.startsWith("image/") == true
-            selectedUri = uri
-            pageIndex = 0
-            pageCount = 0
-            pageBitmap?.recycle()
-            pageBitmap = null
-            extractedText = ""
-            candidates = emptyList()
-            pdfSaved = false
-            status = "تم اختيار التقرير. جارٍ فحص صفحاته..."
+            selectSource(uri, context.contentResolver.getType(uri)?.startsWith("image/") == true)
+        }
+    }
+
+    val scannerLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode != Activity.RESULT_OK) {
+            status = "تم إلغاء مسح المستند."
+        } else {
+            val fileName = result.data?.getStringExtra(DocumentScannerActivity.EXTRA_RESULT_FILE_NAME)
+            val scannedFile = resolveScannedLabPdf(medicalShareDirectory(context), fileName)
+            if (scannedFile == null) {
+                status = "ملف المسح غير صالح أو حجمه أكبر من 25 MB. أعيدي المسح وحاولي مجددًا."
+            } else {
+                // Only one unencrypted scan copy is needed at a time. The encrypted
+                // MedicalDocument is created by the existing explicit Save actions.
+                scannerTemporaryFiles.forEach { it.delete() }
+                scannerTemporaryFiles.clear()
+                scannerTemporaryFiles += scannedFile
+                val scannedUri = FileProvider.getUriForFile(
+                    context,
+                    context.packageName + ".fileprovider",
+                    scannedFile
+                )
+                selectSource(scannedUri, image = false)
+                status = "اكتمل المسح. جارٍ قراءة صفحات PDF محليًا بالعربية والإنجليزية..."
+            }
         }
     }
 
@@ -192,7 +238,8 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
                     }
                 }
             }
-            pageBitmap?.takeIf { it !== bitmap }?.recycle()
+            // Replacing a displayed page must not recycle its Bitmap while Compose
+            // may still retain the previous painter for the current frame.
             pageBitmap = bitmap
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -208,7 +255,14 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
                 "تتم المعالجة على الجهاز دون إرسال التقرير إلى خادم خارجي. تتم قراءة كل الصفحات، وتبقى النتائج بحاجة إلى مراجعتك قبل إضافتها للملف الطبي.",
                 style = MaterialTheme.typography.bodySmall
             )
-            Button(onClick = { picker.launch(arrayOf("application/pdf", "image/jpeg", "image/png", "image/webp")) }) { Text("اختيار صورة أو PDF") }
+            Button(
+                enabled = !busy && !savingPdf,
+                onClick = { scannerLauncher.launch(Intent(context, DocumentScannerActivity::class.java)) }
+            ) { Text("مسح تقرير بالكاميرا ثم قراءته") }
+            Button(
+                enabled = !busy && !savingPdf,
+                onClick = { picker.launch(arrayOf("application/pdf", "image/jpeg", "image/png", "image/webp")) }
+            ) { Text("اختيار صورة أو PDF") }
             if (selectedUri != null) {
                 Button(enabled = !busy && !savingPdf && !pdfSaved, onClick = {
                     val uri = selectedUri ?: return@Button
@@ -274,6 +328,19 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
         }
     }
 }
+
+/**
+ * Validates a PDF returned by DocumentScannerActivity before exposing it to the OCR reader.
+ * The generated filename and canonical parent check prevent arbitrary path access.
+ */
+internal fun resolveScannedLabPdf(directory: File, fileName: String?): File? = runCatching {
+    require(!fileName.isNullOrBlank())
+    require(fileName.matches(Regex("sehati-scan-[A-Za-z0-9_-]+\\\\.pdf")))
+    val base = directory.canonicalFile
+    val candidate = File(base, fileName).canonicalFile
+    require(candidate.parentFile == base)
+    candidate.takeIf { it.isFile && it.length() in 1..MAX_LAB_PDF_BYTES }
+}.getOrNull()
 
 private fun readLabImage(resolver: android.content.ContentResolver, uri: Uri): Bitmap {
     resolver.openFileDescriptor(uri, "r")?.use {

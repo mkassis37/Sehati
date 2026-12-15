@@ -127,3 +127,52 @@ The presence of tests is positive, but they have not been executed by this revie
 - No changes to applicationId or package name.
 - No destructive schema migration.
 - No changes to main or existing release assets.
+
+
+## Expanded audit observations (2026-12-15)
+
+### Confirmed localization gaps
+
+- `app/src/main/res/values/strings.xml` currently contains only `app_name`; there is no English resource directory.
+- `SettingsScreens.kt` contains a LanguageRegionSection that explicitly reports English support as incomplete and has no language selector.
+- `MainActivity.kt` supplies RTL direction unconditionally in both Compose content paths.
+- `MedicalReminders.kt` hardcodes the Arabic notification title and test-notification message; reminder-kind titles and bodies are also localized in Kotlin enum labels.
+- `MedicalReportPdf.kt` hardcodes Arabic text direction (`TextDirectionHeuristics.RTL`) and Arabic text locale for every generated PDF line. This will need locale-aware shaping/direction and layout tests before English PDF reports can be considered supported.
+- This confirms that localization must include notification delivery and PDF generation, not just Compose labels.
+
+### Existing test inventory
+
+- 12 JVM unit-test source files under `app/src/test`.
+- 9 Android instrumentation-test source files under `app/src/androidTest`.
+- Existing instrumentation includes encrypted backup round-trip, preview/tamper protection, member/database behavior, scanner workflow, OCR engines/PDF import, and medical report PDF generation.
+- Test source presence does not prove current pass status; the current branch CI run is the active baseline.
+
+### CI branch coverage gap found and corrected on the review branch
+
+- Before this review, `.github/workflows/android-ci.yml` push trigger targeted only `main`, so commits pushed directly to the review branch did not automatically run CI.
+- The workflow push filter now includes `quality/bilingual-redesign` in addition to `main`.
+- This change is confined to the review branch. It does not alter release workflow, signing secrets, or production branch configuration.
+- Baseline run: https://github.com/mkassis37/Sehati/actions/runs/49601010885
+- At report update time, the run had started successfully and was still in progress at the debug build step. No pass/fail conclusion is claimed.
+
+### Security / data-preservation observations
+
+- Manifest disables Android automatic backup and cleartext traffic, and enables RTL support.
+- Database passphrase envelope is stored under `noBackupFilesDir`; when an existing database exists but its key envelope is missing, the code refuses to silently generate a replacement key. This is an important safeguard and must remain.
+- Encrypted backup supports older payload versions and a newer streaming format; existing tests exercise wrong-password rejection, tamper rejection, and restoration of synthetic medical records and attachments.
+- A debug log in the secure document store records preview duration and byte count, not document contents or patient data. Keep logs free of filenames, OCR text, record values, and identifiers.
+
+### Build configuration observations
+
+- Current applicationId: `com.mkassis37.sehati` (must remain unchanged).
+- Current version: `0.4.6`, versionCode `10`.
+- minSdk 26, targetSdk 36, compileSdk 36, Java 17.
+- Release signing reads Gradle properties; CI release workflow uses repository secrets. No signing material was read or changed during this review.
+- Debug builds use applicationId suffix `.debug`, so they cannot directly replace the installed production app. A same-signature release-like test build or an explicit device test plan will be needed to verify in-place update behavior later; do not distribute an unsigned or differently signed APK as an update.
+
+## Current phase status
+
+- Phase 1 source/configuration review: substantially completed; CI baseline still running.
+- Phase 2 localization: not started.
+- Phase 3 redesign: not started.
+- No production data, schema, signing configuration, applicationId, or release artifact was modified.

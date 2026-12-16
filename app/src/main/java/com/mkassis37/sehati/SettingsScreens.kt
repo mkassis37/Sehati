@@ -56,6 +56,34 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 internal enum class SettingsSection(val title: String, val subtitle: String) {
+    ;
+    fun title(language: AppLanguage): String = if (language == AppLanguage.ENGLISH) when (this) {
+        APPEARANCE -> "Appearance & design"
+        LANGUAGE -> "Language & region"
+        SECURITY -> "Security & encryption"
+        BACKUP -> "Backup & restore"
+        DRIVE -> "Google Drive"
+        NOTIFICATIONS -> "Notifications & alerts"
+        MEDICATIONS -> "Medications & treatments"
+        UPDATES -> "Updates & version"
+        ABOUT -> "About the app"
+        SUPPORT -> "Support development"
+        DIAGNOSTICS -> "Diagnostics"
+    } else title
+
+    fun subtitle(language: AppLanguage): String = if (language == AppLanguage.ENGLISH) when (this) {
+        APPEARANCE -> "Colors and display mode"
+        LANGUAGE -> "App language, date and time"
+        SECURITY -> "App lock and file protection"
+        BACKUP -> "Encrypted backup saved where you choose"
+        DRIVE -> "Cloud backup status"
+        NOTIFICATIONS -> "Alert settings and permissions"
+        MEDICATIONS -> "Open a family member’s medication record"
+        UPDATES -> "Current version and update check"
+        ABOUT -> "Version, support and privacy"
+        SUPPORT -> "Optionally support Sehati development"
+        DIAGNOSTICS -> "Technical service status, without medical data"
+    } else subtitle
     APPEARANCE("المظهر والتصميم", "الألوان ووضع العرض"),
     LANGUAGE("اللغة والمنطقة", "لغة التطبيق والتاريخ والوقت"),
     SECURITY("الأمان والتشفير", "قفل التطبيق وحماية الملفات"),
@@ -70,21 +98,21 @@ internal enum class SettingsSection(val title: String, val subtitle: String) {
 }
 
 @Composable
-internal fun SettingsHomeScreen(onOpen: (SettingsSection) -> Unit, modifier: Modifier = Modifier) {
+internal fun SettingsHomeScreen(selectedLanguage: AppLanguage, onOpen: (SettingsSection) -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text("إعدادات صحتي", style = MaterialTheme.typography.headlineSmall)
-        Text("اختر قسمًا لإدارة إعداداته.", style = MaterialTheme.typography.bodyMedium)
+        Text(if (selectedLanguage == AppLanguage.ENGLISH) "Sehati settings" else "إعدادات صحتي", style = MaterialTheme.typography.headlineSmall)
+        Text(if (selectedLanguage == AppLanguage.ENGLISH) "Choose a section to manage its settings." else "اختر قسمًا لإدارة إعداداته.", style = MaterialTheme.typography.bodyMedium)
         SettingsSection.entries.forEach { section ->
-            SettingsNavigationCard(section, onClick = { onOpen(section) })
+            SettingsNavigationCard(section, selectedLanguage, onClick = { onOpen(section) })
         }
     }
 }
 
 @Composable
-private fun SettingsNavigationCard(section: SettingsSection, onClick: () -> Unit) {
+private fun SettingsNavigationCard(section: SettingsSection, language: AppLanguage, onClick: () -> Unit) {
     Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
@@ -93,10 +121,10 @@ private fun SettingsNavigationCard(section: SettingsSection, onClick: () -> Unit
         ) {
             Icon(section.icon(), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(section.title, style = MaterialTheme.typography.titleSmall)
-                Text(section.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(section.title(language), style = MaterialTheme.typography.titleSmall)
+                Text(section.subtitle(language), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text("‹", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+            Text(if (language == AppLanguage.ENGLISH) "›" else "‹", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
         }
     }
 }

@@ -705,7 +705,7 @@ private fun SehatiApp(
                 }
             }
             Screen.SETTINGS -> if (settingsSection == null) {
-                SettingsHomeScreen(onOpen = { settingsSection = it }, modifier = Modifier.padding(padding))
+                SettingsHomeScreen(selectedLanguage = selectedLanguage, onOpen = { settingsSection = it }, modifier = Modifier.padding(padding))
             } else {
                 SettingsSectionScreen(
                     section = settingsSection!!,

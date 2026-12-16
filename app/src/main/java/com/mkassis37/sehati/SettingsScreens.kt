@@ -56,7 +56,18 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 internal enum class SettingsSection(val title: String, val subtitle: String) {
-    ;
+    APPEARANCE("المظهر والتصميم", "الألوان ووضع العرض"),
+    LANGUAGE("اللغة والمنطقة", "لغة التطبيق والتاريخ والوقت"),
+    SECURITY("الأمان والتشفير", "قفل التطبيق وحماية الملفات"),
+    BACKUP("النسخ الاحتياطي والاستعادة", "نسخة مشفرة تحفظها في المكان الذي تختاره"),
+    DRIVE("Google Drive", "حالة النسخ السحابي"),
+    NOTIFICATIONS("الإشعارات والتنبيهات", "حالة التنبيهات والأذونات"),
+    MEDICATIONS("الأدوية والعلاجات", "الانتقال إلى سجل أدوية الفرد"),
+    UPDATES("التحديثات والإصدار", "الإصدار الحالي وفحص التحديثات"),
+    ABOUT("معلومات التطبيق", "النسخة والدعم والخصوصية"),
+    SUPPORT("الدعم المالي", "ساهم اختيارياً في استمرار تطوير صحتي"),
+    DIAGNOSTICS("التطوير والتشخيص", "حالة الخدمات التقنية دون بيانات طبية");
+
     fun title(language: AppLanguage): String = if (language == AppLanguage.ENGLISH) when (this) {
         APPEARANCE -> "Appearance & design"
         LANGUAGE -> "Language & region"
@@ -84,17 +95,6 @@ internal enum class SettingsSection(val title: String, val subtitle: String) {
         SUPPORT -> "Optionally support Sehati development"
         DIAGNOSTICS -> "Technical service status, without medical data"
     } else subtitle
-    APPEARANCE("المظهر والتصميم", "الألوان ووضع العرض"),
-    LANGUAGE("اللغة والمنطقة", "لغة التطبيق والتاريخ والوقت"),
-    SECURITY("الأمان والتشفير", "قفل التطبيق وحماية الملفات"),
-    BACKUP("النسخ الاحتياطي والاستعادة", "نسخة مشفرة تحفظها في المكان الذي تختاره"),
-    DRIVE("Google Drive", "حالة النسخ السحابي"),
-    NOTIFICATIONS("الإشعارات والتنبيهات", "حالة التنبيهات والأذونات"),
-    MEDICATIONS("الأدوية والعلاجات", "الانتقال إلى سجل أدوية الفرد"),
-    UPDATES("التحديثات والإصدار", "الإصدار الحالي وفحص التحديثات"),
-    ABOUT("معلومات التطبيق", "النسخة والدعم والخصوصية"),
-    SUPPORT("الدعم المالي", "ساهم اختيارياً في استمرار تطوير صحتي"),
-    DIAGNOSTICS("التطوير والتشخيص", "حالة الخدمات التقنية دون بيانات طبية")
 }
 
 @Composable

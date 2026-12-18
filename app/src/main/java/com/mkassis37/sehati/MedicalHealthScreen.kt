@@ -442,7 +442,7 @@ private fun TimelinePanel(items: List<MedicalTimelineItem>, onOpen: (String, Lon
             items(items) { item -> Card(Modifier.fillMaxWidth().clickable { onOpen(item.kind, item.recordId) }) {
                 Column(Modifier.padding(14.dp)) {
                     Text(sehatiText(sehatiText(item.title)), style = MaterialTheme.typography.titleMedium)
-                    Text(item.date.toDisplayDate().ifBlank { "التاريخ غير محدد" })
+                    Text(item.date.toDisplayDate().ifBlank { sehatiText("التاريخ غير محدد") })
                     if (item.summary.isNotBlank()) Text(sehatiText(sehatiText(item.summary)))
                     Text(sehatiText("اضغطي لفتح القسم"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 }

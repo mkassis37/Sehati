@@ -1176,7 +1176,7 @@ private fun DocumentScannerUi(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text("السماح بالكاميرا")
+                            Text(sehatiText("السماح بالكاميرا"))
                         }
                     }
                 }

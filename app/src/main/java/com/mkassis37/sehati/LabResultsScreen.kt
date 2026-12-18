@@ -53,7 +53,7 @@ internal fun LabResultsScreen(member: FamilyMember, records: List<LabResult>, do
         Text("فحوصات " + member.fullName, style = MaterialTheme.typography.titleLarge)
         if (!focused) {
             Text("تُحفظ كل نتيجة بتاريخها ومجالها المرجعي، وتبقى متاحة للمقارنة لسنوات.", style = MaterialTheme.typography.bodySmall)
-            Button(onClick = { editingId = null; reviewCandidate = null; sourceUri = null; showAdd = true }, modifier = Modifier.fillMaxWidth()) { Text(sehatiText("إضافة نتيجة فحص")) }
+            Button(onClick = { editingId = null; reviewCandidate = null; sourceUri = null; showAdd = true }, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText("إضافة نتيجة فحص"))) }
             LabPdfReader(
                 onExtractedText = { /* تتم المعاينة محليًا فقط؛ لا يُحفظ النص الخام */ },
                 onCandidateSelected = { candidate, uri -> editingId = null; reviewCandidate = candidate; sourceUri = uri; showAdd = true },
@@ -71,27 +71,27 @@ internal fun LabResultsScreen(member: FamilyMember, records: List<LabResult>, do
                                 Text(String.format(Locale.getDefault(), "%.1f KB", document.sizeBytes / 1024.0), style = MaterialTheme.typography.bodySmall)
                                 Text(document.addedAt.toString(), style = MaterialTheme.typography.labelSmall)
                             }
-                            TextButton(onClick = { openDocument(document) }) { Text(sehatiText("فتح")) }
-                            TextButton(onClick = { deleteDocument(document) }) { Text(sehatiText("حذف")) }
+                            TextButton(onClick = { openDocument(document) }) { Text(sehatiText(sehatiText("فتح"))) }
+                            TextButton(onClick = { deleteDocument(document) }) { Text(sehatiText(sehatiText("حذف"))) }
                         }
                     }
                 }
             }
             Text("أو أدخل النتيجة يدويًا", style = MaterialTheme.typography.titleSmall)
             if (tests.isNotEmpty()) {
-                Text(sehatiText("الفحص"))
+                Text(sehatiText(sehatiText("الفحص")))
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(selected = selectedTest.isBlank(), onClick = { selectedTest = ""; selectedUnit = null }, label = { Text(sehatiText("الكل")) })
+                    FilterChip(selected = selectedTest.isBlank(), onClick = { selectedTest = ""; selectedUnit = null }, label = { Text(sehatiText(sehatiText("الكل"))) })
                     tests.forEach { name -> FilterChip(selected = selectedTest == name, onClick = { selectedTest = name; selectedUnit = null }, label = { Text(name) }) }
                 }
                 if (selectedTest.isNotBlank() && units.size > 1) {
-                    Text(sehatiText("الوحدة"))
+                    Text(sehatiText(sehatiText("الوحدة")))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         units.forEach { unit -> FilterChip(selected = activeUnit == unit, onClick = { selectedUnit = unit }, label = { Text(unit.ifBlank { "بدون وحدة" }) }) }
                     }
                     Text("يتم فصل المقارنة حسب الوحدة حتى لا نقارن قيماً غير متجانسة.", style = MaterialTheme.typography.bodySmall)
                 }
-                Text(sehatiText("الفترة الزمنية"))
+                Text(sehatiText(sehatiText("الفترة الزمنية")))
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(0, 1, 3, 5).forEach { count -> FilterChip(selected = years == count, onClick = { years = count }, label = { Text(if (count == 0) "كل السنوات" else count.toString() + " سنوات") }) }
                 }
@@ -102,12 +102,12 @@ internal fun LabResultsScreen(member: FamilyMember, records: List<LabResult>, do
                     Text(latest.displayValue, style = MaterialTheme.typography.headlineSmall)
                     Text("التاريخ: " + latest.performedAt.toDisplayDate())
                     when {
-                        previous == null -> Text(sehatiText("لا توجد نتيجة أقدم للمقارنة."))
+                        previous == null -> Text(sehatiText(sehatiText("لا توجد نتيجة أقدم للمقارنة.")))
                         latestValue != null && previousValue != null && !latest.hasSameReferenceRange(previous) ->
-                            Text(sehatiText("المجال المرجعي مختلف عن النتيجة السابقة. راجع حدود كل نتيجة في السجل."))
+                            Text(sehatiText(sehatiText("المجال المرجعي مختلف عن النتيجة السابقة. راجع حدود كل نتيجة في السجل.")))
                         latestValue != null && previousValue != null ->
                             Text("مقارنة بالسابقة: " + (latestValue - previousValue) + " " + latest.unit + " (" + previous.performedAt.toDisplayDate() + ")")
-                        else -> Text(sehatiText("النتيجة الحالية أو السابقة نصية؛ القيم متاحة في سجل النتائج."))
+                        else -> Text(sehatiText(sehatiText("النتيجة الحالية أو السابقة نصية؛ القيم متاحة في سجل النتائج.")))
                     }
                     val low = latest.referenceLow; val high = latest.referenceHigh
                     if (latestValue != null && (low != null || high != null)) {
@@ -146,10 +146,10 @@ internal fun LabResultsScreen(member: FamilyMember, records: List<LabResult>, do
                     } }
                 }
             }
-            if (selectedTest.isBlank() && tests.isNotEmpty()) Text(sehatiText("اختاري فحصًا محددًا لعرض المقارنة والرسم البياني؛ لا نقارن فحوصات مختلفة أو بوحدات مختلفة."))
+            if (selectedTest.isBlank() && tests.isNotEmpty()) Text(sehatiText(sehatiText("اختاري فحصًا محددًا لعرض المقارنة والرسم البياني؛ لا نقارن فحوصات مختلفة أو بوحدات مختلفة.")))
         }
         Text("سجل النتائج (" + filtered.size + ")", style = MaterialTheme.typography.titleMedium)
-        if (filtered.isEmpty()) Text(sehatiText("لا توجد نتائج ضمن الاختيار الحالي. أضف أول فحص للبدء."))
+        if (filtered.isEmpty()) Text(sehatiText(sehatiText("لا توجد نتائج ضمن الاختيار الحالي. أضف أول فحص للبدء.")))
         filtered.forEach { row -> Card(Modifier.fillMaxWidth()) { Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(row.testName, style = MaterialTheme.typography.titleSmall)
@@ -166,8 +166,8 @@ internal fun LabResultsScreen(member: FamilyMember, records: List<LabResult>, do
                 }
             }
             Column {
-                TextButton(onClick = { editingId = row.id; showAdd = true }) { Text(sehatiText("تعديل")) }
-                TextButton(onClick = { scope.launch { deleteResult(row.id) } }) { Text(sehatiText("حذف")) }
+                TextButton(onClick = { editingId = row.id; showAdd = true }) { Text(sehatiText(sehatiText("تعديل"))) }
+                TextButton(onClick = { scope.launch { deleteResult(row.id) } }) { Text(sehatiText(sehatiText("حذف"))) }
             }
         } } }
     }
@@ -230,7 +230,7 @@ private fun LabResultEditor(
     AlertDialog(onDismissRequest = { if (!saving) onDismiss() }, title = { Text(if (existing == null) "إضافة نتيجة فحص" else "تعديل نتيجة الفحص") }, text = { Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ExposedDropdownMenuBox(expanded = testNameMenuExpanded, onExpandedChange = { testNameMenuExpanded = it }) {
             OutlinedTextField(value = name, onValueChange = { name = it; testNameMenuExpanded = true },
-                label = { Text(sehatiText("اسم الفحص")) }, placeholder = { Text(sehatiText("اكتبي الاسم أو اختاري فحصًا شائعًا")) },
+                label = { Text(sehatiText(sehatiText("اسم الفحص"))) }, placeholder = { Text(sehatiText(sehatiText("اكتبي الاسم أو اختاري فحصًا شائعًا"))) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = testNameMenuExpanded) },
                 modifier = Modifier.fillMaxWidth().menuAnchor(), singleLine = true)
             val matchingTests = LAB_TEST_NAME_SUGGESTIONS.filter { it.contains(name.trim(), ignoreCase = true) }
@@ -239,20 +239,20 @@ private fun LabResultEditor(
                     DropdownMenuItem(text = { Text(option) }, onClick = { name = option; testNameMenuExpanded = false })
                 }
                 if (name.isNotBlank() && matchingTests.none { it.equals(name.trim(), ignoreCase = true) }) {
-                    DropdownMenuItem(text = { Text(sehatiText("استخدام الاسم المكتوب: ${name.trim()}")) }, onClick = { testNameMenuExpanded = false })
+                    DropdownMenuItem(text = { Text(sehatiText(sehatiText("استخدام الاسم المكتوب: ${name.trim()}"))) }, onClick = { testNameMenuExpanded = false })
                 }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = !qualitative, onClick = { qualitative = false }, label = { Text(sehatiText("رقمية")) })
-            FilterChip(selected = qualitative, onClick = { qualitative = true }, label = { Text(sehatiText("نصية")) })
+            FilterChip(selected = !qualitative, onClick = { qualitative = false }, label = { Text(sehatiText(sehatiText("رقمية"))) })
+            FilterChip(selected = qualitative, onClick = { qualitative = true }, label = { Text(sehatiText(sehatiText("نصية"))) })
         }
         OutlinedTextField(result, { result = it }, label = { Text(if (qualitative) "النتيجة النصية" else "النتيجة الرقمية") },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = if (qualitative) KeyboardType.Text else KeyboardType.Decimal))
         ExposedDropdownMenuBox(expanded = unitMenuExpanded, onExpandedChange = { unitMenuExpanded = it }) {
             OutlinedTextField(value = if (customUnit) "وحدة مخصصة" else unit, onValueChange = {}, readOnly = true,
-                label = { Text(sehatiText("وحدة النتيجة (اختياري)")) }, placeholder = { Text(sehatiText("اختاري الوحدة")) },
+                label = { Text(sehatiText(sehatiText("وحدة النتيجة (اختياري)"))) }, placeholder = { Text(sehatiText(sehatiText("اختاري الوحدة"))) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = unitMenuExpanded) },
                 modifier = Modifier.fillMaxWidth().menuAnchor(), singleLine = true)
             ExposedDropdownMenu(expanded = unitMenuExpanded, onDismissRequest = { unitMenuExpanded = false }) {
@@ -267,12 +267,12 @@ private fun LabResultEditor(
                 }
             }
         }
-        if (customUnit) OutlinedTextField(value = unit, onValueChange = { unit = it }, label = { Text(sehatiText("اكتبي الوحدة كما في التقرير")) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        if (!qualitative) OutlinedTextField(low, { low = it }, label = { Text(sehatiText("الحد الأدنى المرجعي (اختياري)")) }, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-        if (!qualitative) OutlinedTextField(high, { high = it }, label = { Text(sehatiText("الحد الأعلى المرجعي (اختياري)")) }, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+        if (customUnit) OutlinedTextField(value = unit, onValueChange = { unit = it }, label = { Text(sehatiText(sehatiText("اكتبي الوحدة كما في التقرير"))) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        if (!qualitative) OutlinedTextField(low, { low = it }, label = { Text(sehatiText(sehatiText("الحد الأدنى المرجعي (اختياري)"))) }, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+        if (!qualitative) OutlinedTextField(high, { high = it }, label = { Text(sehatiText(sehatiText("الحد الأعلى المرجعي (اختياري)"))) }, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
         DatePickerField("تاريخ الفحص", date, { date = it }, Modifier.fillMaxWidth())
-        OutlinedTextField(lab, { lab = it }, label = { Text(sehatiText("اسم المختبر (اختياري)")) }, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(notes, { notes = it }, label = { Text(sehatiText("ملاحظات")) }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(lab, { lab = it }, label = { Text(sehatiText(sehatiText("اسم المختبر (اختياري)"))) }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(notes, { notes = it }, label = { Text(sehatiText(sehatiText("ملاحظات"))) }, modifier = Modifier.fillMaxWidth())
         if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
     } }, confirmButton = {
         TextButton(enabled = !saving, onClick = {
@@ -311,7 +311,7 @@ private fun LabResultEditor(
                 }
             }
         }) { Text(if (saving) "جارٍ الحفظ…" else if (source != null) "حفظ النتيجة وإرفاق المصدر" else "حفظ النتيجة") }
-    }, dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(sehatiText("إلغاء")) } })
+    }, dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(sehatiText(sehatiText("إلغاء"))) } })
 }
 
 private val LAB_RESULT_UNITS = listOf(

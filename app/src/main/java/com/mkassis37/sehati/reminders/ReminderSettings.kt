@@ -74,7 +74,7 @@ internal fun ReminderSettings(reminders: MedicalReminders) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(sehatiText("الإشعارات والتنبيهات"), style = MaterialTheme.typography.titleMedium)
-            Text(if (notificationsAllowed) "إذن الإشعارات متاح." else "فعّل إذن الإشعارات ليتمكن صحتي من إرسال التنبيهات.")
+            Text(sehatiText(if (notificationsAllowed) "إذن الإشعارات متاح." else "فعّل إذن الإشعارات ليتمكن صحتي من إرسال التنبيهات."))
             if (Build.VERSION.SDK_INT >= 33 && !notificationsAllowed) {
                 OutlinedButton(onClick = { permission.launch(Manifest.permission.POST_NOTIFICATIONS) }) {
                     Text(sehatiText(sehatiText("طلب إذن الإشعارات")))
@@ -86,7 +86,7 @@ internal fun ReminderSettings(reminders: MedicalReminders) {
             }) { Text(sehatiText(sehatiText("إعدادات الإشعارات والنغمات في Android"))) }
             ReminderKind.entries.forEach { kind ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(kind.title, Modifier.weight(1f))
+                    Text(sehatiText(kind.title), Modifier.weight(1f))
                     Switch(checked = enabled.getValue(kind), onCheckedChange = {
                         reminders.setEnabled(kind, it)
                         refreshSchedule()
@@ -94,7 +94,7 @@ internal fun ReminderSettings(reminders: MedicalReminders) {
                 }
             }
             Text(sehatiText(sehatiText("يُجدول تذكير الموعد قبل 30 دقيقة، وتذكير انتهاء العلاج الساعة 7 صباحًا في اليوم السابق أو يوم البدء للعلاج القصير.")))
-            Text(if (exactAllowed) "التنبيه الدقيق متاح." else "التنبيه التقريبي قد يتأخر بسبب إعدادات Android.")
+            Text(sehatiText(if (exactAllowed) "التنبيه الدقيق متاح." else "التنبيه التقريبي قد يتأخر بسبب إعدادات Android."))
             if (Build.VERSION.SDK_INT >= 31 && !exactAllowed) {
                 OutlinedButton(onClick = {
                     try {

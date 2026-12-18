@@ -110,9 +110,9 @@ internal fun MedicalHealthScreen(
     val tabs = listOf("ملخص", "الحالات", "العمليات", "التاريخ السابق", "تاريخ العائلة", "القياسات", "الطوارئ", "السجل الزمني")
     Column(modifier.fillMaxSize()) {
         ScrollableTabRow(selectedTabIndex = tab) {
-            tabs.forEachIndexed { index, label -> Tab(selected = tab == index, onClick = { tab = index }, text = { Text(label) }) }
+            tabs.forEachIndexed { index, label -> Tab(selected = tab == index, onClick = { tab = index }, text = { Text(sehatiText(sehatiText(label))) }) }
         }
-        if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+        if (error.isNotBlank()) Text(sehatiText(sehatiText(error)), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
         when (tab) {
             0 -> SummaryPanel(member, conditions, allergies, measurements, onEditEmergency = { emergencyEditor = true }, onGo = { tab = it })
             1 -> RecordListPanel("الأمراض والحالات المزمنة", "لا توجد حالات مسجلة. أضيفي الحالة التي شخّصها مختص.", conditions,
@@ -127,7 +127,7 @@ internal fun MedicalHealthScreen(
                 add = { editor = EditorState("history", null) }, edit = { editor = EditorState("history", it.id) }, delete = { row -> scope.launch { onDeleteHistory(row.id) } })
             4 -> {
                 Column(Modifier.fillMaxSize()) {
-                    Text("تاريخ الأمراض العائلية لا يعني تشخيص الفرد نفسه.", style = MaterialTheme.typography.bodyMedium,
+                    Text(sehatiText("تاريخ الأمراض العائلية لا يعني تشخيص الفرد نفسه."), style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                     RecordListPanel("أمراض العائلة", "سجلي المرض وصلته بصاحب الملف.", familyHistory,
                         titleOf = { "${it.disease} — ${it.relative}" }, detailOf = { it.notes },
@@ -135,7 +135,7 @@ internal fun MedicalHealthScreen(
                 }
             }
             5 -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("متابعة القياسات عبر الزمن", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp))
+                Text(sehatiText("متابعة القياسات عبر الزمن"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp))
                 MeasurementTrendChart("الوزن", measurements.mapNotNull { row -> row.weightKg?.let { row.measuredOn to it } }, "كغ")
                 MeasurementTrendChart("الطول", measurements.mapNotNull { row -> row.heightCm?.let { row.measuredOn to it } }, "سم")
                 RecordListPanel("الطول والوزن", "احتفظي بقياسات مؤرخة لمتابعة التغير مع الوقت.", measurements,
@@ -213,18 +213,18 @@ internal fun MedicalHealthScreen(
 @Composable
 private fun ProfileInfoLine(label: String, value: String) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-        Text(value, style = MaterialTheme.typography.bodyLarge)
+        Text(sehatiText(sehatiText(label)), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+        Text(sehatiText(sehatiText(value)), style = MaterialTheme.typography.bodyLarge)
     }
 }
 
 @Composable
 private fun SummaryPanel(member: FamilyMember, conditions: List<ChronicCondition>, allergies: List<AllergyRecord>, measurements: List<BodyMeasurement>, onEditEmergency: () -> Unit, onGo: (Int) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("الملف الصحي لـ ${member.fullName}", style = MaterialTheme.typography.headlineSmall)
+        Text(sehatiText("الملف الصحي لـ ${member.fullName}"), style = MaterialTheme.typography.headlineSmall)
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("المعلومات الأساسية", style = MaterialTheme.typography.titleMedium)
+                Text(sehatiText("المعلومات الأساسية"), style = MaterialTheme.typography.titleMedium)
                 ProfileInfoLine("تاريخ الميلاد", member.dateOfBirth.toDisplayDate().ifBlank { "غير مسجل" })
                 ProfileInfoLine("الجنس", member.sex.ifBlank { "غير مسجل" })
                 ProfileInfoLine("فصيلة الدم", member.bloodGroup.ifBlank { "غير مسجلة" })
@@ -243,29 +243,29 @@ private fun SummaryPanel(member: FamilyMember, conditions: List<ChronicCondition
         val severe = allergies.filter { it.severity.isSevereAllergySeverity() && !it.severity.isLifeThreateningAllergySeverity() }
         if (lifeThreatening.isNotEmpty()) Card(Modifier.fillMaxWidth(), colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("تحذير مهم: حساسيات مهددة للحياة (${lifeThreatening.size})", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleMedium)
+                Text(sehatiText("تحذير مهم: حساسيات مهددة للحياة (${lifeThreatening.size})"), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleMedium)
                 lifeThreatening.forEach { allergy ->
                     Text(allergy.substance.ifBlank { allergy.commercialName.ifBlank { allergy.activeIngredient.ifBlank { "حساسية دون اسم" } } }, style = MaterialTheme.typography.titleSmall)
-                    Text("المادة الفعالة: ${allergy.activeIngredient.ifBlank { "غير مسجلة" }}")
-                    Text("رد الفعل: ${allergy.reaction.ifBlank { "غير مسجل" }}")
-                    Text(sehatiText(sehatiText("التصنيف: ${allergy.category} · الشدة: ${allergy.severity}")))
-                    if (allergy.notes.isNotBlank()) Text(sehatiText(sehatiText("ملاحظات: ${allergy.notes}")))
+                    Text(sehatiText("المادة الفعالة: ${allergy.activeIngredient.ifBlank { ")غير مسجلة" }}")
+                    Text(sehatiText("رد الفعل: ${allergy.reaction.ifBlank { ")غير مسجل" }}")
+                    Text(sehatiText(sehatiText(sehatiText("التصنيف: ${allergy.category} · الشدة: ${allergy.severity}"))))
+                    if (allergy.notes.isNotBlank()) Text(sehatiText(sehatiText(sehatiText("ملاحظات: ${allergy.notes}"))))
                 }
-                Text("أبلغي الطبيب أو الطاقم الطبي بهذه الحساسية عند كل زيارة.", color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall)
+                Text(sehatiText("أبلغي الطبيب أو الطاقم الطبي بهذه الحساسية عند كل زيارة."), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall)
             }
         }
         if (severe.isNotEmpty()) Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) {
-            Text("حساسيات شديدة مسجلة", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleMedium)
-            severe.forEach { Text(sehatiText(sehatiText("${it.substance.ifBlank { it.commercialName }} — ${it.reaction}"))) }
+            Text(sehatiText("حساسيات شديدة مسجلة"), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleMedium)
+            severe.forEach { Text(sehatiText(sehatiText(sehatiText("${it.substance.ifBlank { it.commercialName }} — ${it.reaction}")))) }
         } }
         val activeConditions = conditions.filter { it.status != "متوقف" }
         if (activeConditions.isNotEmpty()) Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) {
-            Text("الحالات المهمة", style = MaterialTheme.typography.titleMedium)
-            activeConditions.forEach { Text(sehatiText(sehatiText("${it.name} — ${it.status}"))) }
+            Text(sehatiText("الحالات المهمة"), style = MaterialTheme.typography.titleMedium)
+            activeConditions.forEach { Text(sehatiText(sehatiText(sehatiText("${it.name} — ${it.status}")))) }
         } }
-        Button(onClick = onEditEmergency, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText("عرض بطاقة الطوارئ"))) }
+        Button(onClick = onEditEmergency, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText(sehatiText("عرض بطاقة الطوارئ")))) }
         listOf("الحالات المزمنة" to 1, "العمليات" to 2, "التاريخ السابق" to 3, "التاريخ العائلي" to 4, "القياسات" to 5, "السجل الزمني" to 7).forEach { (title, index) ->
-            OutlinedButton(onClick = { onGo(index) }, modifier = Modifier.fillMaxWidth()) { Text(title) }
+            OutlinedButton(onClick = { onGo(index) }, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(title)) }
         }
     }
 }
@@ -275,8 +275,8 @@ private fun <T> RecordListPanel(title: String, empty: String, rows: List<T>, tit
     var pendingDelete by remember(rows) { mutableStateOf<T?>(null) }
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = MaterialTheme.typography.titleLarge)
-            Button(onClick = add) { Text(sehatiText(sehatiText("إضافة"))) }
+            Text(sehatiText(sehatiText(title)), style = MaterialTheme.typography.titleLarge)
+            Button(onClick = add) { Text(sehatiText(sehatiText(sehatiText("إضافة")))) }
         }
         if (rows.isEmpty()) Text(empty, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(12.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -286,18 +286,18 @@ private fun <T> RecordListPanel(title: String, empty: String, rows: List<T>, tit
                     val detail = detailOf(row)
                     if (detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.bodyMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { edit(row) }) { Text(sehatiText(sehatiText("تعديل"))) }
-                        TextButton(onClick = { pendingDelete = row }) { Text("حذف", color = MaterialTheme.colorScheme.error) }
+                        TextButton(onClick = { edit(row) }) { Text(sehatiText(sehatiText(sehatiText("تعديل")))) }
+                        TextButton(onClick = { pendingDelete = row }) { Text(sehatiText("حذف"), color = MaterialTheme.colorScheme.error) }
                     }
                 } }
             }
         }
     }
     pendingDelete?.let { row -> AlertDialog(
-        onDismissRequest = { pendingDelete = null }, title = { Text(sehatiText(sehatiText("تأكيد الحذف"))) },
-        text = { Text(sehatiText(sehatiText("سيُحذف هذا السجل نهائيًا من الملف الطبي."))) },
-        confirmButton = { TextButton(onClick = { delete(row); pendingDelete = null }) { Text(sehatiText(sehatiText("حذف"))) } },
-        dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text(sehatiText(sehatiText("إلغاء"))) } }
+        onDismissRequest = { pendingDelete = null }, title = { Text(sehatiText(sehatiText(sehatiText("تأكيد الحذف")))) },
+        text = { Text(sehatiText(sehatiText(sehatiText("سيُحذف هذا السجل نهائيًا من الملف الطبي.")))) },
+        confirmButton = { TextButton(onClick = { delete(row); pendingDelete = null }) { Text(sehatiText(sehatiText(sehatiText("حذف")))) } },
+        dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text(sehatiText(sehatiText(sehatiText("إلغاء")))) } }
     ) }
 }
 
@@ -307,37 +307,37 @@ private fun ProcedurePanel(rows: List<MedicalProcedure>, documents: List<Medical
     var pendingDocumentDelete by remember(documents) { mutableStateOf<MedicalDocument?>(null) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("العمليات والإجراءات", style = MaterialTheme.typography.titleLarge)
-            Button(onClick = onAdd) { Text(sehatiText(sehatiText("إضافة"))) }
+            Text(sehatiText("العمليات والإجراءات"), style = MaterialTheme.typography.titleLarge)
+            Button(onClick = onAdd) { Text(sehatiText(sehatiText(sehatiText("إضافة")))) }
         }
-        if (rows.isEmpty()) Text("لا توجد عمليات أو إجراءات مسجلة.", modifier = Modifier.padding(12.dp))
+        if (rows.isEmpty()) Text(sehatiText("لا توجد عمليات أو إجراءات مسجلة."), modifier = Modifier.padding(12.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(rows) { procedure ->
                 Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(procedure.name, style = MaterialTheme.typography.titleMedium)
-                    Text("${procedure.performedOn.toDisplayDate().ifBlank { "التاريخ غير محدد" }} • ${procedure.facility.ifBlank { "المركز غير مسجل" }}\nالطبيب: ${procedure.doctor.ifBlank { "غير مسجل" }}\nالسبب: ${procedure.reason.ifBlank { "غير مسجل" }}\nالمضاعفات: ${procedure.complications.ifBlank { "لا توجد ملاحظات" }}\n${procedure.notes}")
+                    Text(sehatiText("${procedure.performedOn.toDisplayDate().ifBlank { ")التاريخ غير محدد" }} • ${procedure.facility.ifBlank { "المركز غير مسجل" }}\nالطبيب: ${procedure.doctor.ifBlank { "غير مسجل" }}\nالسبب: ${procedure.reason.ifBlank { "غير مسجل" }}\nالمضاعفات: ${procedure.complications.ifBlank { "لا توجد ملاحظات" }}\n${procedure.notes}")
                     documents.filter { it.relatedProcedureId == procedure.id }.forEach { doc ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            TextButton(onClick = { onOpenDocument(doc) }) { Text(sehatiText(sehatiText("فتح: ${doc.displayName}"))) }
-                            TextButton(onClick = { pendingDocumentDelete = doc }) { Text("حذف المرفق", color = MaterialTheme.colorScheme.error) }
+                            TextButton(onClick = { onOpenDocument(doc) }) { Text(sehatiText(sehatiText(sehatiText("فتح: ${doc.displayName}")))) }
+                            TextButton(onClick = { pendingDocumentDelete = doc }) { Text(sehatiText("حذف المرفق"), color = MaterialTheme.colorScheme.error) }
                         }
                     }
-                    Row { TextButton(onClick = { onAttach(procedure.id) }) { Text(sehatiText(sehatiText("إرفاق PDF أو صورة"))) }; TextButton(onClick = { onEdit(procedure) }) { Text(sehatiText(sehatiText("تعديل"))) }; TextButton(onClick = { pendingDelete = procedure }) { Text("حذف", color = MaterialTheme.colorScheme.error) } }
+                    Row { TextButton(onClick = { onAttach(procedure.id) }) { Text(sehatiText(sehatiText(sehatiText("إرفاق PDF أو صورة")))) }; TextButton(onClick = { onEdit(procedure) }) { Text(sehatiText(sehatiText(sehatiText("تعديل")))) }; TextButton(onClick = { pendingDelete = procedure }) { Text(sehatiText("حذف"), color = MaterialTheme.colorScheme.error) } }
                 } }
             }
         }
     }
     pendingDelete?.let { procedure -> AlertDialog(
-        onDismissRequest = { pendingDelete = null }, title = { Text(sehatiText(sehatiText("تأكيد حذف الإجراء"))) },
-        text = { Text(sehatiText(sehatiText("سيُحذف سجل ${procedure.name}. ستبقى المرفقات المشفرة في قسم الملفات مع فك ارتباطها بهذا الإجراء."))) },
-        confirmButton = { TextButton(onClick = { onDelete(procedure); pendingDelete = null }) { Text(sehatiText(sehatiText("حذف السجل"))) } },
-        dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text(sehatiText(sehatiText("إلغاء"))) } }
+        onDismissRequest = { pendingDelete = null }, title = { Text(sehatiText(sehatiText(sehatiText("تأكيد حذف الإجراء")))) },
+        text = { Text(sehatiText(sehatiText(sehatiText("سيُحذف سجل ${procedure.name}. ستبقى المرفقات المشفرة في قسم الملفات مع فك ارتباطها بهذا الإجراء.")))) },
+        confirmButton = { TextButton(onClick = { onDelete(procedure); pendingDelete = null }) { Text(sehatiText(sehatiText(sehatiText("حذف السجل")))) } },
+        dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text(sehatiText(sehatiText(sehatiText("إلغاء")))) } }
     ) }
     pendingDocumentDelete?.let { document -> AlertDialog(
-        onDismissRequest = { pendingDocumentDelete = null }, title = { Text(sehatiText(sehatiText("تأكيد حذف المرفق"))) },
-        text = { Text(sehatiText(sehatiText("سيُحذف ${document.displayName} من تخزين التطبيق المشفر."))) },
-        confirmButton = { TextButton(onClick = { onDeleteDocument(document); pendingDocumentDelete = null }) { Text(sehatiText(sehatiText("حذف نهائي"))) } },
-        dismissButton = { TextButton(onClick = { pendingDocumentDelete = null }) { Text(sehatiText(sehatiText("إلغاء"))) } }
+        onDismissRequest = { pendingDocumentDelete = null }, title = { Text(sehatiText(sehatiText(sehatiText("تأكيد حذف المرفق")))) },
+        text = { Text(sehatiText(sehatiText(sehatiText("سيُحذف ${document.displayName} من تخزين التطبيق المشفر.")))) },
+        confirmButton = { TextButton(onClick = { onDeleteDocument(document); pendingDocumentDelete = null }) { Text(sehatiText(sehatiText(sehatiText("حذف نهائي")))) } },
+        dismissButton = { TextButton(onClick = { pendingDocumentDelete = null }) { Text(sehatiText(sehatiText(sehatiText("إلغاء")))) } }
     ) }
 }
 
@@ -348,38 +348,38 @@ private fun EmergencyPanel(member: FamilyMember, allergies: List<AllergyRecord>,
         compareBy<AllergyRecord> { when { it.severity.isLifeThreateningAllergySeverity() -> 0; it.severity.isSevereAllergySeverity() -> 1; else -> 2 } }.thenByDescending { it.createdAt }
     )
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("بطاقة الطوارئ", style = MaterialTheme.typography.headlineSmall)
-        Text("هذه البطاقة داخل التطبيق فقط، ولا تظهر على شاشة القفل. اختاري المعلومات التي تريدين عرضها.", style = MaterialTheme.typography.bodyMedium)
+        Text(sehatiText("بطاقة الطوارئ"), style = MaterialTheme.typography.headlineSmall)
+        Text(sehatiText("هذه البطاقة داخل التطبيق فقط، ولا تظهر على شاشة القفل. اختاري المعلومات التي تريدين عرضها."), style = MaterialTheme.typography.bodyMedium)
         Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(member.fullName, style = MaterialTheme.typography.titleLarge)
-            Text("الميلاد: ${member.dateOfBirth.toDisplayDate().ifBlank { "غير مسجل" }} • فصيلة الدم: ${member.bloodGroup.ifBlank { "غير مسجلة" }}")
+            Text(sehatiText("الميلاد: ${member.dateOfBirth.toDisplayDate().ifBlank { ")غير مسجل" }} • فصيلة الدم: ${member.bloodGroup.ifBlank { "غير مسجلة" }}")
             if (member.emergencyShowAllergies || lifeThreatening.isNotEmpty()) {
-                Text("الحساسيات", style = MaterialTheme.typography.titleMedium)
-                if (!member.emergencyShowAllergies && lifeThreatening.isNotEmpty()) Text("تم إخفاء بقية الحساسيات حسب الإعداد، مع إبقاء تحذيرات الحساسية المهددة للحياة ظاهرة.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                Text(sehatiText("الحساسيات"), style = MaterialTheme.typography.titleMedium)
+                if (!member.emergencyShowAllergies && lifeThreatening.isNotEmpty()) Text(sehatiText("تم إخفاء بقية الحساسيات حسب الإعداد، مع إبقاء تحذيرات الحساسية المهددة للحياة ظاهرة."), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 displayedAllergies.forEach { allergy ->
                     val critical = allergy.severity.isLifeThreateningAllergySeverity()
                     Card(Modifier.fillMaxWidth(), colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = if (critical) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant)) {
                         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            if (critical) Text("⚠ تحذير: حساسية مهددة للحياة", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall)
+                            if (critical) Text(sehatiText("⚠ تحذير: حساسية مهددة للحياة"), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall)
                             Text(allergy.substance.ifBlank { allergy.commercialName.ifBlank { allergy.activeIngredient.ifBlank { "حساسية دون اسم" } } }, style = MaterialTheme.typography.titleMedium)
-                            if (allergy.commercialName.isNotBlank()) Text(sehatiText(sehatiText("الاسم التجاري: ${allergy.commercialName}")))
-                            if (allergy.activeIngredient.isNotBlank()) Text(sehatiText(sehatiText("المادة الفعالة: ${allergy.activeIngredient}")))
-                            Text("المسبب: ${allergy.substance.ifBlank { "غير مسجل" }}")
-                            Text(sehatiText(sehatiText("التصنيف: ${allergy.category}")))
-                            Text("رد الفعل: ${allergy.reaction.ifBlank { "غير مسجل" }}")
-                            Text("درجة الخطورة: ${allergy.severity.ifBlank { "غير محددة" }}")
-                            if (allergy.notes.isNotBlank()) Text(sehatiText(sehatiText("ملاحظات: ${allergy.notes}")))
+                            if (allergy.commercialName.isNotBlank()) Text(sehatiText(sehatiText(sehatiText("الاسم التجاري: ${allergy.commercialName}"))))
+                            if (allergy.activeIngredient.isNotBlank()) Text(sehatiText(sehatiText(sehatiText("المادة الفعالة: ${allergy.activeIngredient}"))))
+                            Text(sehatiText("المسبب: ${allergy.substance.ifBlank { ")غير مسجل" }}")
+                            Text(sehatiText(sehatiText(sehatiText("التصنيف: ${allergy.category}"))))
+                            Text(sehatiText("رد الفعل: ${allergy.reaction.ifBlank { ")غير مسجل" }}")
+                            Text(sehatiText("درجة الخطورة: ${allergy.severity.ifBlank { ")غير محددة" }}")
+                            if (allergy.notes.isNotBlank()) Text(sehatiText(sehatiText(sehatiText("ملاحظات: ${allergy.notes}"))))
                         }
                     }
                 }
             }
-            if (member.emergencyShowMedications) { Text("الأدوية الحالية", style = MaterialTheme.typography.titleMedium); Text(medications.filter { it.isActive }.joinToString("\n") { "${it.name} ${it.strength} — ${it.dosage}" }.ifBlank { "لا توجد أدوية نشطة مسجلة" }) }
-            if (member.emergencyShowConditions) { Text("الحالات الصحية", style = MaterialTheme.typography.titleMedium); Text(conditions.filter { it.status != "متوقف" }.joinToString("\n") { "${it.name} — ${it.status}" }.ifBlank { "لا توجد حالات مسجلة" }) }
-            if (member.emergencyShowNotes && member.medicalNotes.isNotBlank()) Text(sehatiText(sehatiText("ملاحظات مهمة: ${member.medicalNotes}")))
-            Text("جهة اتصال للطوارئ", style = MaterialTheme.typography.titleMedium)
-            Text("${member.emergencyContactName.ifBlank { "غير مسجل" }} • ${member.emergencyContactPhone.ifBlank { "لا يوجد رقم" }} • ${member.emergencyContactRelation.ifBlank { "صلة القرابة غير محددة" }}")
+            if (member.emergencyShowMedications) { Text(sehatiText("الأدوية الحالية"), style = MaterialTheme.typography.titleMedium); Text(medications.filter { it.isActive }.joinToString("\n") { "${it.name} ${it.strength} — ${it.dosage}" }.ifBlank { "لا توجد أدوية نشطة مسجلة" }) }
+            if (member.emergencyShowConditions) { Text(sehatiText("الحالات الصحية"), style = MaterialTheme.typography.titleMedium); Text(conditions.filter { it.status != "متوقف" }.joinToString("\n") { "${it.name} — ${it.status}" }.ifBlank { "لا توجد حالات مسجلة" }) }
+            if (member.emergencyShowNotes && member.medicalNotes.isNotBlank()) Text(sehatiText(sehatiText(sehatiText("ملاحظات مهمة: ${member.medicalNotes}"))))
+            Text(sehatiText("جهة اتصال للطوارئ"), style = MaterialTheme.typography.titleMedium)
+            Text(sehatiText("${member.emergencyContactName.ifBlank { ")غير مسجل" }} • ${member.emergencyContactPhone.ifBlank { "لا يوجد رقم" }} • ${member.emergencyContactRelation.ifBlank { "صلة القرابة غير محددة" }}")
         } }
-        Button(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText("تعديل البطاقة ومعلومات العرض"))) }
+        Button(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText(sehatiText("تعديل البطاقة ومعلومات العرض")))) }
     }
 }
 
@@ -390,9 +390,9 @@ private fun MeasurementTrendChart(title: String, points: List<Pair<String, Doubl
     }.sortedBy { it.first }
     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(sehatiText(sehatiText(title)), style = MaterialTheme.typography.titleSmall)
             if (ordered.isEmpty()) {
-                Text("أضيفي قياسين مؤرخين على الأقل لعرض المنحنى.", style = MaterialTheme.typography.bodySmall)
+                Text(sehatiText("أضيفي قياسين مؤرخين على الأقل لعرض المنحنى."), style = MaterialTheme.typography.bodySmall)
             } else {
                 val lineColor = MaterialTheme.colorScheme.primary
                 val gridColor = MaterialTheme.colorScheme.outlineVariant
@@ -424,9 +424,9 @@ private fun MeasurementTrendChart(title: String, points: List<Pair<String, Doubl
                 }
                 val first = ordered.first()
                 val last = ordered.last()
-                Text("الأقدم: ${first.second} $unit • ${first.first}", style = MaterialTheme.typography.bodySmall)
-                Text("الأحدث: ${last.second} $unit • ${last.first}", style = MaterialTheme.typography.bodySmall)
-                if (ordered.size == 1) Text("يلزم قياس آخر لإظهار اتجاه التغير.", style = MaterialTheme.typography.bodySmall)
+                Text(sehatiText("الأقدم: ${first.second} $unit • ${first.first}"), style = MaterialTheme.typography.bodySmall)
+                Text(sehatiText("الأحدث: ${last.second} $unit • ${last.first}"), style = MaterialTheme.typography.bodySmall)
+                if (ordered.size == 1) Text(sehatiText("يلزم قياس آخر لإظهار اتجاه التغير."), style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -435,16 +435,16 @@ private fun MeasurementTrendChart(title: String, points: List<Pair<String, Doubl
 @Composable
 private fun TimelinePanel(items: List<MedicalTimelineItem>, onOpen: (String, Long) -> Unit) {
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("السجل الزمني الصحي", style = MaterialTheme.typography.headlineSmall)
-        Text("الأحداث معروضة من سجلاتها الأصلية؛ لا تُنشأ نسخة إضافية منها.", style = MaterialTheme.typography.bodySmall)
-        if (items.isEmpty()) Text("ستظهر هنا الأحداث الصحية عند إضافتها.", modifier = Modifier.padding(12.dp))
+        Text(sehatiText("السجل الزمني الصحي"), style = MaterialTheme.typography.headlineSmall)
+        Text(sehatiText("الأحداث معروضة من سجلاتها الأصلية؛ لا تُنشأ نسخة إضافية منها."), style = MaterialTheme.typography.bodySmall)
+        if (items.isEmpty()) Text(sehatiText("ستظهر هنا الأحداث الصحية عند إضافتها."), modifier = Modifier.padding(12.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(items) { item -> Card(Modifier.fillMaxWidth().clickable { onOpen(item.kind, item.recordId) }) {
                 Column(Modifier.padding(14.dp)) {
-                    Text(item.title, style = MaterialTheme.typography.titleMedium)
+                    Text(sehatiText(sehatiText(item.title)), style = MaterialTheme.typography.titleMedium)
                     Text(item.date.toDisplayDate().ifBlank { "التاريخ غير محدد" })
-                    if (item.summary.isNotBlank()) Text(item.summary)
-                    Text("اضغطي لفتح القسم", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    if (item.summary.isNotBlank()) Text(sehatiText(sehatiText(item.summary)))
+                    Text(sehatiText("اضغطي لفتح القسم"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 }
             } }
         }
@@ -509,25 +509,25 @@ private fun MedicalRecordDialog(kind: String, title: String, labels: List<String
         "history" -> mapOf(0 to listOf("مرض سابق", "إصابة مهمة", "دخول مستشفى", "إجراء طبي سابق"))
         else -> emptyMap()
     }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(title) },
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(sehatiText(title)) },
         text = { Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             labels.forEachIndexed { index, label ->
                 if (dateIndices.contains(index)) DatePickerField(label, values[index], { updateValue(index, it) }, Modifier.fillMaxWidth())
                 else if (choices[index] != null) {
                     ExposedDropdownMenuBox(expanded = expandedIndex == index, onExpandedChange = { expandedIndex = if (it) index else -1 }) {
-                        OutlinedTextField(value = values[index], onValueChange = {}, readOnly = true, label = { Text(label) },
+                        OutlinedTextField(value = values[index], onValueChange = {}, readOnly = true, label = { Text(sehatiText(label)) },
                             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedIndex == index) },
                             modifier = Modifier.fillMaxWidth().menuAnchor(), singleLine = true)
                         ExposedDropdownMenu(expanded = expandedIndex == index, onDismissRequest = { expandedIndex = -1 }) {
-                            choices.getValue(index).forEach { option -> DropdownMenuItem(text = { Text(option) }, onClick = { updateValue(index, option); expandedIndex = -1 }) }
+                            choices.getValue(index).forEach { option -> DropdownMenuItem(text = { Text(sehatiText(sehatiText(option))) }, onClick = { updateValue(index, option); expandedIndex = -1 }) }
                         }
                     }
-                } else OutlinedTextField(value = values[index], onValueChange = { updateValue(index, it) }, label = { Text(label) }, modifier = Modifier.fillMaxWidth(), singleLine = label != "ملاحظات")
+                } else OutlinedTextField(value = values[index], onValueChange = { updateValue(index, it) }, label = { Text(sehatiText(label)) }, modifier = Modifier.fillMaxWidth(), singleLine = label != "ملاحظات")
             }
-            if (validation.isNotBlank()) Text(validation, color = MaterialTheme.colorScheme.error)
+            if (validation.isNotBlank()) Text(sehatiText(sehatiText(validation)), color = MaterialTheme.colorScheme.error)
             if (saveError.isNotBlank()) {
-                Text(saveError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-                Text("لم يُغلق النموذج؛ يمكنك مراجعة البيانات والمحاولة مرة أخرى.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                Text(sehatiText(sehatiText(saveError)), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                Text(sehatiText("لم يُغلق النموذج؛ يمكنك مراجعة البيانات والمحاولة مرة أخرى."), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
         } },
         confirmButton = { TextButton(enabled = !saving, onClick = {
@@ -545,7 +545,7 @@ private fun MedicalRecordDialog(kind: String, title: String, labels: List<String
                     saving = false
                 }
             }
-        }) { Text(if (saving) "جارٍ الحفظ..." else "حفظ") } }, dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(sehatiText(sehatiText("إلغاء"))) } })
+        }) { Text(if (saving) "جارٍ الحفظ..." else "حفظ") } }, dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(sehatiText(sehatiText(sehatiText("إلغاء")))) } })
 }
 
 @Composable
@@ -557,24 +557,24 @@ private fun EmergencyEditor(member: FamilyMember, onDismiss: () -> Unit, onSave:
     var showMeds by rememberSaveable(member.id) { mutableStateOf(member.emergencyShowMedications) }
     var showConditions by rememberSaveable(member.id) { mutableStateOf(member.emergencyShowConditions) }
     var showNotes by rememberSaveable(member.id) { mutableStateOf(member.emergencyShowNotes) }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(sehatiText(sehatiText("إعداد بطاقة الطوارئ"))) }, text = {
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(sehatiText(sehatiText(sehatiText("إعداد بطاقة الطوارئ")))) }, text = {
         Column(Modifier.fillMaxWidth().heightIn(max = 500.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedTextField(name, { name = it }, label = { Text(sehatiText(sehatiText("اسم جهة الاتصال"))) }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(phone, { phone = it }, label = { Text(sehatiText(sehatiText("رقم الهاتف"))) }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(relation, { relation = it }, label = { Text(sehatiText(sehatiText("صلة القرابة"))) }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(name, { name = it }, label = { Text(sehatiText(sehatiText(sehatiText("اسم جهة الاتصال")))) }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(phone, { phone = it }, label = { Text(sehatiText(sehatiText(sehatiText("رقم الهاتف")))) }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(relation, { relation = it }, label = { Text(sehatiText(sehatiText(sehatiText("صلة القرابة")))) }, modifier = Modifier.fillMaxWidth())
             PreferenceRow("إظهار الحساسيات", showAllergies) { showAllergies = it }
             PreferenceRow("إظهار الأدوية النشطة", showMeds) { showMeds = it }
             PreferenceRow("إظهار الحالات المزمنة", showConditions) { showConditions = it }
             PreferenceRow("إظهار الملاحظات الطبية", showNotes) { showNotes = it }
-            Text("لا تظهر هذه البطاقة على شاشة القفل. تبقى تحذيرات الحساسية المهددة للحياة ظاهرة في بطاقة الطوارئ حتى عند إخفاء بقية الحساسيات.", style = MaterialTheme.typography.bodySmall)
+            Text(sehatiText("لا تظهر هذه البطاقة على شاشة القفل. تبقى تحذيرات الحساسية المهددة للحياة ظاهرة في بطاقة الطوارئ حتى عند إخفاء بقية الحساسيات."), style = MaterialTheme.typography.bodySmall)
         }
-    }, confirmButton = { TextButton(onClick = { onSave(member.copy(emergencyContactName = name.trim(), emergencyContactPhone = phone.trim(), emergencyContactRelation = relation.trim(), emergencyShowAllergies = showAllergies, emergencyShowMedications = showMeds, emergencyShowConditions = showConditions, emergencyShowNotes = showNotes)) }) { Text(sehatiText(sehatiText("حفظ"))) } }, dismissButton = { TextButton(onClick = onDismiss) { Text(sehatiText(sehatiText("إلغاء"))) } })
+    }, confirmButton = { TextButton(onClick = { onSave(member.copy(emergencyContactName = name.trim(), emergencyContactPhone = phone.trim(), emergencyContactRelation = relation.trim(), emergencyShowAllergies = showAllergies, emergencyShowMedications = showMeds, emergencyShowConditions = showConditions, emergencyShowNotes = showNotes)) }) { Text(sehatiText(sehatiText(sehatiText("حفظ")))) } }, dismissButton = { TextButton(onClick = onDismiss) { Text(sehatiText(sehatiText(sehatiText("إلغاء")))) } })
 }
 
 @Composable
 private fun PreferenceRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }, verticalAlignment = Alignment.CenterVertically) {
         Checkbox(checked = checked, onCheckedChange = onChange)
-        Text(label)
+        Text(sehatiText(label))
     }
 }

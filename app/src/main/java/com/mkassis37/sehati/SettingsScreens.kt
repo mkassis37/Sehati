@@ -329,7 +329,7 @@ private fun BackupSection(
             style = MaterialTheme.typography.titleSmall
         )
         lastSizeBytes?.let { Text(sehatiText("حجم آخر نسخة: ${formatSize(it)}"), style = MaterialTheme.typography.bodySmall) }
-        if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+        if (message.isNotBlank()) Text(sehatiText(message), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = onExport) { Text(sehatiText(sehatiText("إنشاء نسخة مشفرة"))) }
             OutlinedButton(onClick = onImport) { Text(sehatiText(sehatiText("استعادة نسخة"))) }
@@ -358,7 +358,7 @@ private fun UpdatesSection(status: String, busy: Boolean, onCheck: () -> Unit) {
         InfoRow("الإصدار", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
         InfoRow("القناة", if (BuildConfig.DEBUG) "تجريبية (Debug)" else "رسمية (Release)")
         InfoRow("Commit", BuildConfig.SOURCE_COMMIT.ifBlank { "غير متاح لهذا البناء" })
-        Text(status, style = MaterialTheme.typography.bodySmall)
+        Text(sehatiText(status), style = MaterialTheme.typography.bodySmall
         OutlinedButton(enabled = !busy, onClick = onCheck) { Text(if (busy) "جارٍ الفحص…" else "فحص التحديثات") }
         Text(sehatiText("يتحقق المثبت من SHA-256 قبل فتح ملف التحديث. فحص الإصدارات متاح في بناء Release."), style = MaterialTheme.typography.bodySmall)
     }

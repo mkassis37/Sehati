@@ -16,6 +16,8 @@ import androidx.compose.ui.unit.dp
 import com.mkassis37.sehati.data.FamilyMember
 import com.mkassis37.sehati.data.LabResult
 import com.mkassis37.sehati.data.MedicalDocument
+import com.mkassis37.sehati.data.AppLanguage
+import com.mkassis37.sehati.data.MedicalReferenceCatalog
 import com.mkassis37.sehati.data.displayValue
 import com.mkassis37.sehati.data.hasSameReferenceRange
 import java.time.LocalDate
@@ -224,6 +226,13 @@ private fun LabResultEditor(
     }
     var unitMenuExpanded by rememberSaveable { mutableStateOf(false) }
     var testNameMenuExpanded by rememberSaveable { mutableStateOf(false) }
+    val english = LocalSehatiLanguage.current == AppLanguage.ENGLISH
+    val testSuggestions = remember(english) {
+        MedicalReferenceCatalog.tests.map { definition ->
+            val displayName = definition.displayName(english)
+            if (definition.abbreviation.isBlank()) displayName else "$displayName (\${definition.abbreviation})"
+        }.distinct()
+    }
     var customUnit by rememberSaveable(existing?.id, initialUnit) {
         mutableStateOf(initialUnit.isNotBlank() && initialUnit !in LAB_RESULT_UNITS)
     }
@@ -233,9 +242,9 @@ private fun LabResultEditor(
                 label = { Text(sehatiText(sehatiText("اسم الفحص"))) }, placeholder = { Text(sehatiText(sehatiText("اكتبي الاسم أو اختاري فحصًا شائعًا"))) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = testNameMenuExpanded) },
                 modifier = Modifier.fillMaxWidth().menuAnchor(), singleLine = true)
-            val matchingTests = LAB_TEST_NAME_SUGGESTIONS.filter { it.contains(name.trim(), ignoreCase = true) }
+            val matchingTests = testSuggestions.filter { it.contains(name.trim(), ignoreCase = true) }
             ExposedDropdownMenu(expanded = testNameMenuExpanded, onDismissRequest = { testNameMenuExpanded = false }) {
-                (if (name.isBlank()) LAB_TEST_NAME_SUGGESTIONS else matchingTests).forEach { option ->
+                (if (name.isBlank()) testSuggestions else matchingTests).forEach { option ->
                     DropdownMenuItem(text = { Text(option) }, onClick = { name = option; testNameMenuExpanded = false })
                 }
                 if (name.isNotBlank() && matchingTests.none { it.equals(name.trim(), ignoreCase = true) }) {
@@ -251,12 +260,12 @@ private fun LabResultEditor(
             modifier = Modifier.fillMaxWidth(), singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = if (qualitative) KeyboardType.Text else KeyboardType.Decimal))
         ExposedDropdownMenuBox(expanded = unitMenuExpanded, onExpandedChange = { unitMenuExpanded = it }) {
-            OutlinedTextField(value = if (customUnit) "وحدة مخصصة" else unit, onValueChange = {}, readOnly = true,
+            OutlinedTextField(value = if (customUnit) sehatiText("وحدة مخصصة") else unit, onValueChange = {}, readOnly = true,
                 label = { Text(sehatiText(sehatiText("وحدة النتيجة (اختياري)"))) }, placeholder = { Text(sehatiText(sehatiText("اختاري الوحدة"))) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = unitMenuExpanded) },
                 modifier = Modifier.fillMaxWidth().menuAnchor(), singleLine = true)
             ExposedDropdownMenu(expanded = unitMenuExpanded, onDismissRequest = { unitMenuExpanded = false }) {
-                (LAB_RESULT_UNITS + "أخرى / كتابة وحدة مخصصة").forEach { choice ->
+                (LAB_RESULT_UNITS + sehatiText("أخرى / كتابة وحدة مخصصة")).forEach { choice ->
                     DropdownMenuItem(text = { Text(choice) }, onClick = {
                         val wasCustom = customUnit
                         customUnit = choice.startsWith("أخرى")
@@ -315,39 +324,9 @@ private fun LabResultEditor(
 }
 
 private val LAB_RESULT_UNITS = listOf(
-    "بدون وحدة", "mg/dL", "mmol/L", "µmol/L", "ng/mL", "pg/mL", "g/dL", "g/L", "mg/L",
-    "mEq/L", "mmol/mol", "%", "U/L", "IU/L", "mIU/L", "µIU/mL", "ng/dL", "µg/dL", "µg/L",
-    "fL", "pg", "10³/µL", "10⁶/µL", "cells/µL", "mm/h", "mL/min/1.73m²", "copies/mL", "ثانية", "دقيقة"
+    "بدون وحدة", "g/dL", "g/L", "mmol/L", "µmol/L", "mg/dL", "mg/L", "µg/dL", "µg/L",
+    "ng/mL", "ng/L", "pg/mL", "ng/dL", "mmol/mol", "%", "U/L", "IU/L", "mIU/L", "µIU/mL",
+    "mEq/L", "10^9/L", "10^12/L", "10^3/µL", "10^6/µL", "x10^3/uL", "x10^6/uL",
+    "cells/µL", "L/L", "fL", "pg", "mm/h", "s", "min", "mL/min/1.73m²", "copies/mL"
 )
-private val LAB_TEST_NAME_SUGGESTIONS = listOf(
-    "تعداد الدم الكامل (CBC)", "الهيموغلوبين (Hemoglobin)", "الهيماتوكريت (Hematocrit)",
-    "كريات الدم البيضاء (WBC)", "كريات الدم الحمراء (RBC)", "الصفائح الدموية (Platelets)",
-    "العدلات (Neutrophils)", "الخلايا اللمفاوية (Lymphocytes)", "الخلايا الحمضية (Eosinophils)",
-    "سكر صائم (Fasting glucose)", "سكر عشوائي (Random glucose)", "سكر بعد الطعام (Post-meal glucose)",
-    "الهيموغلوبين السكري (HbA1c)", "الكرياتينين (Creatinine)", "اليوريا (Urea)", "نيتروجين اليوريا (BUN)",
-    "معدل الترشيح الكبيبي (eGFR)", "حمض اليوريك (Uric acid)", "إنزيم ALT", "إنزيم AST", "الفوسفاتاز القلوي (ALP)",
-    "جاما جلوتاميل ترانسفيراز (GGT)", "البيليروبين الكلي (Total bilirubin)", "البيليروبين المباشر (Direct bilirubin)",
-    "الألبومين (Albumin)", "الكوليسترول الكلي (Total cholesterol)", "الكوليسترول الضار (LDL)",
-    "الكوليسترول النافع (HDL)", "الدهون الثلاثية (Triglycerides)", "الصوديوم (Sodium)", "البوتاسيوم (Potassium)",
-    "الكلوريد (Chloride)", "الكالسيوم (Calcium)", "المغنيسيوم (Magnesium)", "الفوسفات (Phosphate)",
-    "هرمون الغدة الدرقية المحفز (TSH)", "الثيروكسين الحر (Free T4)", "ثلاثي يودوثيرونين الحر (Free T3)",
-    "فيتامين د (Vitamin D)", "فيتامين ب12 (Vitamin B12)", "حمض الفوليك (Folate)", "الفيريتين (Ferritin)",
-    "الحديد (Iron)", "البروتين المتفاعل C (CRP)", "سرعة ترسيب الدم (ESR)", "تحليل البول الكامل (Urinalysis)",
-    "مزرعة البول (Urine culture)", "مزرعة الدم (Blood culture)", "اختبار الحمل (hCG)", "زمن البروثرومبين (PT/INR)",
-    "زمن الثرومبوبلاستين الجزئي (aPTT)", "الأميليز (Amylase)", "الليباز (Lipase)", "مستضد البروستاتا (PSA)",
-    "الخلايا الوحيدة (Monocytes)", "الخلايا القاعدية (Basophils)", "الشبكيات (Reticulocytes)", "لطاخة الدم (Blood smear)",
-    "الغازات في الدم (Blood gas)", "البيكربونات (Bicarbonate)", "ثاني أكسيد الكربون (CO2)", "الأسمولالية (Osmolality)",
-    "اللاكتات (Lactate)", "بروتين كلي (Total protein)", "غلوبولين (Globulin)", "نسبة ألبومين/غلوبولين (A/G ratio)",
-    "نازعة هيدروجين اللاكتات (LDH)", "كرياتين كيناز (CK)", "تروبونين (Troponin)", "الببتيد الدماغي المدر للصوديوم (BNP)",
-    "الأمونيا (Ammonia)", "النحاس (Copper)", "الزنك (Zinc)", "فيتامين أ (Vitamin A)", "فيتامين هـ (Vitamin E)",
-    "مستوى حمض الفالبرويك (Valproate level)", "مستوى الليثيوم (Lithium level)", "مستوى الديجوكسين (Digoxin level)",
-    "مستضد التهاب الكبد B (HBsAg)", "أجسام مضادة لالتهاب الكبد C (Anti-HCV)", "فحص HIV", "فحص كوفيد-19 (COVID-19)",
-    "فحص الإنفلونزا (Influenza)", "فحص جرثومة المعدة (H. pylori)", "أجسام مضادة للسيلياك (tTG-IgA)",
-    "الأجسام المضادة للنواة (ANA)", "العامل الروماتويدي (Rheumatoid factor)", "أجسام مضادة CCP",
-    "هرمون جار الدرقية (PTH)", "الكالسيتونين (Calcitonin)", "هرمون النمو (Growth hormone)", "البرولاكتين (Prolactin)",
-    "التستوستيرون (Testosterone)", "الإستروجين (Estradiol)", "البروجسترون (Progesterone)",
-    "الهرمون اللوتيني (LH)", "الهرمون المنبه للجريب (FSH)", "تحليل البراز (Stool analysis)", "الدم الخفي في البراز (FOBT)",
-    "زرع البلغم (Sputum culture)", "مزرعة الحلق (Throat culture)", "مزرعة الجروح (Wound culture)",
-    "الكثافة النوعية للبول (Urine specific gravity)", "الزلال في البول (Urine albumin)",
-    "نسبة الألبومين/الكرياتينين في البول (UACR)", "تحليل آخر"
-)
+

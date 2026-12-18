@@ -64,7 +64,7 @@ internal fun DocumentLibraryScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(if (focused) "المرفقات المرتبطة" else "ملفات هذا الفرد")
+                        Text(sehatiText(if (focused) "المرفقات المرتبطة" else "ملفات هذا الفرد"))
                         Text(
                             if (focused) "${visible.size} مرفق" else "${visible.size} من ${documents.size} ملف",
                             style = MaterialTheme.typography.bodySmall,
@@ -289,7 +289,7 @@ private fun DocumentImportDialog(
                     ExposedDropdownMenu(expanded = showLinks, onDismissRequest = { showLinks = false }, modifier = Modifier.heightIn(max = 240.dp)) {
                         DropdownMenuItem({ Text(sehatiText(sehatiText(sehatiText("بدون ربط")))) }, { activeLink = null; showLinks = false })
                         links.forEach { link ->
-                            DropdownMenuItem({ Text(link.label) }, { activeLink = "${link.kind}/${link.id}"; showLinks = false })
+                            DropdownMenuItem({ Text(sehatiText(link.label)) }, { activeLink = "${link.kind}/${link.id}"; showLinks = false })
                         }
                     }
                 }

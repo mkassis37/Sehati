@@ -175,8 +175,8 @@ internal fun MedicalReportScreen(
                         }
                     }
                 }
-                DatePickerField("من تاريخ", from, { from = it }, Modifier.fillMaxWidth())
-                DatePickerField("إلى تاريخ", until, { until = it }, Modifier.fillMaxWidth())
+                DatePickerField(sehatiText("من تاريخ"), from, { from = it }, Modifier.fillMaxWidth())
+                DatePickerField(sehatiText("إلى تاريخ"), until, { until = it }, Modifier.fillMaxWidth())
                 if (from.isNotBlank() || until.isNotBlank()) TextButton(onClick = { from = ""; until = "" }) { Text(sehatiText(sehatiText(sehatiText(sehatiText("كل الفترات"))))) }
                 if (!validDates) Text(sehatiText("يجب أن يسبق تاريخ البداية تاريخ النهاية."), color = MaterialTheme.colorScheme.error)
                 if (type.sections.size > 1) type.sections.forEach { section ->

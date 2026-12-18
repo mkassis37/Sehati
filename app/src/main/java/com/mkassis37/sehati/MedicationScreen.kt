@@ -143,7 +143,7 @@ private fun MedicationDropdown(
             value = selected,
             onValueChange = {},
             readOnly = true,
-            label = { Text(label) },
+            label = { Text(sehatiText(label)) },
             trailingIcon = { Text(sehatiText(sehatiText(sehatiText("⌄")))) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
@@ -156,7 +156,7 @@ private fun MedicationDropdown(
         ) {
             options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(option) },
+                    text = { Text(sehatiText(option)) },
                     onClick = {
                         onSelected(option)
                         expanded = false
@@ -226,7 +226,7 @@ private fun MedicationEditor(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "إضافة دواء أو علاج" else "تعديل العلاج") },
+        title = { Text(sehatiText(if (initial == null) "إضافة دواء أو علاج" else "تعديل العلاج")) },
         text = {
             Column(
                 Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()),

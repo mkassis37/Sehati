@@ -222,7 +222,7 @@ private fun LanguageRegionSection(
     onLanguageSelected: (AppLanguage) -> Unit
 ) {
     InfoCard("اللغة والمنطقة") {
-        Text("لغة التطبيق", style = MaterialTheme.typography.titleSmall)
+        Text(sehatiText("لغة التطبيق"), style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AppLanguage.entries.forEach { language ->
                 FilterChip(
@@ -233,10 +233,10 @@ private fun LanguageRegionSection(
             }
         }
         InfoRow("اتجاه الواجهة", if (selectedLanguage == AppLanguage.ENGLISH) "Left to Right (LTR)" else "من اليمين إلى اليسار (RTL)")
-        InfoRow("تنسيق التاريخ", "يوم/شهر/سنة")
+        InfoRow("تنسيق التاريخ", if (selectedLanguage == AppLanguage.ENGLISH) "Day / Month / Year" else "يوم/شهر/سنة")
         InfoRow("المنطقة الزمنية", ZoneId.systemDefault().id)
         InfoRow("لغة الجهاز", Locale.getDefault().toLanguageTag())
-        Text(sehatiText("سيتم استكمال ترجمة جميع الشاشات والرسائل في الجزء التالي من العمل."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(sehatiText(sehatiText("Your language choice is saved on this device and used throughout the app.")), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -258,7 +258,7 @@ private fun SecuritySection(
     InfoCard("قفل التطبيق") {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("قفل التطبيق", style = MaterialTheme.typography.titleSmall)
+                Text(sehatiText("قفل التطبيق"), style = MaterialTheme.typography.titleSmall)
                 Text(if (hasPin) "رمز PIN محفوظ" else "أنشئ PIN قبل تفعيل القفل", style = MaterialTheme.typography.bodySmall)
             }
             Switch(checked = lockEnabled, enabled = hasPin || !lockEnabled, onCheckedChange = onLockEnabled)
@@ -266,13 +266,13 @@ private fun SecuritySection(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(if (hasPin) "تغيير PIN" else "إعداد PIN", style = MaterialTheme.typography.titleSmall)
-                Text("رمز من 6 أرقام", style = MaterialTheme.typography.bodySmall)
+                Text(sehatiText("رمز من 6 أرقام"), style = MaterialTheme.typography.bodySmall)
             }
             TextButton(onClick = onSetPin) { Text(if (hasPin) "تغيير" else "إعداد") }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("البصمة أو قفل الجهاز", style = MaterialTheme.typography.titleSmall)
+                Text(sehatiText("البصمة أو قفل الجهاز"), style = MaterialTheme.typography.titleSmall)
                 Text(
                     if (biometricAvailable) "متاحة على هذا الجهاز" else "المصادقة غير متاحة على الجهاز حاليًا",
                     style = MaterialTheme.typography.bodySmall
@@ -280,18 +280,18 @@ private fun SecuritySection(
             }
             Switch(checked = biometricEnabled && biometricAvailable, enabled = biometricAvailable, onCheckedChange = onBiometric)
         }
-        Text(sehatiText("إعادة القفل بعد مغادرة التطبيق: $timeoutMinutes دقيقة"))
+        Text(sehatiText(sehatiText("إعادة القفل بعد مغادرة التطبيق: $timeoutMinutes دقيقة")))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(1, 5, 10, 30).forEach { minutes ->
-                FilterChip(selected = timeoutMinutes == minutes, onClick = { onTimeout(minutes) }, label = { Text(sehatiText("$minutes د")) })
+                FilterChip(selected = timeoutMinutes == minutes, onClick = { onTimeout(minutes) }, label = { Text(sehatiText(sehatiText("$minutes د"))) })
             }
         }
     }
-    if (lockEnabled) OutlinedButton(onClick = onLockNow) { Text(sehatiText("قفل التطبيق الآن")) }
+    if (lockEnabled) OutlinedButton(onClick = onLockNow) { Text(sehatiText(sehatiText("قفل التطبيق الآن"))) }
     InfoCard("لقطات الشاشة ومشاركة المعلومات") {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("السماح بلقطات الشاشة", style = MaterialTheme.typography.titleSmall)
+                Text(sehatiText("السماح بلقطات الشاشة"), style = MaterialTheme.typography.titleSmall)
                 Text(
                     if (allowScreenshots) "مسموح حاليًا؛ يمكنك تصوير الشاشة ومشاركة ما يظهر فيها."
                     else "محمي حاليًا؛ فعّل الخيار عند الحاجة لإرسال صورة للطبيب.",
@@ -300,8 +300,7 @@ private fun SecuritySection(
             }
             Switch(checked = allowScreenshots, onCheckedChange = onAllowScreenshots)
         }
-        Text(
-            "تنبيه: عند السماح، قد تظهر المعلومات الطبية في الصور أو تسجيل الشاشة أو معاينة التطبيقات الأخيرة. أوقف الخيار بعد الانتهاء من المشاركة.",
+        Text(sehatiText("تنبيه: عند السماح، قد تظهر المعلومات الطبية في الصور أو تسجيل الشاشة أو معاينة التطبيقات الأخيرة. أوقف الخيار بعد الانتهاء من المشاركة."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error
         )
@@ -310,7 +309,7 @@ private fun SecuritySection(
         InfoRow("قاعدة البيانات", "SQLCipher مشفر")
         InfoRow("مفتاح قاعدة البيانات", "محمي بواسطة Android Keystore")
         InfoRow("المرفقات الطبية", "AES-GCM بمفتاح Android Keystore")
-        Text("لا يؤدي إيقاف قفل الواجهة إلى تعطيل تشفير قاعدة البيانات أو المرفقات.", style = MaterialTheme.typography.bodySmall)
+        Text(sehatiText("لا يؤدي إيقاف قفل الواجهة إلى تعطيل تشفير قاعدة البيانات أو المرفقات."), style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -323,17 +322,17 @@ private fun BackupSection(
     onImport: () -> Unit
 ) {
     InfoCard("النسخ المحلي المشفر") {
-        Text(sehatiText("تُنشأ النسخة بكلمة مرور مستقلة وتُحفظ في الموقع الذي تختاره. الاستعادة تعرض محتويات النسخة وتطلب تأكيد الاستبدال."))
+        Text(sehatiText(sehatiText("تُنشأ النسخة بكلمة مرور مستقلة وتُحفظ في الموقع الذي تختاره. الاستعادة تعرض محتويات النسخة وتطلب تأكيد الاستبدال.")))
         HorizontalDivider()
         Text(
             lastSuccessAt?.let { "آخر نسخة ناجحة: ${formatTimestamp(it)}" } ?: "لم تُسجل نسخة ناجحة من هذا الجهاز بعد.",
             style = MaterialTheme.typography.titleSmall
         )
-        lastSizeBytes?.let { Text("حجم آخر نسخة: ${formatSize(it)}", style = MaterialTheme.typography.bodySmall) }
+        lastSizeBytes?.let { Text(sehatiText("حجم آخر نسخة: ${formatSize(it)}"), style = MaterialTheme.typography.bodySmall) }
         if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onExport) { Text(sehatiText("إنشاء نسخة مشفرة")) }
-            OutlinedButton(onClick = onImport) { Text(sehatiText("استعادة نسخة")) }
+            Button(onClick = onExport) { Text(sehatiText(sehatiText("إنشاء نسخة مشفرة"))) }
+            OutlinedButton(onClick = onImport) { Text(sehatiText(sehatiText("استعادة نسخة"))) }
         }
     }
 }
@@ -342,12 +341,12 @@ private fun BackupSection(
 private fun MedicationSettingsSection(selectedMemberName: String?, onOpen: () -> Unit, onSelectMember: () -> Unit) {
     InfoCard("الأدوية والعلاجات") {
         if (selectedMemberName == null) {
-            Text(sehatiText("اختر فردًا من العائلة أولًا لفتح سجل أدويته."))
-            Button(onClick = onSelectMember) { Text(sehatiText("اختيار فرد")) }
+            Text(sehatiText(sehatiText("اختر فردًا من العائلة أولًا لفتح سجل أدويته.")))
+            Button(onClick = onSelectMember) { Text(sehatiText(sehatiText("اختيار فرد"))) }
         } else {
-            Text(sehatiText("الفرد المحدد: $selectedMemberName"))
-            Text("إدارة سجل الدواء متاحة من شاشة الأدوية. تتوفر مفاتيح التذكير في قسم الإشعارات والتنبيهات.", style = MaterialTheme.typography.bodySmall)
-            Button(onClick = onOpen) { Icon(Icons.Outlined.Medication, contentDescription = null); Spacer(Modifier.size(8.dp)); Text(sehatiText("فتح سجل الأدوية")) }
+            Text(sehatiText(sehatiText("الفرد المحدد: $selectedMemberName")))
+            Text(sehatiText("إدارة سجل الدواء متاحة من شاشة الأدوية. تتوفر مفاتيح التذكير في قسم الإشعارات والتنبيهات."), style = MaterialTheme.typography.bodySmall)
+            Button(onClick = onOpen) { Icon(Icons.Outlined.Medication, contentDescription = null); Spacer(Modifier.size(8.dp)); Text(sehatiText(sehatiText("فتح سجل الأدوية"))) }
         }
     }
 }
@@ -361,7 +360,7 @@ private fun UpdatesSection(status: String, busy: Boolean, onCheck: () -> Unit) {
         InfoRow("Commit", BuildConfig.SOURCE_COMMIT.ifBlank { "غير متاح لهذا البناء" })
         Text(status, style = MaterialTheme.typography.bodySmall)
         OutlinedButton(enabled = !busy, onClick = onCheck) { Text(if (busy) "جارٍ الفحص…" else "فحص التحديثات") }
-        Text("يتحقق المثبت من SHA-256 قبل فتح ملف التحديث. فحص الإصدارات متاح في بناء Release.", style = MaterialTheme.typography.bodySmall)
+        Text(sehatiText("يتحقق المثبت من SHA-256 قبل فتح ملف التحديث. فحص الإصدارات متاح في بناء Release."), style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -369,8 +368,8 @@ private fun UpdatesSection(status: String, busy: Boolean, onCheck: () -> Unit) {
 private fun SupportSection() {
     val context = LocalContext.current
     InfoCard("ادعم تطوير صحتي") {
-        Text(sehatiText("إذا كان التطبيق مفيدًا لك ولعائلتك، يمكنك المساهمة اختياريًا في استمرار تطويره وتحسين ميزاته."))
-        Text("PayPal", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+        Text(sehatiText(sehatiText("إذا كان التطبيق مفيدًا لك ولعائلتك، يمكنك المساهمة اختياريًا في استمرار تطويره وتحسين ميزاته.")))
+        Text(sehatiText("PayPal"), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
         Button(
             onClick = {
                 val paymentUri = Uri.parse("https://www.paypal.me/mkkwork")
@@ -382,10 +381,9 @@ private fun SupportSection() {
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(sehatiText("ادعمنا عبر PayPal"))
+            Text(sehatiText(sehatiText("ادعمنا عبر PayPal")))
         }
-        Text(
-            "المساهمة اختيارية وتتم على موقع PayPal. لا يجمع صحتي أي بيانات دفع ولا يخزن معلومات البطاقة أو الحساب.",
+        Text(sehatiText("المساهمة اختيارية وتتم على موقع PayPal. لا يجمع صحتي أي بيانات دفع ولا يخزن معلومات البطاقة أو الحساب."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -399,7 +397,7 @@ private fun AboutSection() {
         InfoRow("الإصدار", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
         InfoRow("سياسة الخصوصية", "لا توجد صفحة منشورة ضمن التطبيق حاليًا")
         InfoRow("الدعم", "لا توجد قناة دعم مدمجة حاليًا")
-        Text("يحفظ التطبيق السجلات الطبية محليًا على الجهاز. راجع إعداد النسخ الاحتياطي لحفظ نسخة مشفرة في موقع تختاره.", style = MaterialTheme.typography.bodySmall)
+        Text(sehatiText("يحفظ التطبيق السجلات الطبية محليًا على الجهاز. راجع إعداد النسخ الاحتياطي لحفظ نسخة مشفرة في موقع تختاره."), style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -413,7 +411,7 @@ private fun DiagnosticsSection(lastBackupAt: Long?) {
         InfoRow("Google Drive", if (BuildConfig.GOOGLE_DRIVE_ENABLED) "راجع قسم Drive لحالة الحساب" else "يتطلب إعداد OAuth للبناء")
         InfoRow("التنبيهات والزيارات", "تتوفر إعدادات التنبيهات وسجل المواعيد")
         InfoRow("التقارير الطبية PDF", "متاحة من ملف الفرد")
-        Text("لا تعرض شاشة التشخيص أي أسماء أو قيم طبية.", style = MaterialTheme.typography.bodySmall)
+        Text(sehatiText("لا تعرض شاشة التشخيص أي أسماء أو قيم طبية."), style = MaterialTheme.typography.bodySmall)
     }
 }
 

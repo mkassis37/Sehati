@@ -1168,11 +1168,13 @@ private fun DocumentScannerUi(
                         )
                         Spacer(Modifier.height(14.dp))
                         Text(
-                            if (permissionDenied) {
-                                "يلزم السماح باستخدام الكاميرا لمسح المستندات."
-                            } else {
-                                "نحتاج إلى إذن الكاميرا لبدء المسح."
-                            }),
+                            sehatiText(
+                                if (permissionDenied) {
+                                    "يلزم السماح باستخدام الكاميرا لمسح المستندات."
+                                } else {
+                                    "نحتاج إلى إذن الكاميرا لبدء المسح."
+                                }
+                            ),
                             color = Color.White,
                             style = MaterialTheme.typography.bodyMedium
                         )

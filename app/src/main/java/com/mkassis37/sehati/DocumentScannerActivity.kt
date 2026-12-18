@@ -65,6 +65,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -74,6 +76,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -97,6 +101,8 @@ import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import com.mkassis37.sehati.data.medicalShareDirectory
+import com.mkassis37.sehati.data.AppLanguage
+import com.mkassis37.sehati.data.LanguageSettingsStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -188,8 +194,14 @@ internal class DocumentScannerActivity : ComponentActivity() {
         ) == PackageManager.PERMISSION_GRANTED
 
         setContent {
-            MaterialTheme {
-                DocumentScannerUi(
+            val languageStore = remember { LanguageSettingsStore(applicationContext) }
+            val selectedLanguage by languageStore.language.collectAsState(initial = AppLanguage.ENGLISH)
+            CompositionLocalProvider(
+                LocalSehatiLanguage provides selectedLanguage,
+                LocalLayoutDirection provides if (selectedLanguage == AppLanguage.ENGLISH) LayoutDirection.Ltr else LayoutDirection.Rtl
+            ) {
+                MaterialTheme {
+                    DocumentScannerUi(
                     permissionGranted = cameraPermissionGranted,
                     permissionDenied = cameraPermissionDenied,
                     cameraReady = imageCapture != null,
@@ -234,7 +246,8 @@ internal class DocumentScannerActivity : ComponentActivity() {
                     onCancelDraft = ::cancelDraft,
                     onFinish = ::createPdfAndFinish,
                     onCancel = { setResult(RESULT_CANCELED); finish() }
-                )
+                    )
+                }
             }
         }
     }
@@ -1053,7 +1066,7 @@ private fun DocumentScannerUi(
                 ) {
                     Icon(
                         androidx.compose.material.icons.Icons.Filled.Close,
-                        contentDescription = "إغلاق الماسح",
+                        contentDescription = sehatiText("إغلاق الماسح"),
                         tint = Color.White
                     )
                 }
@@ -1176,7 +1189,7 @@ private fun DocumentScannerUi(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text(sehatiText("السماح بالكاميرا"))
+                            Text(sehatiText(sehatiText("السماح بالكاميرا")))
                         }
                     }
                 }
@@ -1200,7 +1213,7 @@ private fun DocumentScannerUi(
                                     color = Color(0xFF83DCCF),
                                     strokeWidth = 2.dp
                                 )
-                                Text("جارٍ تجهيز الصفحة...", color = Color.White)
+                                Text(sehatiText("جارٍ تجهيز الصفحة..."), color = Color.White)
                             }
                         }
                     }
@@ -1212,8 +1225,7 @@ private fun DocumentScannerUi(
                     color = Color(0xFF3A2025),
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
                 ) {
-                    Text(
-                        errorMessage,
+                    Text(sehatiText(errorMessage),
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
                         color = Color(0xFFFFC7C7),
                         style = MaterialTheme.typography.bodySmall
@@ -1261,7 +1273,7 @@ private fun DocumentScannerUi(
                             ) {
                                 Image(
                                     bitmap.asImageBitmap(),
-                                    contentDescription = "تعديل الصفحة ${index + 1}",
+                                    contentDescription = sehatiText("تعديل الصفحة ${index + 1}"),
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = ContentScale.Crop
                                 )
@@ -1290,7 +1302,7 @@ private fun DocumentScannerUi(
                                 ) {
                                     Icon(
                                         androidx.compose.material.icons.Icons.Filled.KeyboardArrowUp,
-                                        contentDescription = "تحريك الصفحة للأعلى",
+                                        contentDescription = sehatiText("تحريك الصفحة للأعلى"),
                                         tint = if (index > 0) Color(0xFFB8C8D5) else Color(0xFF56636F),
                                         modifier = Modifier.size(19.dp)
                                     )
@@ -1302,7 +1314,7 @@ private fun DocumentScannerUi(
                                 ) {
                                     Icon(
                                         androidx.compose.material.icons.Icons.Filled.KeyboardArrowDown,
-                                        contentDescription = "تحريك الصفحة للأسفل",
+                                        contentDescription = sehatiText("تحريك الصفحة للأسفل"),
                                         tint = if (index < pageThumbnails.lastIndex) Color(0xFFB8C8D5) else Color(0xFF56636F),
                                         modifier = Modifier.size(19.dp)
                                     )
@@ -1314,7 +1326,7 @@ private fun DocumentScannerUi(
                                 ) {
                                     Icon(
                                         androidx.compose.material.icons.Icons.Filled.DeleteOutline,
-                                        contentDescription = "حذف الصفحة",
+                                        contentDescription = sehatiText("حذف الصفحة"),
                                         tint = Color(0xFFFF9D9D),
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -1348,7 +1360,7 @@ private fun DocumentScannerUi(
                             contentDescription = null,
                             modifier = Modifier.size(19.dp)
                         )
-                        Text("من الجهاز", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        Text(sehatiText("من الجهاز"), style = MaterialTheme.typography.labelSmall, maxLines = 1)
                     }
                 }
 
@@ -1371,7 +1383,7 @@ private fun DocumentScannerUi(
                     ) {
                         Icon(
                             androidx.compose.material.icons.Icons.Filled.CameraAlt,
-                            contentDescription = "التقاط صورة",
+                            contentDescription = sehatiText("التقاط صورة"),
                             tint = Color(0xFF111820),
                             modifier = Modifier.size(29.dp)
                         )
@@ -1400,7 +1412,7 @@ private fun DocumentScannerUi(
                             contentDescription = null,
                             modifier = Modifier.size(19.dp)
                         )
-                        Text("إنشاء PDF", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        Text(sehatiText("إنشاء PDF"), style = MaterialTheme.typography.labelSmall, maxLines = 1)
                     }
                 }
             }
@@ -1485,7 +1497,7 @@ private fun CropEditorDialog(
                         enabled = !busy,
                         modifier = Modifier.weight(0.72f)
                     ) {
-                        Text("رجوع", color = Color.White, maxLines = 1,
+                        Text(sehatiText("رجوع"), color = Color.White, maxLines = 1,
                             style = MaterialTheme.typography.labelMedium)
                     }
                     OutlinedButton(
@@ -1494,7 +1506,7 @@ private fun CropEditorDialog(
                         modifier = Modifier.weight(0.92f).fillMaxHeight(),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 3.dp)
                     ) {
-                        Text("صفحة كاملة", maxLines = 1, style = MaterialTheme.typography.labelSmall)
+                        Text(sehatiText("صفحة كاملة"), maxLines = 1, style = MaterialTheme.typography.labelSmall)
                     }
                     Button(
                         onClick = onApplyCrop,
@@ -1511,7 +1523,7 @@ private fun CropEditorDialog(
                         } else {
                             Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(17.dp))
                             Spacer(Modifier.width(3.dp))
-                            Text("اعتماد القص", maxLines = 1, style = MaterialTheme.typography.labelSmall)
+                            Text(sehatiText("اعتماد القص"), maxLines = 1, style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
@@ -1527,7 +1539,7 @@ private fun CropEditorDialog(
                 ) {
                     Image(
                         bitmap.asImageBitmap(),
-                        contentDescription = "معاينة المستند",
+                        contentDescription = sehatiText("معاينة المستند"),
                         modifier = Modifier.fillMaxSize().padding(4.dp),
                         contentScale = ContentScale.Fit,
                         colorFilter = previewColorFilter
@@ -1623,7 +1635,7 @@ private fun CropEditorDialog(
                                 modifier = Modifier.weight(1f).fillMaxHeight(),
                                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 2.dp)
                             ) {
-                                Text(group.label, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                Text(sehatiText(group.label), style = MaterialTheme.typography.labelSmall, maxLines = 1)
                             }
                         } else {
                             OutlinedButton(
@@ -1632,7 +1644,7 @@ private fun CropEditorDialog(
                                 modifier = Modifier.weight(1f).fillMaxHeight(),
                                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 2.dp)
                             ) {
-                                Text(group.label, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                Text(sehatiText(group.label), style = MaterialTheme.typography.labelSmall, maxLines = 1)
                             }
                         }
                     }
@@ -1645,13 +1657,13 @@ private fun CropEditorDialog(
                 ) {
                     when (selectedToolGroup) {
                         CropToolGroup.SCAN -> {
-                            CropToolButton("تلقائي", !busy, Modifier.weight(1f), onAutoDetect) {
+                            CropToolButton(sehatiText("تلقائي"), !busy, Modifier.weight(1f), onAutoDetect) {
                                 Icon(Icons.Filled.AutoFixHigh, contentDescription = null, modifier = Modifier.size(18.dp))
                             }
-                            CropToolButton("كامل الصورة", !busy, Modifier.weight(1f), onResetCrop) {
+                            CropToolButton(sehatiText("كامل الصورة"), !busy, Modifier.weight(1f), onResetCrop) {
                                 Icon(Icons.Filled.CropFree, contentDescription = null, modifier = Modifier.size(18.dp))
                             }
-                            CropToolButton("تدوير", !busy, Modifier.weight(1f), onRotate) {
+                            CropToolButton(sehatiText("تدوير"), !busy, Modifier.weight(1f), onRotate) {
                                 Icon(Icons.AutoMirrored.Filled.RotateRight, contentDescription = null, modifier = Modifier.size(18.dp))
                             }
                         }
@@ -1673,7 +1685,7 @@ private fun CropEditorDialog(
                                     onClick = { onPaperSizeSelected(paper) },
                                     enabled = !busy,
                                     modifier = Modifier.weight(1f),
-                                    label = { Text(paper.label, style = MaterialTheme.typography.labelSmall, maxLines = 1) }
+                                    label = { Text(sehatiText(paper.label), style = MaterialTheme.typography.labelSmall, maxLines = 1) }
                                 )
                             }
                         }

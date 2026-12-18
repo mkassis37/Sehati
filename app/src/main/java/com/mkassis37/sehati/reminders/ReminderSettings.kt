@@ -73,17 +73,17 @@ internal fun ReminderSettings(reminders: MedicalReminders) {
     }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("الإشعارات والتنبيهات", style = MaterialTheme.typography.titleMedium)
+            Text(sehatiText("الإشعارات والتنبيهات"), style = MaterialTheme.typography.titleMedium)
             Text(if (notificationsAllowed) "إذن الإشعارات متاح." else "فعّل إذن الإشعارات ليتمكن صحتي من إرسال التنبيهات.")
             if (Build.VERSION.SDK_INT >= 33 && !notificationsAllowed) {
                 OutlinedButton(onClick = { permission.launch(Manifest.permission.POST_NOTIFICATIONS) }) {
-                    Text(sehatiText("طلب إذن الإشعارات"))
+                    Text(sehatiText(sehatiText("طلب إذن الإشعارات")))
                 }
             }
             OutlinedButton(onClick = {
                 context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                     .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
-            }) { Text(sehatiText("إعدادات الإشعارات والنغمات في Android")) }
+            }) { Text(sehatiText(sehatiText("إعدادات الإشعارات والنغمات في Android"))) }
             ReminderKind.entries.forEach { kind ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(kind.title, Modifier.weight(1f))
@@ -93,7 +93,7 @@ internal fun ReminderSettings(reminders: MedicalReminders) {
                     })
                 }
             }
-            Text(sehatiText("يُجدول تذكير الموعد قبل 30 دقيقة، وتذكير انتهاء العلاج الساعة 7 صباحًا في اليوم السابق أو يوم البدء للعلاج القصير."))
+            Text(sehatiText(sehatiText("يُجدول تذكير الموعد قبل 30 دقيقة، وتذكير انتهاء العلاج الساعة 7 صباحًا في اليوم السابق أو يوم البدء للعلاج القصير.")))
             Text(if (exactAllowed) "التنبيه الدقيق متاح." else "التنبيه التقريبي قد يتأخر بسبب إعدادات Android.")
             if (Build.VERSION.SDK_INT >= 31 && !exactAllowed) {
                 OutlinedButton(onClick = {
@@ -103,12 +103,12 @@ internal fun ReminderSettings(reminders: MedicalReminders) {
                     } catch (_: android.content.ActivityNotFoundException) {
                         message = "إعداد المنبهات الدقيقة غير متاح على هذا الجهاز."
                     }
-                }) { Text(sehatiText("إعداد المنبهات الدقيقة")) }
+                }) { Text(sehatiText(sehatiText("إعداد المنبهات الدقيقة"))) }
             }
             OutlinedButton(enabled = notificationsAllowed, onClick = reminders::testNotification) {
-                Text(sehatiText("إرسال إشعار تجريبي"))
+                Text(sehatiText(sehatiText("إرسال إشعار تجريبي")))
             }
-            if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.error)
+            if (message.isNotBlank()) Text(sehatiText(sehatiText(message)), color = MaterialTheme.colorScheme.error)
         }
     }
 }

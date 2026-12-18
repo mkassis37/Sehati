@@ -1275,7 +1275,7 @@ private fun AllergyScreen(
             }
         }
     }
-    if (operationError.isNotBlank()) Text(sehatiText(operationError),
+    if (operationError.isNotBlank()) Text(sehatiText(operationError), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
     pendingDelete?.let { record ->
         AlertDialog(
             onDismissRequest = { if (!saving) pendingDelete = null },

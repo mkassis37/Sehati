@@ -151,8 +151,8 @@ class LabReportParserTest {
         )
         assertEquals(2, rows.size)
         assertEquals("mg/dL", rows.single { it.testName == "Creatinine" }.unit)
-        assertEquals(22.3, rows.single { it.testName == "Vitamin D" }.value!!, 0.0001)
-        assertEquals("ng/mL", rows.single { it.testName == "Vitamin D" }.unit)
+        assertEquals(22.3, rows.single { it.testName == "25-hydroxy vitamin D" }.value!!, 0.0001)
+        assertEquals("ng/mL", rows.single { it.testName == "25-hydroxy vitamin D" }.unit)
     }
 
     @Test
@@ -162,12 +162,12 @@ class LabReportParserTest {
             "RBC | 5.20 | x10^6/uL | 4.40 - 5.90"
         )
         assertEquals(2, rows.size)
-        val wbc = rows.single { it.testName == "WBC" }
+        val wbc = rows.single { it.testName == "White blood cell count" }
         assertEquals(6.10, wbc.value!!, 0.0001)
         assertEquals("x10^3/uL", wbc.unit)
         assertEquals(4.0, wbc.referenceLow!!, 0.0001)
         assertEquals(11.0, wbc.referenceHigh!!, 0.0001)
-        val rbc = rows.single { it.testName == "RBC" }
+        val rbc = rows.single { it.testName == "Red blood cell count" }
         assertEquals(5.2, rbc.value!!, 0.0001)
         assertEquals(4.4, rbc.referenceLow!!, 0.0001)
         assertEquals(5.9, rbc.referenceHigh!!, 0.0001)
@@ -199,7 +199,7 @@ class LabReportParserTest {
         assertEquals(4, rows.size)
         assertEquals(141.0, rows.single { it.testName == "Sodium" }.value!!, 0.0001)
         assertEquals("mEq/L", rows.single { it.testName == "Potassium" }.unit)
-        val hgb = rows.single { it.testName == "Hgb" }
+        val hgb = rows.single { it.testName == "Hemoglobin" }
         assertEquals(10.9, hgb.value!!, 0.0001)
         assertEquals("L", hgb.flag)
         assertEquals(12.0, hgb.referenceLow!!, 0.0001)
@@ -231,7 +231,7 @@ class LabReportParserTest {
             "T4 | 89.76 | nmol/L | 60.00 - 120.00"
         )
         assertEquals(2, rows.size)
-        assertEquals("TSH", rows[0].testName)
+        assertEquals("Thyroid-stimulating hormone", rows[0].testName)
         assertEquals("uIU/mL", rows[0].unit)
         assertEquals(0.25, rows[0].referenceLow!!, 0.0001)
         assertEquals(5.0, rows[0].referenceHigh!!, 0.0001)
@@ -260,7 +260,7 @@ class LabReportParserTest {
             "ALT | 10.9 | IU/L | 0 - 40"
         )
         assertEquals(3, rows.size)
-        assertEquals("x 10^12/L", rows.single { it.testName == "RED BLOOD CELLS" }.unit)
+        assertEquals("x 10^12/L", rows.single { it.testName == "Red blood cell count" }.unit)
         assertEquals(15.2, rows.single { it.testName == "HAEMOGLOBIN" }.value!!, 0.0001)
         assertEquals("IU/L", rows.single { it.testName == "ALT" }.unit)
     }
@@ -413,7 +413,7 @@ class LabReportParserTest {
         val lymphocytes = rows.single { it.testName == "Lymphocytes" }
         assertEquals(45.3, lymphocytes.value!!, 0.0001)
         assertEquals("H", lymphocytes.flag)
-        val mpv = rows.single { it.testName == "MPV" }
+        val mpv = rows.single { it.testName == "Mean platelet volume" }
         assertEquals(6.8, mpv.value!!, 0.0001)
         assertEquals("L", mpv.flag)
         val hdl = rows.single { it.testName.startsWith("HDL") }

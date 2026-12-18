@@ -343,9 +343,11 @@ object LabReportParser {
             val isHeader = name.contains("test name", true) || name.equals("result", true) ||
                 name.contains("laboratory report", true) || name.contains("reference", true)
             val (referenceValue, unitFromReference) = splitReferenceUnit(ref)
-            if (!isHeader && looksLikeResult(result) && reference(referenceValue) != null) {
+            if (!isHeader && looksLikeResult(result) && !numericRange.matches(result) &&
+                reference(referenceValue) != null) {
                 add(name, result, referenceValue, unit.ifBlank { unitFromReference.orEmpty() },
                     listOf(name, result, ref, unit).joinToString(" | "))
+                consumedTableLines.addAll(i..(i + 3))
                 i += 4
             } else {
                 i++

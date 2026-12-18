@@ -157,6 +157,7 @@ internal fun SettingsSectionScreen(
     onPaletteSelected: (SehatiPalette) -> Unit,
     onThemeModeSelected: (ThemeMode) -> Unit,
     onResetAppearance: () -> Unit,
+    onCustomColorsChanged: (AppearanceSettings) -> Unit,
     lockEnabled: Boolean,
     allowScreenshots: Boolean,
     onAllowScreenshots: (Boolean) -> Unit,
@@ -193,7 +194,8 @@ internal fun SettingsSectionScreen(
                 settings = appearance,
                 onPaletteSelected = onPaletteSelected,
                 onModeSelected = onThemeModeSelected,
-                onReset = onResetAppearance
+                onReset = onResetAppearance,
+                onCustomColorsChanged = onCustomColorsChanged
             )
             SettingsSection.LANGUAGE -> LanguageRegionSection(selectedLanguage, onLanguageSelected)
             SettingsSection.SECURITY -> SecuritySection(

@@ -37,7 +37,7 @@ object MedicalReferenceCatalog {
         test("cbc", "Hematology", "Complete blood count", "تعداد الدم الكامل", "CBC", listOf("Full blood count"), listOf("صورة الدم الكاملة"), listOf("10^9/L", "10^12/L", "g/dL", "fL", "pg", "%")),
         test("hb", "Hematology", "Hemoglobin", "الهيموغلوبين", "Hb", listOf("Haemoglobin", "HGB", "Hgb", "Hb."), listOf("خضاب الدم"), listOf("g/dL", "g/L", "mmol/L")),
         test("hct", "Hematology", "Hematocrit", "الهيماتوكريت", "HCT", listOf("Packed cell volume", "PCV"), listOf("حجم الخلايا المرصوصة"), listOf("%", "L/L")),
-        test("rbc", "Hematology", "Red blood cell count", "عدد كريات الدم الحمراء", "RBC", listOf("Erythrocyte count"), listOf("كريات الدم الحمراء"), listOf("10^12/L", "10^6/µL")),
+        test("rbc", "Hematology", "Red blood cell count", "عدد كريات الدم الحمراء", "RBC", listOf("Erythrocyte count", "Red blood cells"), listOf("كريات الدم الحمراء"), listOf("10^12/L", "10^6/µL")),
         test("wbc", "Hematology", "White blood cell count", "عدد كريات الدم البيضاء", "WBC", listOf("Leukocyte count"), listOf("كريات الدم البيضاء"), listOf("10^9/L", "10^3/µL")),
         test("plt", "Hematology", "Platelet count", "عدد الصفائح الدموية", "PLT", listOf("Thrombocyte count"), listOf("تعداد الصفيحات"), listOf("10^9/L", "10^3/µL")),
         test("mcv", "Hematology", "Mean corpuscular volume", "متوسط حجم الكرية", "MCV", emptyList(), listOf("حجم الكرية الوسطي"), listOf("fL")),

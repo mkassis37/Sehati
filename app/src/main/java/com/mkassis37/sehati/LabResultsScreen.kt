@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun LabResultsScreen(member: FamilyMember, records: List<LabResult>, documents: List<MedicalDocument>, saveResult: suspend (LabResult, Uri?) -> Boolean, deleteResult: suspend (Long) -> Unit, saveDocument: suspend (Uri) -> Unit, openDocument: (MedicalDocument) -> Unit, deleteDocument: (MedicalDocument) -> Unit, modifier: Modifier = Modifier, initiallyAdd: Boolean = false, focused: Boolean = false) {
     val scope = rememberCoroutineScope()
+    val currentLanguage = LocalSehatiLanguage.current
     var showAdd by rememberSaveable(member.id) { mutableStateOf(initiallyAdd) }
     var editingId by rememberSaveable(member.id) { mutableStateOf<Long?>(null) }
     val editing = records.firstOrNull { it.id == editingId }
@@ -84,7 +85,7 @@ internal fun LabResultsScreen(member: FamilyMember, records: List<LabResult>, do
                 Text(sehatiText(sehatiText(sehatiText("الفحص"))))
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(selected = selectedTest.isBlank(), onClick = { selectedTest = ""; selectedUnit = null }, label = { Text(sehatiText(sehatiText(sehatiText("الكل")))) })
-                    tests.forEach { name -> FilterChip(selected = selectedTest == name, onClick = { selectedTest = name; selectedUnit = null }, label = { Text(name) }) }
+                    tests.forEach { name -> FilterChip(selected = selectedTest == name, onClick = { selectedTest = name; selectedUnit = null }, label = { Text(medicalTestDisplayName(name, currentLanguage)) }) }
                 }
                 if (selectedTest.isNotBlank() && units.size > 1) {
                     Text(sehatiText(sehatiText(sehatiText("الوحدة"))))
@@ -100,7 +101,7 @@ internal fun LabResultsScreen(member: FamilyMember, records: List<LabResult>, do
             }
             if (latest != null && selectedTest.isNotBlank()) {
                 Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(sehatiText("أحدث نتيجة: ") + latest.testName, style = MaterialTheme.typography.titleMedium)
+                    Text(sehatiText("أحدث نتيجة: ") + medicalTestDisplayName(latest.testName, currentLanguage), style = MaterialTheme.typography.titleMedium)
                     Text(latest.displayValue, style = MaterialTheme.typography.headlineSmall)
                     Text(sehatiText("التاريخ: ") + latest.performedAt.toDisplayDate())
                     when {
@@ -154,7 +155,7 @@ internal fun LabResultsScreen(member: FamilyMember, records: List<LabResult>, do
         if (filtered.isEmpty()) Text(sehatiText(sehatiText(sehatiText("لا توجد نتائج ضمن الاختيار الحالي. أضف أول فحص للبدء."))))
         filtered.forEach { row -> Card(Modifier.fillMaxWidth()) { Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(row.testName, style = MaterialTheme.typography.titleSmall)
+                Text(medicalTestDisplayName(row.testName, currentLanguage), style = MaterialTheme.typography.titleSmall)
                 Text(row.displayValue)
                 Text(row.performedAt.toDisplayDate() + " • " + row.laboratory.ifBlank { "المختبر غير محدد" },
                     style = MaterialTheme.typography.bodySmall)
@@ -229,25 +230,28 @@ private fun LabResultEditor(
     val english = LocalSehatiLanguage.current == AppLanguage.ENGLISH
     val testSuggestions = remember(english) {
         MedicalReferenceCatalog.tests.map { definition ->
-            val displayName = definition.displayName(english)
-            if (definition.abbreviation.isBlank()) displayName else "$displayName (\${definition.abbreviation})"
-        }.distinct()
+            val storedName = if (english) definition.nameEn else definition.nameAr
+            val displayName = if (definition.abbreviation.isBlank()) storedName
+                else "$storedName (${definition.abbreviation})"
+            storedName to displayName
+        }.distinctBy { it.first }
     }
     var customUnit by rememberSaveable(existing?.id, initialUnit) {
         mutableStateOf(initialUnit.isNotBlank() && initialUnit !in LAB_RESULT_UNITS)
     }
     AlertDialog(onDismissRequest = { if (!saving) onDismiss() }, title = { Text(sehatiText(if (existing == null) "إضافة نتيجة فحص" else "تعديل نتيجة الفحص")) }, text = { Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ExposedDropdownMenuBox(expanded = testNameMenuExpanded, onExpandedChange = { testNameMenuExpanded = it }) {
-            OutlinedTextField(value = name, onValueChange = { name = it; testNameMenuExpanded = true },
+            OutlinedTextField(value = medicalTestDisplayName(name, LocalSehatiLanguage.current), onValueChange = { name = it; testNameMenuExpanded = true },
                 label = { Text(sehatiText(sehatiText(sehatiText("اسم الفحص")))) }, placeholder = { Text(sehatiText(sehatiText(sehatiText("اكتبي الاسم أو اختاري فحصًا شائعًا")))) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = testNameMenuExpanded) },
                 modifier = Modifier.fillMaxWidth().menuAnchor(), singleLine = true)
-            val matchingTests = testSuggestions.filter { it.contains(name.trim(), ignoreCase = true) }
+            val visibleName = medicalTestDisplayName(name, LocalSehatiLanguage.current)
+            val matchingTests = testSuggestions.filter { it.second.contains(visibleName.trim(), ignoreCase = true) }
             ExposedDropdownMenu(expanded = testNameMenuExpanded, onDismissRequest = { testNameMenuExpanded = false }) {
-                (if (name.isBlank()) testSuggestions else matchingTests).forEach { option ->
-                    DropdownMenuItem(text = { Text(option) }, onClick = { name = option; testNameMenuExpanded = false })
+                (if (name.isBlank()) testSuggestions else matchingTests).forEach { (storedName, displayName) ->
+                    DropdownMenuItem(text = { Text(displayName) }, onClick = { name = storedName; testNameMenuExpanded = false })
                 }
-                if (name.isNotBlank() && matchingTests.none { it.equals(name.trim(), ignoreCase = true) }) {
+                if (name.isNotBlank() && matchingTests.none { it.first.equals(name.trim(), ignoreCase = true) }) {
                     DropdownMenuItem(text = { Text(sehatiText(sehatiText(sehatiText("استخدام الاسم المكتوب: ${name.trim()}")))) }, onClick = { testNameMenuExpanded = false })
                 }
             }

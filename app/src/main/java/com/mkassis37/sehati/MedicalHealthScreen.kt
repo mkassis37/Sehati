@@ -278,7 +278,7 @@ private fun <T> RecordListPanel(title: String, empty: String, rows: List<T>, tit
             Text(sehatiText(sehatiText(title)), style = MaterialTheme.typography.titleLarge)
             Button(onClick = add) { Text(sehatiText(sehatiText(sehatiText("إضافة")))) }
         }
-        if (rows.isEmpty()) Text(empty, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(12.dp))
+        if (rows.isEmpty()) Text(sehatiText(empty), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(12.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(rows) { row ->
                 Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -545,7 +545,7 @@ private fun MedicalRecordDialog(kind: String, title: String, labels: List<String
                     saving = false
                 }
             }
-        }) { Text(if (saving) "جارٍ الحفظ..." else "حفظ") } }, dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(sehatiText(sehatiText(sehatiText("إلغاء")))) } })
+        }) { Text(sehatiText(if (saving) "جارٍ الحفظ..." else "حفظ")) } }, dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(sehatiText(sehatiText(sehatiText("إلغاء")))) } })
 }
 
 @Composable

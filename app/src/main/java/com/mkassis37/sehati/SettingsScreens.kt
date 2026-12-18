@@ -259,7 +259,7 @@ private fun SecuritySection(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(sehatiText("قفل التطبيق"), style = MaterialTheme.typography.titleSmall)
-                Text(if (hasPin) "رمز PIN محفوظ" else "أنشئ PIN قبل تفعيل القفل", style = MaterialTheme.typography.bodySmall)
+                Text(sehatiText(if (hasPin) "رمز PIN محفوظ" else "أنشئ PIN قبل تفعيل القفل"), style = MaterialTheme.typography.bodySmall)
             }
             Switch(checked = lockEnabled, enabled = hasPin || !lockEnabled, onCheckedChange = onLockEnabled)
         }
@@ -268,7 +268,7 @@ private fun SecuritySection(
                 Text(if (hasPin) "تغيير PIN" else "إعداد PIN", style = MaterialTheme.typography.titleSmall)
                 Text(sehatiText("رمز من 6 أرقام"), style = MaterialTheme.typography.bodySmall)
             }
-            TextButton(onClick = onSetPin) { Text(if (hasPin) "تغيير" else "إعداد") }
+            TextButton(onClick = onSetPin) { Text(sehatiText(if (hasPin) "تغيير" else "إعداد")) }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -359,7 +359,7 @@ private fun UpdatesSection(status: String, busy: Boolean, onCheck: () -> Unit) {
         InfoRow("القناة", if (BuildConfig.DEBUG) "تجريبية (Debug)" else "رسمية (Release)")
         InfoRow("Commit", BuildConfig.SOURCE_COMMIT.ifBlank { "غير متاح لهذا البناء" })
         Text(sehatiText(status), style = MaterialTheme.typography.bodySmall
-        OutlinedButton(enabled = !busy, onClick = onCheck) { Text(if (busy) "جارٍ الفحص…" else "فحص التحديثات") }
+        OutlinedButton(enabled = !busy, onClick = onCheck) { Text(sehatiText(if (busy) "جارٍ الفحص…" else "فحص التحديثات")) }
         Text(sehatiText("يتحقق المثبت من SHA-256 قبل فتح ملف التحديث. فحص الإصدارات متاح في بناء Release."), style = MaterialTheme.typography.bodySmall)
     }
 }

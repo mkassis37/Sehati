@@ -1,5 +1,7 @@
 package com.mkassis37.sehati.reports
 
+import com.mkassis37.sehati.sehatiText
+
 import android.content.ClipData
 import android.content.Intent
 import android.os.Bundle
@@ -175,7 +177,7 @@ internal fun MedicalReportScreen(
                 }
                 DatePickerField("من تاريخ", from, { from = it }, Modifier.fillMaxWidth())
                 DatePickerField("إلى تاريخ", until, { until = it }, Modifier.fillMaxWidth())
-                if (from.isNotBlank() || until.isNotBlank()) TextButton(onClick = { from = ""; until = "" }) { Text(sehatiText("كل الفترات")) }
+                if (from.isNotBlank() || until.isNotBlank()) TextButton(onClick = { from = ""; until = "" }) { Text(sehatiText(sehatiText("كل الفترات"))) }
                 if (!validDates) Text("يجب أن يسبق تاريخ البداية تاريخ النهاية.", color = MaterialTheme.colorScheme.error)
                 if (type.sections.size > 1) type.sections.forEach { section ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
@@ -195,25 +197,25 @@ internal fun MedicalReportScreen(
                     enabled = canCreateReport,
                     onClick = { actions.share(createDraft()) },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text(sehatiText("إنشاء PDF ومشاركته مع جهة طبية")) }
+                ) { Text(sehatiText(sehatiText("إنشاء PDF ومشاركته مع جهة طبية"))) }
                 OutlinedButton(
                     enabled = canCreateReport,
                     onClick = { actions.save(createDraft()) },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text(sehatiText("إنشاء PDF وحفظه على الجهاز")) }
+                ) { Text(sehatiText(sehatiText("إنشاء PDF وحفظه على الجهاز"))) }
                 TextButton(
                     enabled = canCreateReport,
                     onClick = { preview = createDraft() },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text(sehatiText("معاينة التقرير قبل إنشائه")) }
+                ) { Text(sehatiText(sehatiText("معاينة التقرير قبل إنشائه"))) }
             }
         } else {
             item {
-                TextButton(onClick = { preview = null }) { Text(sehatiText("تعديل خيارات التقرير")) }
+                TextButton(onClick = { preview = null }) { Text(sehatiText(sehatiText("تعديل خيارات التقرير"))) }
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Button(onClick = { actions.save(draft) }) { Text(sehatiText("حفظ PDF")) }
-                    OutlinedButton(onClick = { actions.share(draft) }) { Text(sehatiText("مشاركة")) }
-                    OutlinedButton(onClick = { actions.print(draft) }) { Text(sehatiText("طباعة")) }
+                    Button(onClick = { actions.save(draft) }) { Text(sehatiText(sehatiText("حفظ PDF"))) }
+                    OutlinedButton(onClick = { actions.share(draft) }) { Text(sehatiText(sehatiText("مشاركة"))) }
+                    OutlinedButton(onClick = { actions.print(draft) }) { Text(sehatiText(sehatiText("طباعة"))) }
                 }
             }
             items(draft.header() + draft.lines) { line ->

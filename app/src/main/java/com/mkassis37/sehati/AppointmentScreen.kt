@@ -82,7 +82,7 @@ internal fun AppointmentScreen(
     val day = LocalDate.parse(selectedDay)
     val weekStart = day.with(WeekFields.of(currentLocale).dayOfWeek(), 1)
     val monthStart = day.withDayOfMonth(1)
-    val monthGridStart = monthStart.with(WeekFields.of(arabicLocale).dayOfWeek(), 1)
+    val monthGridStart = monthStart.with(WeekFields.of(currentLocale).dayOfWeek(), 1)
     val groups = appointments.groupBy { it.date }
     val visible = if (focusedId != null) appointments else when (view) {
         CalendarView.MONTH, CalendarView.DAY -> groups[selectedDay].orEmpty()

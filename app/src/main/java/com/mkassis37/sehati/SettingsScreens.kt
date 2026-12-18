@@ -236,7 +236,7 @@ private fun LanguageRegionSection(
         InfoRow("تنسيق التاريخ", "يوم/شهر/سنة")
         InfoRow("المنطقة الزمنية", ZoneId.systemDefault().id)
         InfoRow("لغة الجهاز", Locale.getDefault().toLanguageTag())
-        Text("سيتم استكمال ترجمة جميع الشاشات والرسائل في الجزء التالي من العمل.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(sehatiText("سيتم استكمال ترجمة جميع الشاشات والرسائل في الجزء التالي من العمل."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

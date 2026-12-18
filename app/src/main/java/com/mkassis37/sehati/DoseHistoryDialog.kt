@@ -77,13 +77,13 @@ internal fun DoseHistoryDialog(
         title = { Text(sehatiText(sehatiText(sehatiText("سجل جرعات ${medication.name}")))) },
         text = {
             Column(Modifier.heightIn(max = 530.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                DatePickerField("تاريخ الجرعات", date, { if (!saving) date = it }, Modifier.fillMaxWidth())
+                DatePickerField(sehatiText("تاريخ الجرعات"), date, { if (!saving) date = it }, Modifier.fillMaxWidth())
                 if (times.isEmpty()) Text(sehatiText(sehatiText(sehatiText("لا توجد جرعات مجدولة أو مسجلة لهذا اليوم."))))
                 times.forEach { time ->
                     val current = dateLogs[time.toString()]
                     val status = DoseStatus.entries.find { it.name == current?.status }
                     val due = !day.atTime(time).isAfter(LocalDateTime.now())
-                    Text(sehatiText("$time · ${status?.label ?: ")غير مسجلة"}", style = MaterialTheme.typography.titleSmall)
+                    Text("$time · " + sehatiText(status?.label ?: "غير مسجلة"), style = MaterialTheme.typography.titleSmall)
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
                         TextButton(enabled = !saving && due, onClick = { save(time, DoseStatus.TAKEN) }) { Text(sehatiText(sehatiText(sehatiText("أُخذت")))) }
                         TextButton(enabled = !saving && due, onClick = { save(time, DoseStatus.MISSED) }) { Text(sehatiText(sehatiText(sehatiText("فاتت")))) }

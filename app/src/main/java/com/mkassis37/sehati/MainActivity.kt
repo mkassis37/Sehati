@@ -727,6 +727,7 @@ private fun SehatiApp(
                     onPaletteSelected = onPaletteSelected,
                     onThemeModeSelected = onThemeModeSelected,
                     onResetAppearance = onResetAppearance,
+                    onCustomColorsChanged = onCustomColorsChanged,
                     lockEnabled = lockStore.isEnabled(),
                     allowScreenshots = allowScreenshots,
                     onAllowScreenshots = onAllowScreenshots,

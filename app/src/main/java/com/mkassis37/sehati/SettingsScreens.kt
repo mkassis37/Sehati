@@ -278,14 +278,14 @@ private fun SecuritySection(
             }
             Switch(checked = biometricEnabled && biometricAvailable, enabled = biometricAvailable, onCheckedChange = onBiometric)
         }
-        Text("إعادة القفل بعد مغادرة التطبيق: $timeoutMinutes دقيقة")
+        Text(sehatiText("إعادة القفل بعد مغادرة التطبيق: $timeoutMinutes دقيقة"))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(1, 5, 10, 30).forEach { minutes ->
-                FilterChip(selected = timeoutMinutes == minutes, onClick = { onTimeout(minutes) }, label = { Text("$minutes د") })
+                FilterChip(selected = timeoutMinutes == minutes, onClick = { onTimeout(minutes) }, label = { Text(sehatiText("$minutes د")) })
             }
         }
     }
-    if (lockEnabled) OutlinedButton(onClick = onLockNow) { Text("قفل التطبيق الآن") }
+    if (lockEnabled) OutlinedButton(onClick = onLockNow) { Text(sehatiText("قفل التطبيق الآن")) }
     InfoCard("لقطات الشاشة ومشاركة المعلومات") {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -321,7 +321,7 @@ private fun BackupSection(
     onImport: () -> Unit
 ) {
     InfoCard("النسخ المحلي المشفر") {
-        Text("تُنشأ النسخة بكلمة مرور مستقلة وتُحفظ في الموقع الذي تختاره. الاستعادة تعرض محتويات النسخة وتطلب تأكيد الاستبدال.")
+        Text(sehatiText("تُنشأ النسخة بكلمة مرور مستقلة وتُحفظ في الموقع الذي تختاره. الاستعادة تعرض محتويات النسخة وتطلب تأكيد الاستبدال."))
         HorizontalDivider()
         Text(
             lastSuccessAt?.let { "آخر نسخة ناجحة: ${formatTimestamp(it)}" } ?: "لم تُسجل نسخة ناجحة من هذا الجهاز بعد.",
@@ -330,8 +330,8 @@ private fun BackupSection(
         lastSizeBytes?.let { Text("حجم آخر نسخة: ${formatSize(it)}", style = MaterialTheme.typography.bodySmall) }
         if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onExport) { Text("إنشاء نسخة مشفرة") }
-            OutlinedButton(onClick = onImport) { Text("استعادة نسخة") }
+            Button(onClick = onExport) { Text(sehatiText("إنشاء نسخة مشفرة")) }
+            OutlinedButton(onClick = onImport) { Text(sehatiText("استعادة نسخة")) }
         }
     }
 }
@@ -340,12 +340,12 @@ private fun BackupSection(
 private fun MedicationSettingsSection(selectedMemberName: String?, onOpen: () -> Unit, onSelectMember: () -> Unit) {
     InfoCard("الأدوية والعلاجات") {
         if (selectedMemberName == null) {
-            Text("اختر فردًا من العائلة أولًا لفتح سجل أدويته.")
-            Button(onClick = onSelectMember) { Text("اختيار فرد") }
+            Text(sehatiText("اختر فردًا من العائلة أولًا لفتح سجل أدويته."))
+            Button(onClick = onSelectMember) { Text(sehatiText("اختيار فرد")) }
         } else {
-            Text("الفرد المحدد: $selectedMemberName")
+            Text(sehatiText("الفرد المحدد: $selectedMemberName"))
             Text("إدارة سجل الدواء متاحة من شاشة الأدوية. تتوفر مفاتيح التذكير في قسم الإشعارات والتنبيهات.", style = MaterialTheme.typography.bodySmall)
-            Button(onClick = onOpen) { Icon(Icons.Outlined.Medication, contentDescription = null); Spacer(Modifier.size(8.dp)); Text("فتح سجل الأدوية") }
+            Button(onClick = onOpen) { Icon(Icons.Outlined.Medication, contentDescription = null); Spacer(Modifier.size(8.dp)); Text(sehatiText("فتح سجل الأدوية")) }
         }
     }
 }
@@ -367,7 +367,7 @@ private fun UpdatesSection(status: String, busy: Boolean, onCheck: () -> Unit) {
 private fun SupportSection() {
     val context = LocalContext.current
     InfoCard("ادعم تطوير صحتي") {
-        Text("إذا كان التطبيق مفيدًا لك ولعائلتك، يمكنك المساهمة اختياريًا في استمرار تطويره وتحسين ميزاته.")
+        Text(sehatiText("إذا كان التطبيق مفيدًا لك ولعائلتك، يمكنك المساهمة اختياريًا في استمرار تطويره وتحسين ميزاته."))
         Text("PayPal", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
         Button(
             onClick = {
@@ -380,7 +380,7 @@ private fun SupportSection() {
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("ادعمنا عبر PayPal")
+            Text(sehatiText("ادعمنا عبر PayPal"))
         }
         Text(
             "المساهمة اختيارية وتتم على موقع PayPal. لا يجمع صحتي أي بيانات دفع ولا يخزن معلومات البطاقة أو الحساب.",

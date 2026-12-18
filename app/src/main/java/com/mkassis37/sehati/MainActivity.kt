@@ -1038,7 +1038,7 @@ private fun MemberDetailsScreen(
                 Text(sehatiText("البيانات الشخصية"), style = MaterialTheme.typography.titleLarge)
                 DetailLine(sehatiText(sehatiText("الاسم الكامل")), member.fullName.ifBlank { sehatiText(sehatiText("غير مسجل")) })
                 DetailLine(sehatiText(sehatiText("تاريخ الميلاد")), member.dateOfBirth.toDisplayDate().ifBlank { sehatiText(sehatiText("غير مسجل")) })
-                DetailLine(sehatiText(sehatiText("العمر")), member.dateOfBirth.ageOnDate()?.let { "$it سنة" } ?: "غير محدد")
+                DetailLine(sehatiText(sehatiText("العمر")), member.dateOfBirth.ageOnDate()?.let { sehatiText("$it سنة") } ?: sehatiText("غير محدد"))
                 DetailLine(sehatiText(sehatiText("الجنس")), member.sex.ifBlank { sehatiText(sehatiText("غير مسجل")) })
                 DetailLine(sehatiText(sehatiText("فصيلة الدم")), member.bloodGroup.ifBlank { sehatiText(sehatiText("غير مسجلة")) })
                 DetailLine(sehatiText(sehatiText("رقم التواصل")), member.phone.ifBlank { sehatiText(sehatiText("غير مسجل")) })
@@ -1262,12 +1262,12 @@ private fun AllergyScreen(
                         if (lifeThreatening) Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error); Text(sehatiText("تحذير: مهددة للحياة"), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall) }
                         else if (severe) Text(sehatiText("حساسية شديدة"), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
                         Text(record.substance.ifBlank { record.commercialName.ifBlank { record.activeIngredient.ifBlank { sehatiText(sehatiText("حساسية دون اسم محدد")) } } }, style = MaterialTheme.typography.titleMedium)
-                        Text(sehatiText("المادة المسببة: ${record.substance.ifBlank { sehatiText(")غير مسجلة") }}")
+                        Text(sehatiText("المادة المسببة: ") + record.substance.ifBlank { sehatiText("غير مسجلة") })
                         if (record.commercialName.isNotBlank()) Text(sehatiText(sehatiText(sehatiText("الاسم التجاري: ${record.commercialName}"))))
                         if (record.activeIngredient.isNotBlank()) Text(sehatiText(sehatiText(sehatiText("المادة الفعالة: ${record.activeIngredient}"))))
-                        Text(sehatiText("التصنيف: ${record.category.ifBlank { sehatiText(")غير محدد") }}")
-                        Text(sehatiText("رد الفعل أو الأعراض: ${record.reaction.ifBlank { sehatiText(")غير مسجل") }}")
-                        Text(sehatiText("درجة الخطورة: ${record.severity.ifBlank { sehatiText(")غير محددة") }}", color = if (severe) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+                        Text(sehatiText("التصنيف: ") + record.category.ifBlank { sehatiText("غير محدد") })
+                        Text(sehatiText("رد الفعل أو الأعراض: ") + record.reaction.ifBlank { sehatiText("غير مسجل") })
+                        Text(sehatiText("درجة الخطورة: ") + record.severity.ifBlank { sehatiText("غير محددة") }, color = if (severe) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
                         if (record.notes.isNotBlank()) Text(sehatiText(sehatiText(sehatiText("ملاحظات: ${record.notes}"))))
                         Row { TextButton(onClick = { editingId = record.id; showDialog = true }) { Text(sehatiText(sehatiText(sehatiText("تعديل")))) }; TextButton(onClick = { pendingDelete = record }) { Text(sehatiText("حذف السجل"), color = MaterialTheme.colorScheme.error) } }
                     }
@@ -1275,12 +1275,12 @@ private fun AllergyScreen(
             }
         }
     }
-    if (operationError.isNotBlank()) Text(operationError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+    if (operationError.isNotBlank()) Text(sehatiText(operationError),
     pendingDelete?.let { record ->
         AlertDialog(
             onDismissRequest = { if (!saving) pendingDelete = null },
-            title = { Text(if (record.severity.isLifeThreateningAllergySeverity()) "حذف حساسية مهددة للحياة؟" else "حذف سجل الحساسية؟") },
-            text = { Column { Text(sehatiText("سيُحذف سجل ${record.substance.ifBlank { record.commercialName.ifBlank { sehatiText(")الحساسية") } }} نهائيًا من ملف ${member.fullName}. لا يمكن التراجع عن الحذف."); if (operationError.isNotBlank()) Text(operationError, color = MaterialTheme.colorScheme.error) } },
+            title = { Text(sehatiText(if (record.severity.isLifeThreateningAllergySeverity()) "حذف حساسية مهددة للحياة؟" else "حذف سجل الحساسية؟")) },
+            text = { Column { Text(sehatiText("سيُحذف سجل الحساسية نهائيًا من ملف ") + member.fullName + ". " + sehatiText("لا يمكن التراجع عن الحذف.")); if (operationError.isNotBlank()) Text(sehatiText(operationError), color = MaterialTheme.colorScheme.error) } },
             confirmButton = { TextButton(enabled = !saving, onClick = {
                 scope.launch {
                     saving = true; operationError = ""

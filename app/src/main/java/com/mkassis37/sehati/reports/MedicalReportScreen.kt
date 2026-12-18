@@ -167,29 +167,28 @@ internal fun MedicalReportScreen(
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (draft == null) {
             item {
-                Text("التقارير الطبية · $person", style = MaterialTheme.typography.titleLarge)
+                Text(sehatiText("التقارير الطبية · $person"), style = MaterialTheme.typography.titleLarge)
                 ReportType.entries.chunked(2).forEach { options ->
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         options.forEach { option ->
-                            FilterChip(type == option, { type = option; omitted = arrayListOf() }, label = { Text(option.label) })
+                            FilterChip(type == option, { type = option; omitted = arrayListOf() }, label = { Text(sehatiText(option.label)) })
                         }
                     }
                 }
                 DatePickerField("من تاريخ", from, { from = it }, Modifier.fillMaxWidth())
                 DatePickerField("إلى تاريخ", until, { until = it }, Modifier.fillMaxWidth())
-                if (from.isNotBlank() || until.isNotBlank()) TextButton(onClick = { from = ""; until = "" }) { Text(sehatiText(sehatiText(sehatiText("كل الفترات")))) }
-                if (!validDates) Text("يجب أن يسبق تاريخ البداية تاريخ النهاية.", color = MaterialTheme.colorScheme.error)
+                if (from.isNotBlank() || until.isNotBlank()) TextButton(onClick = { from = ""; until = "" }) { Text(sehatiText(sehatiText(sehatiText(sehatiText("كل الفترات"))))) }
+                if (!validDates) Text(sehatiText("يجب أن يسبق تاريخ البداية تاريخ النهاية."), color = MaterialTheme.colorScheme.error)
                 if (type.sections.size > 1) type.sections.forEach { section ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Text(section.label)
+                        Text(sehatiText(section.label))
                         Switch(section.name !in omitted, { selected ->
                             omitted = ArrayList(if (selected) omitted - section.name else omitted + section.name)
                         })
                     }
                 }
-                Text(
-                    "يمكنك إنشاء ملف PDF مباشرةً لمشاركته مع الطبيب أو المستشفى، أو حفظه على الجهاز.",
+                Text(sehatiText("يمكنك إنشاء ملف PDF مباشرةً لمشاركته مع الطبيب أو المستشفى، أو حفظه على الجهاز."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -197,29 +196,29 @@ internal fun MedicalReportScreen(
                     enabled = canCreateReport,
                     onClick = { actions.share(createDraft()) },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text(sehatiText(sehatiText(sehatiText("إنشاء PDF ومشاركته مع جهة طبية")))) }
+                ) { Text(sehatiText(sehatiText(sehatiText(sehatiText("إنشاء PDF ومشاركته مع جهة طبية"))))) }
                 OutlinedButton(
                     enabled = canCreateReport,
                     onClick = { actions.save(createDraft()) },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text(sehatiText(sehatiText(sehatiText("إنشاء PDF وحفظه على الجهاز")))) }
+                ) { Text(sehatiText(sehatiText(sehatiText(sehatiText("إنشاء PDF وحفظه على الجهاز"))))) }
                 TextButton(
                     enabled = canCreateReport,
                     onClick = { preview = createDraft() },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text(sehatiText(sehatiText(sehatiText("معاينة التقرير قبل إنشائه")))) }
+                ) { Text(sehatiText(sehatiText(sehatiText(sehatiText("معاينة التقرير قبل إنشائه"))))) }
             }
         } else {
             item {
-                TextButton(onClick = { preview = null }) { Text(sehatiText(sehatiText(sehatiText("تعديل خيارات التقرير")))) }
+                TextButton(onClick = { preview = null }) { Text(sehatiText(sehatiText(sehatiText(sehatiText("تعديل خيارات التقرير"))))) }
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Button(onClick = { actions.save(draft) }) { Text(sehatiText(sehatiText(sehatiText("حفظ PDF")))) }
-                    OutlinedButton(onClick = { actions.share(draft) }) { Text(sehatiText(sehatiText(sehatiText("مشاركة")))) }
-                    OutlinedButton(onClick = { actions.print(draft) }) { Text(sehatiText(sehatiText(sehatiText("طباعة")))) }
+                    Button(onClick = { actions.save(draft) }) { Text(sehatiText(sehatiText(sehatiText(sehatiText("حفظ PDF"))))) }
+                    OutlinedButton(onClick = { actions.share(draft) }) { Text(sehatiText(sehatiText(sehatiText(sehatiText("مشاركة"))))) }
+                    OutlinedButton(onClick = { actions.print(draft) }) { Text(sehatiText(sehatiText(sehatiText(sehatiText("طباعة"))))) }
                 }
             }
             items(draft.header() + draft.lines) { line ->
-                Text(line.text, style = if (line.heading) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium)
+                Text(sehatiText(sehatiText(line.text)), style = if (line.heading) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium)
             }
         }
     }

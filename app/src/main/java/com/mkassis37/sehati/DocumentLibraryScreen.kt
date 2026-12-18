@@ -82,27 +82,27 @@ internal fun DocumentLibraryScreen(
                     Button(
                         onClick = { actions.pick(member.id) },
                         modifier = Modifier.weight(1f)
-                    ) { Text("اختيار ملف") }
+                    ) { Text(sehatiText("اختيار ملف")) }
                     OutlinedButton(
                         onClick = { actions.capture(member.id) },
                         modifier = Modifier.weight(1f)
-                    ) { Text("التقاط صورة") }
+                    ) { Text(sehatiText("التقاط صورة")) }
                 }
                 OutlinedButton(
                     onClick = { actions.scan(member.id) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("مسح مستند ضوئيًا · PDF متعدد الصفحات")
+                    Text(sehatiText("مسح مستند ضوئيًا · PDF متعدد الصفحات"))
                 }
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    label = { Text("البحث باسم الملف") },
+                    label = { Text(sehatiText("البحث باسم الملف")) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(category == null, { category = null }, label = { Text("كل الأنواع") })
+                    FilterChip(category == null, { category = null }, label = { Text(sehatiText("كل الأنواع")) })
                     DocumentCategory.entries.forEach { option ->
                         FilterChip(category == option, { category = option }, label = { Text(option.label) })
                     }
@@ -113,7 +113,7 @@ internal fun DocumentLibraryScreen(
                         query = ""
                         category = null
                         date = ""
-                    }) { Text("مسح البحث والفلاتر") }
+                    }) { Text(sehatiText("مسح البحث والفلاتر")) }
                 }
             }
             if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
@@ -141,7 +141,7 @@ internal fun DocumentLibraryScreen(
                             query = ""
                             category = null
                             date = ""
-                        }) { Text("عرض جميع الملفات") }
+                        }) { Text(sehatiText("عرض جميع الملفات")) }
                     }
                 }
             }
@@ -182,10 +182,10 @@ internal fun DocumentLibraryScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                                    Text("جاري التحضير")
+                                    Text(sehatiText("جاري التحضير"))
                                 }
                             } else {
-                                Text("معاينة")
+                                Text(sehatiText("معاينة"))
                             }
                         }
                         TextButton(onClick = { delete = document }) { Text("حذف", color = MaterialTheme.colorScheme.error) }
@@ -205,7 +205,7 @@ internal fun DocumentLibraryScreen(
     delete?.let { document ->
         AlertDialog(
             onDismissRequest = { if (!deleting) delete = null },
-            title = { Text("حذف الملف؟") },
+            title = { Text(sehatiText("حذف الملف؟")) },
             text = { Text(document.displayName) },
             confirmButton = {
                 TextButton(enabled = !deleting, onClick = {
@@ -223,9 +223,9 @@ internal fun DocumentLibraryScreen(
                             delete = null
                         }
                     }
-                }) { Text("حذف") }
+                }) { Text(sehatiText("حذف")) }
             },
-            dismissButton = { TextButton(enabled = !deleting, onClick = { delete = null }) { Text("إلغاء") } }
+            dismissButton = { TextButton(enabled = !deleting, onClick = { delete = null }) { Text(sehatiText("إلغاء")) } }
         )
     }
 }
@@ -266,7 +266,7 @@ private fun DocumentImportDialog(
     val selected = links.firstOrNull { "${it.kind}/${it.id}" == activeLink }
     AlertDialog(
         onDismissRequest = { if (!busy) onCancel() },
-        title = { Text("حفظ مرفق مشفر") },
+        title = { Text(sehatiText("حفظ مرفق مشفر")) },
         text = {
             Column(Modifier.heightIn(max = 490.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 DocumentCategory.entries.chunked(2).forEach { row ->
@@ -279,17 +279,17 @@ private fun DocumentImportDialog(
                 OutlinedTextField(
                     value = documentName,
                     onValueChange = { documentName = it },
-                    label = { Text("اسم الملف") },
-                    placeholder = { Text("مثال: تحليل وظائف الكبد - 27/11/2026") },
+                    label = { Text(sehatiText("اسم الملف")) },
+                    placeholder = { Text(sehatiText("مثال: تحليل وظائف الكبد - 27/11/2026")) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
                 DatePickerField("تاريخ الملف", date, { date = it }, Modifier.fillMaxWidth())
                 ExposedDropdownMenuBox(expanded = showLinks, onExpandedChange = { showLinks = it }) {
                     OutlinedTextField(selected?.label ?: "بدون ربط", {}, readOnly = true,
-                        label = { Text("الربط بسجل طبي") }, modifier = Modifier.fillMaxWidth().menuAnchor())
+                        label = { Text(sehatiText("الربط بسجل طبي")) }, modifier = Modifier.fillMaxWidth().menuAnchor())
                     ExposedDropdownMenu(expanded = showLinks, onDismissRequest = { showLinks = false }, modifier = Modifier.heightIn(max = 240.dp)) {
-                        DropdownMenuItem({ Text("بدون ربط") }, { activeLink = null; showLinks = false })
+                        DropdownMenuItem({ Text(sehatiText("بدون ربط")) }, { activeLink = null; showLinks = false })
                         links.forEach { link ->
                             DropdownMenuItem({ Text(link.label) }, { activeLink = "${link.kind}/${link.id}"; showLinks = false })
                         }
@@ -312,8 +312,8 @@ private fun DocumentImportDialog(
                         busy = false
                     }
                 }
-            }) { Text("حفظ") }
+            }) { Text(sehatiText("حفظ")) }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = onCancel) { Text("إلغاء") } }
+        dismissButton = { TextButton(enabled = !busy, onClick = onCancel) { Text(sehatiText("إلغاء")) } }
     )
 }

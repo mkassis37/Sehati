@@ -45,14 +45,14 @@ internal fun MedicalSearchScreen(
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             OutlinedTextField(
-                text, onTextChange, label = { Text(sehatiText(sehatiText("ابحث في الملفات الصحية"))) },
+                text, onTextChange, label = { Text(sehatiText(sehatiText(sehatiText("ابحث في الملفات الصحية")))) },
                 modifier = Modifier.fillMaxWidth(), singleLine = true
             )
             ExposedDropdownMenuBox(menu, { menu = it }) {
-                OutlinedTextField(member?.fullName ?: "جميع الأفراد", {}, label = { Text(sehatiText(sehatiText("نطاق البحث"))) },
+                OutlinedTextField(member?.fullName ?: "جميع الأفراد", {}, label = { Text(sehatiText(sehatiText(sehatiText("نطاق البحث")))) },
                     readOnly = true, modifier = Modifier.fillMaxWidth().menuAnchor())
                 ExposedDropdownMenu(menu, { menu = false }) {
-                    DropdownMenuItem({ Text(sehatiText(sehatiText("جميع الأفراد"))) }, { onChooseMember(null); menu = false })
+                    DropdownMenuItem({ Text(sehatiText(sehatiText(sehatiText("جميع الأفراد")))) }, { onChooseMember(null); menu = false })
                     members.forEach { option ->
                         DropdownMenuItem({ Text(option.fullName) }, { onChooseMember(option.id); menu = false })
                     }
@@ -61,17 +61,17 @@ internal fun MedicalSearchScreen(
         }
         val filtered = results
         when {
-            query.length < 2 -> item { Text(sehatiText(sehatiText("أدخل حرفين على الأقل."))) }
+            query.length < 2 -> item { Text(sehatiText(sehatiText(sehatiText("أدخل حرفين على الأقل.")))) }
             filtered == null -> item { CircularProgressIndicator(Modifier.size(24.dp)) }
-            filtered.isEmpty() -> item { Text(sehatiText(sehatiText("لم يعثر البحث على سجلات مطابقة."))) }
+            filtered.isEmpty() -> item { Text(sehatiText(sehatiText(sehatiText("لم يعثر البحث على سجلات مطابقة.")))) }
             else -> {
-                if (filtered.size == 100) item { Text(sehatiText(sehatiText("ضَيّق البحث لعرض نتائج أكثر تحديدًا."))) }
+                if (filtered.size == 100) item { Text(sehatiText(sehatiText(sehatiText("ضَيّق البحث لعرض نتائج أكثر تحديدًا.")))) }
                 items(filtered, key = { "${it.kind}/${it.recordId}" }) { result ->
                     Card(onClick = { open(result) }, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(result.title, style = MaterialTheme.typography.titleMedium)
-                            Text("${searchLabels[result.kind].orEmpty()} · ${result.memberName}", style = MaterialTheme.typography.bodySmall)
-                            if (result.detail.isNotBlank()) Text(result.detail, style = MaterialTheme.typography.bodySmall)
+                            Text(sehatiText(sehatiText(result.title)), style = MaterialTheme.typography.titleMedium)
+                            Text(sehatiText("${searchLabels[result.kind].orEmpty()} · ${result.memberName}"), style = MaterialTheme.typography.bodySmall)
+                            if (result.detail.isNotBlank()) Text(sehatiText(sehatiText(result.detail)), style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }

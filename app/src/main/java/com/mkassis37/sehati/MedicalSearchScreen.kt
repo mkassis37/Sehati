@@ -45,14 +45,14 @@ internal fun MedicalSearchScreen(
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             OutlinedTextField(
-                text, onTextChange, label = { Text("ابحث في الملفات الصحية") },
+                text, onTextChange, label = { Text(sehatiText("ابحث في الملفات الصحية")) },
                 modifier = Modifier.fillMaxWidth(), singleLine = true
             )
             ExposedDropdownMenuBox(menu, { menu = it }) {
-                OutlinedTextField(member?.fullName ?: "جميع الأفراد", {}, label = { Text("نطاق البحث") },
+                OutlinedTextField(member?.fullName ?: "جميع الأفراد", {}, label = { Text(sehatiText("نطاق البحث")) },
                     readOnly = true, modifier = Modifier.fillMaxWidth().menuAnchor())
                 ExposedDropdownMenu(menu, { menu = false }) {
-                    DropdownMenuItem({ Text("جميع الأفراد") }, { onChooseMember(null); menu = false })
+                    DropdownMenuItem({ Text(sehatiText("جميع الأفراد")) }, { onChooseMember(null); menu = false })
                     members.forEach { option ->
                         DropdownMenuItem({ Text(option.fullName) }, { onChooseMember(option.id); menu = false })
                     }
@@ -61,11 +61,11 @@ internal fun MedicalSearchScreen(
         }
         val filtered = results
         when {
-            query.length < 2 -> item { Text("أدخل حرفين على الأقل.") }
+            query.length < 2 -> item { Text(sehatiText("أدخل حرفين على الأقل.")) }
             filtered == null -> item { CircularProgressIndicator(Modifier.size(24.dp)) }
-            filtered.isEmpty() -> item { Text("لم يعثر البحث على سجلات مطابقة.") }
+            filtered.isEmpty() -> item { Text(sehatiText("لم يعثر البحث على سجلات مطابقة.")) }
             else -> {
-                if (filtered.size == 100) item { Text("ضَيّق البحث لعرض نتائج أكثر تحديدًا.") }
+                if (filtered.size == 100) item { Text(sehatiText("ضَيّق البحث لعرض نتائج أكثر تحديدًا.")) }
                 items(filtered, key = { "${it.kind}/${it.recordId}" }) { result ->
                     Card(onClick = { open(result) }, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

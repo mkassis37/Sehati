@@ -81,7 +81,7 @@ object LabReportParser {
     private val upperLimit = Regex("""^(?:Ref\s*:\s*)?<=?\s*([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))$""", RegexOption.IGNORE_CASE)
     private val lowerLimit = Regex("""^(?:Ref\s*:\s*)?>=?\s*([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))$""", RegexOption.IGNORE_CASE)
     private val inlineResultWithUnit = Regex(
-        """^(.+?)\s+(?:([LH*])\s+)?([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s*([LH*])?\s+([A-Za-zµμ/%0-9³²^'._/-]+)$""",
+        """^(.+?)\s+(?:([LH*])\s+)?([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s*([LH*])?\s+((?=[A-Za-zµμ%]|.*[/^])[A-Za-zµμ/%0-9³²^'._/-]+)$""",
         RegexOption.IGNORE_CASE
     )
     private val inlineRow = Regex(

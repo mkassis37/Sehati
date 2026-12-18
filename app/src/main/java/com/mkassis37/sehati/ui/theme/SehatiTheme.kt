@@ -9,8 +9,18 @@ import androidx.compose.ui.graphics.Color
 
 data class AppearanceSettings(
     val palette: SehatiPalette = SehatiPalette.MEDICAL_TEAL,
-    val mode: ThemeMode = ThemeMode.SYSTEM
-)
+    val mode: ThemeMode = ThemeMode.SYSTEM,
+    val customPrimary: String = "",
+    val customSecondary: String = "",
+    val customBackground: String = "",
+    val customSurface: String = "",
+    val customText: String = "",
+    val customTextSecondary: String = ""
+) {
+    val hasCustomColors: Boolean get() = listOf(
+        customPrimary, customSecondary, customBackground, customSurface, customText, customTextSecondary
+    ).all { it.matches(Regex("#[0-9A-Fa-f]{6}")) }
+}
 
 enum class ThemeMode(val title: String) {
     LIGHT("فاتح"), DARK("داكن"), SYSTEM("حسب إعدادات الهاتف");
@@ -55,7 +65,7 @@ fun SehatiTheme(
 ) {
     val darkTheme = appearance.mode.useDarkTheme(systemIsDark)
     MaterialTheme(
-        colorScheme = appearance.palette.colorScheme(darkTheme),
+        colorScheme = if (appearance.hasCustomColors) appearance.customColorScheme(darkTheme) else appearance.palette.colorScheme(darkTheme),
         content = content
     )
 }
@@ -120,3 +130,37 @@ private fun mix(base: Color, tint: Color, tintAmount: Float): Color = Color(
     blue = base.blue * (1f - tintAmount) + tint.blue * tintAmount,
     alpha = 1f
 )
+
+
+private fun AppearanceSettings.customColorScheme(darkTheme: Boolean) = run {
+    fun color(value: String, fallback: Color) = runCatching { Color(android.graphics.Color.parseColor(value)) }.getOrDefault(fallback)
+    val primary = color(customPrimary, Color(0xFF075E63))
+    val secondary = color(customSecondary, Color(0xFF426B70))
+    val background = color(customBackground, Color(0xFFF7FAF9))
+    val surface = color(customSurface, Color.White)
+    val text = color(customText, Color(0xFF191D1D))
+    val textSecondary = color(customTextSecondary, Color(0xFF414A49))
+    if (darkTheme) darkColorScheme(
+        primary = primary, onPrimary = Color.White,
+        secondary = secondary, onSecondary = Color.White,
+        tertiary = secondary, onTertiary = Color.White,
+        background = background, onBackground = text,
+        surface = surface, onSurface = text,
+        surfaceVariant = surface, onSurfaceVariant = textSecondary,
+        outline = textSecondary,
+        error = Color(0xFFFFB4AB), onError = Color(0xFF690005),
+        errorContainer = Color(0xFF93000A), onErrorContainer = Color(0xFFFFDAD6)
+    ) else lightColorScheme(
+        primary = primary, onPrimary = Color.White,
+        primaryContainer = primary.copy(alpha = 0.12f), onPrimaryContainer = primary,
+        secondary = secondary, onSecondary = Color.White,
+        secondaryContainer = secondary.copy(alpha = 0.12f), onSecondaryContainer = secondary,
+        tertiary = secondary, onTertiary = Color.White,
+        background = background, onBackground = text,
+        surface = surface, onSurface = text,
+        surfaceVariant = surface, onSurfaceVariant = textSecondary,
+        outline = textSecondary,
+        error = Color(0xFFBA1A1A), onError = Color.White,
+        errorContainer = Color(0xFFFFDAD6), onErrorContainer = Color(0xFF410002)
+    )
+}

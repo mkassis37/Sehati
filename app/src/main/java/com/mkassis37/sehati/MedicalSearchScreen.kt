@@ -70,7 +70,7 @@ internal fun MedicalSearchScreen(
                     Card(onClick = { open(result) }, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(sehatiText(sehatiText(result.title)), style = MaterialTheme.typography.titleMedium)
-                            Text(sehatiText("${searchLabels[result.kind].orEmpty()} · ${result.memberName}"), style = MaterialTheme.typography.bodySmall)
+                            Text(sehatiText(searchLabels[result.kind].orEmpty()) + " · " + result.memberName, style = MaterialTheme.typography.bodySmall)
                             if (result.detail.isNotBlank()) Text(sehatiText(sehatiText(result.detail)), style = MaterialTheme.typography.bodySmall)
                         }
                     }

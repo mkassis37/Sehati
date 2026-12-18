@@ -121,9 +121,9 @@ internal fun AppointmentScreen(
             if (view != CalendarView.HISTORY) {
                 item {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { move(-1) }) { Text(sehatiText("السابق")) }
+                        TextButton(onClick = { move(-1) }) { Text(sehatiText(sehatiText("السابق"))) }
                         Text(day.format(monthTitle), style = MaterialTheme.typography.titleMedium)
-                        TextButton(onClick = { move(1) }) { Text(sehatiText("التالي")) }
+                        TextButton(onClick = { move(1) }) { Text(sehatiText(sehatiText("التالي"))) }
                     }
                     DatePickerField("الانتقال إلى تاريخ", selectedDay, { selectedDay = it }, Modifier.fillMaxWidth())
                 }
@@ -159,12 +159,12 @@ internal fun AppointmentScreen(
                     Text(if (view == CalendarView.WEEK) "مواعيد الأسبوع" else day.format(dayTitle))
                 }
                 Button(onClick = { editingId = null; showEditor = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text(sehatiText("إضافة موعد"))
+                    Text(sehatiText(sehatiText("إضافة موعد")))
                 }
             }
         }
         if (error.isNotEmpty()) item { Text(error, color = MaterialTheme.colorScheme.error) }
-        if (visible.isEmpty()) item { Text(sehatiText("لا توجد مواعيد في هذا العرض.")) }
+        if (visible.isEmpty()) item { Text(sehatiText(sehatiText("لا توجد مواعيد في هذا العرض."))) }
         items(visible, key = { it.id }) { record ->
             AppointmentCard(
                 record,
@@ -184,8 +184,8 @@ internal fun AppointmentScreen(
     deleting?.let { record ->
         AlertDialog(
             onDismissRequest = { if (!deletingNow) deleting = null },
-            title = { Text(sehatiText("حذف الموعد؟")) },
-            text = { Text(sehatiText("سيُحذف موعد ${record.doctor} وتفاصيل الزيارة. تبقى المرفقات في ملف الفرد.")) },
+            title = { Text(sehatiText(sehatiText("حذف الموعد؟"))) },
+            text = { Text(sehatiText(sehatiText("سيُحذف موعد ${record.doctor} وتفاصيل الزيارة. تبقى المرفقات في ملف الفرد."))) },
             confirmButton = {
                 TextButton(enabled = !deletingNow, onClick = {
                     scope.launch {
@@ -205,9 +205,9 @@ internal fun AppointmentScreen(
                             deletingNow = false
                         }
                     }
-                }) { Text(sehatiText("حذف")) }
+                }) { Text(sehatiText(sehatiText("حذف"))) }
             },
-            dismissButton = { TextButton(enabled = !deletingNow, onClick = { deleting = null }) { Text(sehatiText("إلغاء")) } }
+            dismissButton = { TextButton(enabled = !deletingNow, onClick = { deleting = null }) { Text(sehatiText(sehatiText("إلغاء"))) } }
         )
     }
 }
@@ -237,13 +237,13 @@ private fun AppointmentCard(
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(record.doctor, style = MaterialTheme.typography.titleMedium)
-            Text(sehatiText("${record.date.toDisplayDate()} • ${record.time} • ${AppointmentStatus.entries.firstOrNull { it.name == record.status }?.label.orEmpty()}"))
+            Text(sehatiText(sehatiText("${record.date.toDisplayDate()} • ${record.time} • ${AppointmentStatus.entries.firstOrNull { it.name == record.status }?.label.orEmpty()}")))
             listOf(
                 "التخصص" to record.specialty, "المركز" to record.facility, "سبب الزيارة" to record.reason,
                 "ملاحظات" to record.notes, "نتيجة الزيارة" to record.outcome,
                 "التشخيص" to record.diagnosis, "التوصيات" to record.recommendations
             ).forEach { (label, value) ->
-                if (value.isNotBlank()) Text(sehatiText("$label · $value"))
+                if (value.isNotBlank()) Text(sehatiText(sehatiText("$label · $value")))
             }
             documents.forEach { document ->
                 TextButton(onClick = { onOpenDocument(document) }) {
@@ -251,8 +251,8 @@ private fun AppointmentCard(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = onAttach) { Text(sehatiText("إرفاق ملف")) }
-                TextButton(onClick = onEdit) { Text(sehatiText("تعديل")) }
+                TextButton(onClick = onAttach) { Text(sehatiText(sehatiText("إرفاق ملف"))) }
+                TextButton(onClick = onEdit) { Text(sehatiText(sehatiText("تعديل"))) }
                 TextButton(onClick = onDelete) { Text("حذف", color = MaterialTheme.colorScheme.error) }
             }
         }
@@ -289,22 +289,22 @@ private fun AppointmentEditor(
         title = { Text(if (record == null) "إضافة موعد" else "تعديل الموعد والزيارة") },
         text = {
             Column(Modifier.heightIn(max = 530.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(doctor, { doctor = it }, label = { Text(sehatiText("اسم الطبيب")) }, singleLine = true)
-                OutlinedTextField(specialty, { specialty = it }, label = { Text(sehatiText("التخصص")) }, singleLine = true)
-                OutlinedTextField(facility, { facility = it }, label = { Text(sehatiText("المركز الطبي")) }, singleLine = true)
+                OutlinedTextField(doctor, { doctor = it }, label = { Text(sehatiText(sehatiText("اسم الطبيب"))) }, singleLine = true)
+                OutlinedTextField(specialty, { specialty = it }, label = { Text(sehatiText(sehatiText("التخصص"))) }, singleLine = true)
+                OutlinedTextField(facility, { facility = it }, label = { Text(sehatiText(sehatiText("المركز الطبي"))) }, singleLine = true)
                 DatePickerField("التاريخ", date, { date = it }, Modifier.fillMaxWidth())
-                OutlinedButton(onClick = { showTime = true }, modifier = Modifier.fillMaxWidth()) { Text(sehatiText("الوقت · $time")) }
-                OutlinedTextField(reason, { reason = it }, label = { Text(sehatiText("سبب الزيارة")) })
-                OutlinedTextField(notes, { notes = it }, label = { Text(sehatiText("ملاحظات")) })
+                OutlinedButton(onClick = { showTime = true }, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText("الوقت · $time"))) }
+                OutlinedTextField(reason, { reason = it }, label = { Text(sehatiText(sehatiText("سبب الزيارة"))) })
+                OutlinedTextField(notes, { notes = it }, label = { Text(sehatiText(sehatiText("ملاحظات"))) })
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     AppointmentStatus.entries.forEach { option ->
                         FilterChip(status == option, { status = option }, label = { Text(option.label) })
                     }
                 }
                 if (status == AppointmentStatus.COMPLETED) {
-                    OutlinedTextField(outcome, { outcome = it }, label = { Text(sehatiText("نتيجة الزيارة")) })
-                    OutlinedTextField(diagnosis, { diagnosis = it }, label = { Text(sehatiText("التشخيص كما سجله الطبيب")) })
-                    OutlinedTextField(recommendations, { recommendations = it }, label = { Text(sehatiText("التوصيات")) })
+                    OutlinedTextField(outcome, { outcome = it }, label = { Text(sehatiText(sehatiText("نتيجة الزيارة"))) })
+                    OutlinedTextField(diagnosis, { diagnosis = it }, label = { Text(sehatiText(sehatiText("التشخيص كما سجله الطبيب"))) })
+                    OutlinedTextField(recommendations, { recommendations = it }, label = { Text(sehatiText(sehatiText("التوصيات"))) })
                 }
                 if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
             }
@@ -334,24 +334,24 @@ private fun AppointmentEditor(
                         busy = false
                     }
                 }
-            }) { Text(sehatiText("حفظ")) }
+            }) { Text(sehatiText(sehatiText("حفظ"))) }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text(sehatiText("إلغاء")) } }
+        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text(sehatiText(sehatiText("إلغاء"))) } }
     )
     if (showTime) {
         val initialTime = LocalTime.parse(time)
         val state = rememberTimePickerState(initialTime.hour, initialTime.minute, android.text.format.DateFormat.is24HourFormat(context))
         AlertDialog(
             onDismissRequest = { showTime = false },
-            title = { Text(sehatiText("وقت الموعد")) },
+            title = { Text(sehatiText(sehatiText("وقت الموعد"))) },
             text = { TimeInput(state) },
             confirmButton = {
                 TextButton(onClick = {
                     time = LocalTime.of(state.hour, state.minute).toString()
                     showTime = false
-                }) { Text(sehatiText("اختيار")) }
+                }) { Text(sehatiText(sehatiText("اختيار"))) }
             },
-            dismissButton = { TextButton(onClick = { showTime = false }) { Text(sehatiText("إلغاء")) } }
+            dismissButton = { TextButton(onClick = { showTime = false }) { Text(sehatiText(sehatiText("إلغاء"))) } }
         )
     }
 }

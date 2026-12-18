@@ -457,6 +457,7 @@ private fun SehatiApp(
         }
     }
     BackHandler(enabled = screen != Screen.MEMBERS) { navigateBack() }
+    val pinButtonLabel = sehatiText("استخدام PIN")
 
     if (locked && lockStore.isEnabled()) {
         LockScreen(
@@ -477,7 +478,7 @@ private fun SehatiApp(
                         .setTitle("فتح صحتي")
                         .setSubtitle("تحقق من هويتك للمتابعة")
                         .setAllowedAuthenticators(authenticators)
-                    if (Build.VERSION.SDK_INT < 30) promptInfo.setNegativeButtonText(sehatiText("استخدام PIN"))
+                    if (Build.VERSION.SDK_INT < 30) promptInfo.setNegativeButtonText(pinButtonLabel)
                     prompt.authenticate(promptInfo.build())
                 }
             }

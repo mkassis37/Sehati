@@ -75,15 +75,19 @@ class DocumentScannerWorkflowTest {
                 exportedPdf != null
             }
 
-            val pdf = requireNotNull(exportedPdf) { "The scanner did not produce a PDF file." }
-
-            // The file becomes visible as soon as it is created, before PdfDocument.writeTo()
-            // has necessarily finished. Wait until the activity finishes; the app calls finish()
-            // only after the output stream and PdfDocument have both been closed.
-            composeRule.waitUntil(timeoutMillis = 30_000) {
-                composeRule.activity.isFinishing
+            // The scanner closes its Activity immediately after a successful export.
+            // Do not query composeRule.activity here: ActivityScenario may already be destroyed.
+            // Instead, wait until the exported PDF is fully readable and contains both pages.
+            composeRule.waitUntil(timeoutMillis = 60_000) {
+                val candidate = exportedPdf ?: return@waitUntil false
+                runCatching {
+                    ParcelFileDescriptor.open(candidate, ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
+                        PdfRenderer(descriptor).use { renderer -> renderer.pageCount == 2 }
+                    }
+                }.getOrDefault(false)
             }
 
+            val pdf = requireNotNull(exportedPdf) { "The scanner did not produce a PDF file." }
             ParcelFileDescriptor.open(pdf, ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
                 PdfRenderer(descriptor).use { renderer ->
                     assertEquals("PDF export should retain both scanned pages", 2, renderer.pageCount)

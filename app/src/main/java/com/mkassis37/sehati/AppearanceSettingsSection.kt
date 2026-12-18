@@ -25,6 +25,10 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -65,21 +69,23 @@ internal fun AppearanceSettingsSection(
 
             Text(sehatiText("تخصيص الألوان"), style = MaterialTheme.typography.titleSmall)
             Text(sehatiText("أدخل رمز اللون بصيغة HEX مثل #075E63. املأ الحقول الستة لتطبيق لوحة ألوانك على كامل الواجهة."), style = MaterialTheme.typography.bodySmall)
-            val defaults = settings.copy(
-                customPrimary = settings.customPrimary.ifBlank { "#075E63" },
-                customSecondary = settings.customSecondary.ifBlank { "#426B70" },
-                customBackground = settings.customBackground.ifBlank { "#F7FAF9" },
-                customSurface = settings.customSurface.ifBlank { "#FFFFFF" },
-                customText = settings.customText.ifBlank { "#191D1D" },
-                customTextSecondary = settings.customTextSecondary.ifBlank { "#414A49" }
-            )
+            var draft by remember {
+                mutableStateOf(settings.copy(
+                    customPrimary = settings.customPrimary.ifBlank { "#075E63" },
+                    customSecondary = settings.customSecondary.ifBlank { "#426B70" },
+                    customBackground = settings.customBackground.ifBlank { "#F7FAF9" },
+                    customSurface = settings.customSurface.ifBlank { "#FFFFFF" },
+                    customText = settings.customText.ifBlank { "#191D1D" },
+                    customTextSecondary = settings.customTextSecondary.ifBlank { "#414A49" }
+                ))
+            }
             val fields = listOf(
-                "اللون الأساسي" to defaults.customPrimary,
-                "اللون الثانوي" to defaults.customSecondary,
-                "خلفية التطبيق" to defaults.customBackground,
-                "خلفية البطاقات" to defaults.customSurface,
-                "لون النص الأساسي" to defaults.customText,
-                "لون النص الثانوي" to defaults.customTextSecondary
+                "اللون الأساسي" to draft.customPrimary,
+                "اللون الثانوي" to draft.customSecondary,
+                "خلفية التطبيق" to draft.customBackground,
+                "خلفية البطاقات" to draft.customSurface,
+                "لون النص الأساسي" to draft.customText,
+                "لون النص الثانوي" to draft.customTextSecondary
             )
             fields.forEachIndexed { index, field ->
                 OutlinedTextField(
@@ -87,15 +93,14 @@ internal fun AppearanceSettingsSection(
                     onValueChange = { value ->
                         if (value.matches(Regex("#?[0-9A-Fa-f]{0,6}"))) {
                             val normalized = if (value.startsWith("#") || value.isEmpty()) value else "#$value"
-                            val updated = defaults.copy(
-                                customPrimary = if (index == 0) normalized else defaults.customPrimary,
-                                customSecondary = if (index == 1) normalized else defaults.customSecondary,
-                                customBackground = if (index == 2) normalized else defaults.customBackground,
-                                customSurface = if (index == 3) normalized else defaults.customSurface,
-                                customText = if (index == 4) normalized else defaults.customText,
-                                customTextSecondary = if (index == 5) normalized else defaults.customTextSecondary
+                            draft = draft.copy(
+                                customPrimary = if (index == 0) normalized else draft.customPrimary,
+                                customSecondary = if (index == 1) normalized else draft.customSecondary,
+                                customBackground = if (index == 2) normalized else draft.customBackground,
+                                customSurface = if (index == 3) normalized else draft.customSurface,
+                                customText = if (index == 4) normalized else draft.customText,
+                                customTextSecondary = if (index == 5) normalized else draft.customTextSecondary
                             )
-                            onCustomColorsChanged(updated)
                         }
                     },
                     label = { Text(sehatiText(field.first)) },
@@ -103,6 +108,11 @@ internal fun AppearanceSettingsSection(
                     singleLine = true
                 )
             }
+            Button(
+                onClick = { onCustomColorsChanged(draft) },
+                enabled = draft.hasCustomColors,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(sehatiText("تطبيق الألوان المخصصة")) }
 
             Text(sehatiText("وضع العرض"), style = MaterialTheme.typography.titleSmall)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

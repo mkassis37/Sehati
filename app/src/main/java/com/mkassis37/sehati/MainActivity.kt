@@ -943,7 +943,7 @@ private fun SehatiApp(
                     }
                 }
             }) { Text(if (restoringBackup) "جارٍ الاستعادة…" else "استعادة واستبدال البيانات") } },
-            dismissButton = { TextButton(enabled = !restoringBackup, onClick = { discardCurrentBackupPreview() }) { Text(sehatiText(sehatiText("إلغاء"))) } }
+            dismissButton = { TextButton(enabled = !restoringBackup, onClick = { discardCurrentBackupPreview() }) { Text(sehatiText("إلغاء")) } }
         )
     }
 
@@ -1122,7 +1122,7 @@ private fun MemberDetailsScreen(
         title = { Text(sehatiText(sehatiText("تأكيد حذف الملف الطبي"))) },
         text = { Text(sehatiText(sehatiText("سيُحذف ملف ${member.fullName} وسجلات حساسياته ونتائجه وأدويته ومرفقاته نهائيًا من هذا الجهاز. لا يمكن التراجع عن الحذف."))) },
         confirmButton = { TextButton(onClick = { showDeleteConfirmation = false; onDelete() }) { Text(sehatiText(sehatiText("حذف نهائي"))) } },
-        dismissButton = { TextButton(onClick = { showDeleteConfirmation = false }) { Text(sehatiText(sehatiText("إلغاء"))) } }
+        dismissButton = { TextButton(onClick = { showDeleteConfirmation = false }) { Text(sehatiText("إلغاء")) } }
     )
 }
 @OptIn(ExperimentalMaterial3Api::class)
@@ -1208,7 +1208,7 @@ private fun MemberFormScreen(
                 finally { saving = false }
             }
         }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "جارٍ الحفظ..." else "حفظ الملف") }
-        TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText("إلغاء"))) }
+        TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) { Text(sehatiText("إلغاء")) }
         if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
         Text("تُحفظ ملفات الأفراد محليًا في قاعدة بيانات مشفّرة.", style = MaterialTheme.typography.bodySmall)
     }
@@ -1287,7 +1287,7 @@ private fun AllergyScreen(
                     saving = false
                 }
             }) { Text(if (saving) "جارٍ الحذف..." else "حذف نهائي", color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(enabled = !saving, onClick = { pendingDelete = null }) { Text(sehatiText(sehatiText("إلغاء"))) } }
+            dismissButton = { TextButton(enabled = !saving, onClick = { pendingDelete = null }) { Text(sehatiText("إلغاء")) } }
         )
     }
     if (showDialog && (editingId == null || recordToEdit != null)) {
@@ -1378,21 +1378,21 @@ private fun AllergyDialog(memberId: Long, initial: AllergyRecord?, saving: Boole
                         }
                     }
                 }
-                if (severity == "أخرى") OutlinedTextField(customSeverity, { customSeverity = it }, label = { Text(sehatiText(sehatiText("اكتبي تصنيف الشدة"))) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                if (severity == "أخرى") OutlinedTextField(customSeverity, { customSeverity = it }, label = { Text(sehatiText("اكتبي تصنيف الشدة")) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                 if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(notes, { notes = it }, label = { Text(sehatiText(sehatiText("ملاحظات إضافية"))) },
+                OutlinedTextField(notes, { notes = it }, label = { Text(sehatiText("ملاحظات إضافية")) },
                     modifier = Modifier.fillMaxWidth(), minLines = 2)
             }
         },
         confirmButton = {
             Button(enabled = !saving && (substance.isNotBlank() || commercialName.isNotBlank() || activeIngredient.isNotBlank()), onClick = {
                 onSave(AllergyRecord(id = initial?.id ?: 0, memberId = memberId,
-                    category = if (category == "أخرى") customCategory.trim().ifBlank { sehatiText("أخرى") } else category.trim().ifBlank { sehatiText("غير محدد") }, substance = substance.trim(),
+                    category = if (category == "أخرى") customCategory.trim().ifBlank { "أخرى" } else category.trim().ifBlank { "غير محدد" }, substance = substance.trim(),
                     commercialName = commercialName.trim(), activeIngredient = activeIngredient.trim(),
-                    reaction = reaction.trim(), severity = if (severity == "أخرى") customSeverity.trim().ifBlank { sehatiText("أخرى") } else severity.trim(), notes = notes.trim(), createdAt = initial?.createdAt ?: System.currentTimeMillis()))
+                    reaction = reaction.trim(), severity = if (severity == "أخرى") customSeverity.trim().ifBlank { "أخرى" } else severity.trim(), notes = notes.trim(), createdAt = initial?.createdAt ?: System.currentTimeMillis()))
             }) { Text(if (saving) "جارٍ الحفظ..." else "حفظ") }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(sehatiText(sehatiText("إلغاء"))) } }
+        dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(sehatiText("إلغاء")) } }
     )
 }
 
@@ -1419,7 +1419,7 @@ internal fun DatePickerField(label: String, date: String, onDateSelected: (Strin
                     showPicker = false
                 }) { Text(sehatiText(sehatiText("اختيار"))) }
             },
-            dismissButton = { TextButton(onClick = { showPicker = false }) { Text(sehatiText(sehatiText("إلغاء"))) } }
+            dismissButton = { TextButton(onClick = { showPicker = false }) { Text(sehatiText("إلغاء")) } }
         ) { DatePicker(state = state, showModeToggle = true) }
     }
 }
@@ -1485,7 +1485,7 @@ private fun PinSetupDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) {
     }, confirmButton = { TextButton(onClick = {
         if (first.length != 6 || first != second) error = "تأكد من إدخال الرمز نفسه مرتين."
         else onSave(first)
-    }) { Text(sehatiText(sehatiText("حفظ"))) } }, dismissButton = { TextButton(onClick = onDismiss) { Text(sehatiText(sehatiText("إلغاء"))) } })
+    }) { Text(sehatiText(sehatiText("حفظ"))) } }, dismissButton = { TextButton(onClick = onDismiss) { Text(sehatiText("إلغاء")) } })
 }
 
 @Composable
@@ -1500,5 +1500,5 @@ private fun BackupPasswordDialog(
             if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.error)
         } },
         confirmButton = { TextButton(enabled = value.length >= (if (mode == "export") 10 else 1), onClick = onSubmit) { Text(sehatiText(sehatiText("متابعة"))) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(sehatiText(sehatiText("إلغاء"))) } })
+        dismissButton = { TextButton(onClick = onDismiss) { Text(sehatiText("إلغاء")) } })
 }

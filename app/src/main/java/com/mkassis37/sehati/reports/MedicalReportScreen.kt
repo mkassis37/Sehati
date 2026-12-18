@@ -1,6 +1,8 @@
 package com.mkassis37.sehati.reports
 
 import com.mkassis37.sehati.sehatiText
+import com.mkassis37.sehati.LocalSehatiLanguage
+import com.mkassis37.sehati.sehatiTextForLanguage
 
 import android.content.ClipData
 import android.content.Intent
@@ -45,9 +47,10 @@ internal data class MedicalReportActions(
 @Composable
 internal fun rememberMedicalReportActions(): MedicalReportActions {
     val context = LocalContext.current
+    val language = LocalSehatiLanguage.current
     val scope = rememberCoroutineScope()
     var pending by remember { mutableStateOf<ReportDraft?>(null) }
-    fun notice(message: String) = Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    fun notice(message: String) = Toast.makeText(context, sehatiTextForLanguage(message, language), Toast.LENGTH_SHORT).show()
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         val draft = pending
         pending = null
@@ -161,9 +164,10 @@ internal fun MedicalReportScreen(
     var preview by remember { mutableStateOf<ReportDraft?>(null) }
     val draft = preview
     val validDates = from.isEmpty() || until.isEmpty() || from <= until
+    val selectedLanguage = LocalSehatiLanguage.current
     val includedSections = type.sections.filter { it.name !in omitted }.toSet()
     val canCreateReport = validDates && includedSections.isNotEmpty()
-    fun createDraft() = prepareReport(person, type, from, until, includedSections, records)
+    fun createDraft() = prepareReport(person, type, from, until, includedSections, records, selectedLanguage)
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (draft == null) {
             item {

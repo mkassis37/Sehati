@@ -823,7 +823,7 @@ private fun SehatiApp(
             onDismissRequest = { availableRelease = null },
             title = { Text(sehatiText(sehatiText(sehatiText("يتوفر تحديث جديد لصحتي")))) },
             text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(release.title, style = MaterialTheme.typography.titleMedium)
+                Text(sehatiText(release.title), style = MaterialTheme.typography.titleMedium)
                 Text(sehatiText(sehatiText(sehatiText("الإصدار ${release.versionName} (رقم البناء ${release.versionCode})"))))
                 Text(release.notes.take(2500))
                 Text(sehatiText("سيتم التحقق من سلامة الملف قبل فتح مثبت أندرويد. لا تحذف التطبيق أثناء التحديث."), style = MaterialTheme.typography.bodySmall)
@@ -837,7 +837,7 @@ private fun SehatiApp(
                     catch (_: Exception) { updateStatus = "تعذر تنزيل التحديث أو التحقق منه. لم يتم تشغيل المثبت." }
                     finally { updateBusy = false }
                 }
-            }) { Text(if (updateBusy) "جارٍ العمل..." else "تنزيل وتثبيت") } },
+            }) { Text(sehatiText(if (updateBusy) "جارٍ العمل..." else "تنزيل وتثبيت")) } },
             dismissButton = { TextButton(onClick = { availableRelease = null }) { Text(sehatiText(sehatiText(sehatiText("لاحقًا")))) } }
         )
     }
@@ -945,7 +945,7 @@ private fun SehatiApp(
                         }
                     }
                 }
-            }) { Text(if (restoringBackup) "جارٍ الاستعادة…" else "استعادة واستبدال البيانات") } },
+            }) { Text(sehatiText(if (restoringBackup) "جارٍ الاستعادة…" else "استعادة واستبدال البيانات")) } },
             dismissButton = { TextButton(enabled = !restoringBackup, onClick = { discardCurrentBackupPreview() }) { Text(sehatiText(sehatiText("إلغاء"))) } }
         )
     }
@@ -1160,7 +1160,7 @@ private fun MemberFormScreen(
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(if (member == null) "أدخل معلومات الفرد الجديد" else "تحديث معلومات ${member.fullName}",
+        Text(sehatiText(if (member == null) "أدخل معلومات الفرد الجديد" else "تحديث معلومات ${member.fullName}"),
             style = MaterialTheme.typography.titleLarge)
         OutlinedTextField(name, { name = it; error = "" }, label = { Text(sehatiText(sehatiText(sehatiText("الاسم الكامل")))) },
             modifier = Modifier.fillMaxWidth(), singleLine = true)
@@ -1173,7 +1173,7 @@ private fun MemberFormScreen(
                 modifier = Modifier.fillMaxWidth().menuAnchor(), singleLine = true)
             ExposedDropdownMenu(expanded = sexMenuExpanded, onDismissRequest = { sexMenuExpanded = false }) {
                 listOf("ذكر", "أنثى").forEach { option ->
-                    DropdownMenuItem(text = { Text(option) }, onClick = { sex = option; sexMenuExpanded = false })
+                    DropdownMenuItem(text = { Text(sehatiText(option)) }, onClick = { sex = option; sexMenuExpanded = false })
                 }
             }
         }
@@ -1210,7 +1210,7 @@ private fun MemberFormScreen(
                 catch (_: Exception) { error = "تعذّر حفظ البيانات. بقيت المعلومات المدخلة كما هي." }
                 finally { saving = false }
             }
-        }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "جارٍ الحفظ..." else "حفظ الملف") }
+        }, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText(if (saving) "جارٍ الحفظ..." else "حفظ الملف"))) }
         TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText("إلغاء"))) }
         if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
         Text(sehatiText("تُحفظ ملفات الأفراد محليًا في قاعدة بيانات مشفّرة."), style = MaterialTheme.typography.bodySmall)
@@ -1289,7 +1289,7 @@ private fun AllergyScreen(
                         .onFailure { operationError = "تعذر حذف سجل الحساسية. لم يُغلق التنبيه؛ حاولي مرة أخرى." }
                     saving = false
                 }
-            }) { Text(if (saving) "جارٍ الحذف..." else "حذف نهائي", color = MaterialTheme.colorScheme.error) } },
+            }) { Text(sehatiText(if (saving) "جارٍ الحذف..." else "حذف نهائي"), color = MaterialTheme.colorScheme.error) } },
             dismissButton = { TextButton(enabled = !saving, onClick = { pendingDelete = null }) { Text(sehatiText(sehatiText("إلغاء"))) } }
         )
     }
@@ -1327,7 +1327,7 @@ private fun AllergyDialog(memberId: Long, initial: AllergyRecord?, saving: Boole
     var notes by rememberSaveable(initial?.id) { mutableStateOf(initial?.notes.orEmpty()) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "إضافة حساسية" else "تعديل الحساسية") },
+        title = { Text(sehatiText(if (initial == null) "إضافة حساسية" else "تعديل الحساسية")) },
         text = {
             Column(Modifier.fillMaxWidth().height(420.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1393,7 +1393,7 @@ private fun AllergyDialog(memberId: Long, initial: AllergyRecord?, saving: Boole
                     category = if (category == "أخرى") customCategory.trim().ifBlank { "أخرى" } else category.trim().ifBlank { "غير محدد" }, substance = substance.trim(),
                     commercialName = commercialName.trim(), activeIngredient = activeIngredient.trim(),
                     reaction = reaction.trim(), severity = if (severity == "أخرى") customSeverity.trim().ifBlank { "أخرى" } else severity.trim(), notes = notes.trim(), createdAt = initial?.createdAt ?: System.currentTimeMillis()))
-            }) { Text(if (saving) "جارٍ الحفظ..." else "حفظ") }
+            }) { Text(sehatiText(if (saving) "جارٍ الحفظ..." else "حفظ")) }
         },
         dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(sehatiText(sehatiText("إلغاء"))) } }
     )
@@ -1496,9 +1496,9 @@ private fun BackupPasswordDialog(
     mode: String, value: String, onValue: (String) -> Unit, message: String,
     onDismiss: () -> Unit, onSubmit: () -> Unit
 ) {
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(if (mode == "export") "تشفير النسخة الاحتياطية" else "فتح النسخة الاحتياطية") },
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(sehatiText(if (mode == "export") "تشفير النسخة الاحتياطية" else "فتح النسخة الاحتياطية")) },
         text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(if (mode == "export") "أدخل كلمة مرور مستقلة لا تقل عن 10 أحرف. احتفظ بها؛ لا يمكن استعادة النسخة بدونها." else "أدخل كلمة المرور التي استُخدمت عند إنشاء النسخة.")
+            Text(sehatiText(if (mode == "export") "أدخل كلمة مرور مستقلة لا تقل عن 10 أحرف. احتفظ بها؛ لا يمكن استعادة النسخة بدونها." else "أدخل كلمة المرور التي استُخدمت عند إنشاء النسخة."))
             OutlinedTextField(value, onValue, label = { Text(sehatiText(sehatiText(sehatiText("كلمة مرور النسخة")))) }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
             if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.error)
         } },

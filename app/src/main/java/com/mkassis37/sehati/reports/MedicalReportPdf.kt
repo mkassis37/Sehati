@@ -7,6 +7,8 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextDirectionHeuristics
 import android.text.TextPaint
+import com.mkassis37.sehati.sehatiTextForLanguage
+import com.mkassis37.sehati.data.AppLanguage
 import java.io.OutputStream
 
 internal fun writeMedicalReportPdf(draft: ReportDraft, output: OutputStream) {
@@ -23,11 +25,14 @@ internal fun writeMedicalReportPdf(draft: ReportDraft, output: OutputStream) {
             page = document.startPage(PdfDocument.PageInfo.Builder(width, height, ++pageNumber).create())
             y = margin
         }
-        (draft.header() + draft.lines).forEach { line ->
+        val english = draft.language == AppLanguage.ENGLISH
+        (draft.header() + draft.lines).map { line ->
+            line.copy(text = sehatiTextForLanguage(line.text, draft.language))
+        }.forEach { line ->
             val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
                 color = if (line.heading) Color.rgb(15, 73, 76) else Color.rgb(21, 27, 29)
                 textSize = if (line.heading) 16f else 12f
-                textLocale = java.util.Locale.forLanguageTag("ar")
+                textLocale = if (english) java.util.Locale.US else java.util.Locale.forLanguageTag("ar")
                 typeface = Typeface.create("sans-serif", if (line.heading) Typeface.BOLD else Typeface.NORMAL)
             }
             val text = line.text
@@ -36,7 +41,7 @@ internal fun writeMedicalReportPdf(draft: ReportDraft, output: OutputStream) {
                 if (y + 36 >= height - margin) nextPage()
                 fun layout(end: Int) = StaticLayout.Builder.obtain(text, start, end, paint, width - margin * 2)
                     .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-                    .setTextDirection(TextDirectionHeuristics.RTL)
+                    .setTextDirection(if (english) TextDirectionHeuristics.LTR else TextDirectionHeuristics.RTL)
                     .setLineSpacing(4f, 1f)
                     .build()
                 val remaining = layout(text.length)

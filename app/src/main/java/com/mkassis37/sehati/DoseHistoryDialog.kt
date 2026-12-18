@@ -74,36 +74,36 @@ internal fun DoseHistoryDialog(
 
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
-        title = { Text("سجل جرعات ${medication.name}") },
+        title = { Text(sehatiText("سجل جرعات ${medication.name}")) },
         text = {
             Column(Modifier.heightIn(max = 530.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DatePickerField("تاريخ الجرعات", date, { if (!saving) date = it }, Modifier.fillMaxWidth())
-                if (times.isEmpty()) Text("لا توجد جرعات مجدولة أو مسجلة لهذا اليوم.")
+                if (times.isEmpty()) Text(sehatiText("لا توجد جرعات مجدولة أو مسجلة لهذا اليوم."))
                 times.forEach { time ->
                     val current = dateLogs[time.toString()]
                     val status = DoseStatus.entries.find { it.name == current?.status }
                     val due = !day.atTime(time).isAfter(LocalDateTime.now())
                     Text("$time · ${status?.label ?: "غير مسجلة"}", style = MaterialTheme.typography.titleSmall)
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
-                        TextButton(enabled = !saving && due, onClick = { save(time, DoseStatus.TAKEN) }) { Text("أُخذت") }
-                        TextButton(enabled = !saving && due, onClick = { save(time, DoseStatus.MISSED) }) { Text("فاتت") }
+                        TextButton(enabled = !saving && due, onClick = { save(time, DoseStatus.TAKEN) }) { Text(sehatiText("أُخذت")) }
+                        TextButton(enabled = !saving && due, onClick = { save(time, DoseStatus.MISSED) }) { Text(sehatiText("فاتت")) }
                         if (medication.isActive && !medication.completed && day == today && time in planned) {
                             TextButton(
                                 enabled = !saving && due && (current == null || status == DoseStatus.SNOOZED),
                                 onClick = { save(time, DoseStatus.SNOOZED) }
-                            ) { Text("تأجيل 10 دقائق") }
+                            ) { Text(sehatiText("تأجيل 10 دقائق")) }
                         }
                     }
                 }
                 if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
                 Text("آخر الجرعات المسجلة", style = MaterialTheme.typography.titleMedium)
-                if (logs.isEmpty()) Text("لا توجد جرعات مسجلة بعد.")
+                if (logs.isEmpty()) Text(sehatiText("لا توجد جرعات مسجلة بعد."))
                 logs.take(20).forEach { log ->
                     val status = DoseStatus.entries.find { it.name == log.status }?.label.orEmpty()
-                    Text("${log.date.toDisplayDate()} · ${log.time} · $status")
+                    Text(sehatiText("${log.date.toDisplayDate()} · ${log.time} · $status"))
                 }
             }
         },
-        confirmButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text("تم") } }
+        confirmButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(sehatiText("تم")) } }
     )
 }

@@ -366,7 +366,7 @@ object LabReportParser {
             val result = lines[noRangeIndex + 1]
             val unit = lines[noRangeIndex + 2]
             if (name.length in 2..70 && name.any(Char::isLetter) &&
-                looksLikeResult(result) && likelyUnit(unit)) {
+                looksLikeResult(result) && !numericRange.matches(result) && likelyUnit(unit)) {
                 add(name, result, null, unit, listOf(name, result, unit).joinToString(" | "))
                 consumedTableLines.addAll(noRangeIndex..(noRangeIndex + 2))
                 noRangeIndex += 3

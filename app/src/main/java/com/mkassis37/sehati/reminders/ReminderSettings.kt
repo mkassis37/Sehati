@@ -1,5 +1,7 @@
 package com.mkassis37.sehati.reminders
 
+import com.mkassis37.sehati.sehatiText
+
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -75,13 +77,13 @@ internal fun ReminderSettings(reminders: MedicalReminders) {
             Text(if (notificationsAllowed) "إذن الإشعارات متاح." else "فعّل إذن الإشعارات ليتمكن صحتي من إرسال التنبيهات.")
             if (Build.VERSION.SDK_INT >= 33 && !notificationsAllowed) {
                 OutlinedButton(onClick = { permission.launch(Manifest.permission.POST_NOTIFICATIONS) }) {
-                    Text("طلب إذن الإشعارات")
+                    Text(sehatiText("طلب إذن الإشعارات"))
                 }
             }
             OutlinedButton(onClick = {
                 context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                     .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
-            }) { Text("إعدادات الإشعارات والنغمات في Android") }
+            }) { Text(sehatiText("إعدادات الإشعارات والنغمات في Android")) }
             ReminderKind.entries.forEach { kind ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(kind.title, Modifier.weight(1f))
@@ -91,7 +93,7 @@ internal fun ReminderSettings(reminders: MedicalReminders) {
                     })
                 }
             }
-            Text("يُجدول تذكير الموعد قبل 30 دقيقة، وتذكير انتهاء العلاج الساعة 7 صباحًا في اليوم السابق أو يوم البدء للعلاج القصير.")
+            Text(sehatiText("يُجدول تذكير الموعد قبل 30 دقيقة، وتذكير انتهاء العلاج الساعة 7 صباحًا في اليوم السابق أو يوم البدء للعلاج القصير."))
             Text(if (exactAllowed) "التنبيه الدقيق متاح." else "التنبيه التقريبي قد يتأخر بسبب إعدادات Android.")
             if (Build.VERSION.SDK_INT >= 31 && !exactAllowed) {
                 OutlinedButton(onClick = {
@@ -101,10 +103,10 @@ internal fun ReminderSettings(reminders: MedicalReminders) {
                     } catch (_: android.content.ActivityNotFoundException) {
                         message = "إعداد المنبهات الدقيقة غير متاح على هذا الجهاز."
                     }
-                }) { Text("إعداد المنبهات الدقيقة") }
+                }) { Text(sehatiText("إعداد المنبهات الدقيقة")) }
             }
             OutlinedButton(enabled = notificationsAllowed, onClick = reminders::testNotification) {
-                Text("إرسال إشعار تجريبي")
+                Text(sehatiText("إرسال إشعار تجريبي"))
             }
             if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.error)
         }

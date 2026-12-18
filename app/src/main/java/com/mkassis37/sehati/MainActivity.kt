@@ -459,7 +459,9 @@ private fun SehatiApp(
         }
     }
     BackHandler(enabled = screen != Screen.MEMBERS) { navigateBack() }
-    val pinButtonLabel = sehatiText(sehatiText(sehatiText("استخدام PIN")))
+    val pinButtonLabel = sehatiText("استخدام PIN")
+    val biometricPromptTitle = sehatiText("فتح صحتي")
+    val biometricPromptSubtitle = sehatiText("تحقق من هويتك للمتابعة")
 
     if (locked && lockStore.isEnabled()) {
         LockScreen(
@@ -477,8 +479,8 @@ private fun SehatiApp(
                             }
                         })
                     val promptInfo = BiometricPrompt.PromptInfo.Builder()
-                        .setTitle(sehatiText("فتح صحتي"))
-                        .setSubtitle(sehatiText("تحقق من هويتك للمتابعة"))
+                        .setTitle(biometricPromptTitle)
+                        .setSubtitle(biometricPromptSubtitle)
                         .setAllowedAuthenticators(authenticators)
                     if (Build.VERSION.SDK_INT < 30) promptInfo.setNegativeButtonText(pinButtonLabel)
                     prompt.authenticate(promptInfo.build())

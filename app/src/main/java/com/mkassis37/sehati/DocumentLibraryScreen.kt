@@ -56,7 +56,7 @@ internal fun DocumentLibraryScreen(
     }).sortedByDescending(::documentDay)
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            Text("الملفات الطبية · ${member.fullName}", style = MaterialTheme.typography.titleLarge)
+            Text(sehatiText("الملفات الطبية · ${member.fullName}"), style = MaterialTheme.typography.titleLarge)
             Card(Modifier.fillMaxWidth()) {
                 Row(
                     Modifier.fillMaxWidth().padding(12.dp),
@@ -71,7 +71,7 @@ internal fun DocumentLibraryScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Text("${documents.size}", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                    Text(sehatiText("${documents.size}"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                 }
             }
             if (!focused) {
@@ -82,29 +82,29 @@ internal fun DocumentLibraryScreen(
                     Button(
                         onClick = { actions.pick(member.id) },
                         modifier = Modifier.weight(1f)
-                    ) { Text(sehatiText(sehatiText("اختيار ملف"))) }
+                    ) { Text(sehatiText(sehatiText(sehatiText("اختيار ملف")))) }
                     OutlinedButton(
                         onClick = { actions.capture(member.id) },
                         modifier = Modifier.weight(1f)
-                    ) { Text(sehatiText(sehatiText("التقاط صورة"))) }
+                    ) { Text(sehatiText(sehatiText(sehatiText("التقاط صورة")))) }
                 }
                 OutlinedButton(
                     onClick = { actions.scan(member.id) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(sehatiText(sehatiText("مسح مستند ضوئيًا · PDF متعدد الصفحات")))
+                    Text(sehatiText(sehatiText(sehatiText("مسح مستند ضوئيًا · PDF متعدد الصفحات"))))
                 }
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    label = { Text(sehatiText(sehatiText("البحث باسم الملف"))) },
+                    label = { Text(sehatiText(sehatiText(sehatiText("البحث باسم الملف")))) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(category == null, { category = null }, label = { Text(sehatiText(sehatiText("كل الأنواع"))) })
+                    FilterChip(category == null, { category = null }, label = { Text(sehatiText(sehatiText(sehatiText("كل الأنواع")))) })
                     DocumentCategory.entries.forEach { option ->
-                        FilterChip(category == option, { category = option }, label = { Text(option.label) })
+                        FilterChip(category == option, { category = option }, label = { Text(sehatiText(option.label)) })
                     }
                 }
                 DatePickerField("تصفية حسب التاريخ", date, { date = it }, Modifier.fillMaxWidth())
@@ -113,18 +113,17 @@ internal fun DocumentLibraryScreen(
                         query = ""
                         category = null
                         date = ""
-                    }) { Text(sehatiText(sehatiText("مسح البحث والفلاتر"))) }
+                    }) { Text(sehatiText(sehatiText(sehatiText("مسح البحث والفلاتر")))) }
                 }
             }
-            if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
+            if (error.isNotBlank()) Text(sehatiText(sehatiText(error)), color = MaterialTheme.colorScheme.error)
         }
         if (documents.isEmpty()) {
             item {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("لا توجد مرفقات محفوظة لهذا الفرد بعد.", style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            "يمكنك إضافة تقرير PDF أو صورة طبية. تُحفظ المرفقات داخل مساحة التطبيق الخاصة.",
+                        Text(sehatiText("لا توجد مرفقات محفوظة لهذا الفرد بعد."), style = MaterialTheme.typography.titleMedium)
+                        Text(sehatiText("يمكنك إضافة تقرير PDF أو صورة طبية. تُحفظ المرفقات داخل مساحة التطبيق الخاصة."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -135,13 +134,13 @@ internal fun DocumentLibraryScreen(
             item {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("لا توجد نتائج مطابقة", style = MaterialTheme.typography.titleMedium)
-                        Text("جرّبي تغيير البحث أو نوع الملف أو التاريخ.", style = MaterialTheme.typography.bodySmall)
+                        Text(sehatiText("لا توجد نتائج مطابقة"), style = MaterialTheme.typography.titleMedium)
+                        Text(sehatiText("جرّبي تغيير البحث أو نوع الملف أو التاريخ."), style = MaterialTheme.typography.bodySmall)
                         TextButton(onClick = {
                             query = ""
                             category = null
                             date = ""
-                        }) { Text(sehatiText(sehatiText("عرض جميع الملفات"))) }
+                        }) { Text(sehatiText(sehatiText(sehatiText("عرض جميع الملفات")))) }
                     }
                 }
             }
@@ -151,9 +150,8 @@ internal fun DocumentLibraryScreen(
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(document.displayName, style = MaterialTheme.typography.titleMedium)
                     val label = DocumentCategory.entries.firstOrNull { it.name == document.category }?.label ?: DocumentCategory.OTHER.label
-                    Text("$label · ${documentDay(document).toDisplayDate()}", style = MaterialTheme.typography.bodySmall)
-                    Text(
-                        "${documentMimeLabel(document.mimeType)} · ${formatDocumentSize(document.sizeBytes)}",
+                    Text(sehatiText("$label · ${documentDay(document).toDisplayDate()}"), style = MaterialTheme.typography.bodySmall)
+                    Text(sehatiText("${documentMimeLabel(document.mimeType)} · ${formatDocumentSize(document.sizeBytes)}"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -182,13 +180,13 @@ internal fun DocumentLibraryScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                                    Text(sehatiText(sehatiText("جاري التحضير")))
+                                    Text(sehatiText(sehatiText(sehatiText("جاري التحضير"))))
                                 }
                             } else {
-                                Text(sehatiText(sehatiText("معاينة")))
+                                Text(sehatiText(sehatiText(sehatiText("معاينة"))))
                             }
                         }
-                        TextButton(onClick = { delete = document }) { Text("حذف", color = MaterialTheme.colorScheme.error) }
+                        TextButton(onClick = { delete = document }) { Text(sehatiText("حذف"), color = MaterialTheme.colorScheme.error) }
                     }
                 }
             }
@@ -205,7 +203,7 @@ internal fun DocumentLibraryScreen(
     delete?.let { document ->
         AlertDialog(
             onDismissRequest = { if (!deleting) delete = null },
-            title = { Text(sehatiText(sehatiText("حذف الملف؟"))) },
+            title = { Text(sehatiText(sehatiText(sehatiText("حذف الملف؟")))) },
             text = { Text(document.displayName) },
             confirmButton = {
                 TextButton(enabled = !deleting, onClick = {
@@ -223,9 +221,9 @@ internal fun DocumentLibraryScreen(
                             delete = null
                         }
                     }
-                }) { Text(sehatiText(sehatiText("حذف"))) }
+                }) { Text(sehatiText(sehatiText(sehatiText("حذف")))) }
             },
-            dismissButton = { TextButton(enabled = !deleting, onClick = { delete = null }) { Text(sehatiText(sehatiText("إلغاء"))) } }
+            dismissButton = { TextButton(enabled = !deleting, onClick = { delete = null }) { Text(sehatiText(sehatiText(sehatiText("إلغاء")))) } }
         )
     }
 }
@@ -266,36 +264,36 @@ private fun DocumentImportDialog(
     val selected = links.firstOrNull { "${it.kind}/${it.id}" == activeLink }
     AlertDialog(
         onDismissRequest = { if (!busy) onCancel() },
-        title = { Text(sehatiText(sehatiText("حفظ مرفق مشفر"))) },
+        title = { Text(sehatiText(sehatiText(sehatiText("حفظ مرفق مشفر")))) },
         text = {
             Column(Modifier.heightIn(max = 490.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 DocumentCategory.entries.chunked(2).forEach { row ->
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         row.forEach { item ->
-                            FilterChip(category == item, { category = item }, label = { Text(item.label) })
+                            FilterChip(category == item, { category = item }, label = { Text(sehatiText(item.label)) })
                         }
                     }
                 }
                 OutlinedTextField(
                     value = documentName,
                     onValueChange = { documentName = it },
-                    label = { Text(sehatiText(sehatiText("اسم الملف"))) },
-                    placeholder = { Text(sehatiText(sehatiText("مثال: تحليل وظائف الكبد - 27/11/2026"))) },
+                    label = { Text(sehatiText(sehatiText(sehatiText("اسم الملف")))) },
+                    placeholder = { Text(sehatiText(sehatiText(sehatiText("مثال: تحليل وظائف الكبد - 27/11/2026")))) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
                 DatePickerField("تاريخ الملف", date, { date = it }, Modifier.fillMaxWidth())
                 ExposedDropdownMenuBox(expanded = showLinks, onExpandedChange = { showLinks = it }) {
                     OutlinedTextField(selected?.label ?: "بدون ربط", {}, readOnly = true,
-                        label = { Text(sehatiText(sehatiText("الربط بسجل طبي"))) }, modifier = Modifier.fillMaxWidth().menuAnchor())
+                        label = { Text(sehatiText(sehatiText(sehatiText("الربط بسجل طبي")))) }, modifier = Modifier.fillMaxWidth().menuAnchor())
                     ExposedDropdownMenu(expanded = showLinks, onDismissRequest = { showLinks = false }, modifier = Modifier.heightIn(max = 240.dp)) {
-                        DropdownMenuItem({ Text(sehatiText(sehatiText("بدون ربط"))) }, { activeLink = null; showLinks = false })
+                        DropdownMenuItem({ Text(sehatiText(sehatiText(sehatiText("بدون ربط")))) }, { activeLink = null; showLinks = false })
                         links.forEach { link ->
                             DropdownMenuItem({ Text(link.label) }, { activeLink = "${link.kind}/${link.id}"; showLinks = false })
                         }
                     }
                 }
-                if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
+                if (error.isNotBlank()) Text(sehatiText(sehatiText(error)), color = MaterialTheme.colorScheme.error)
             }
         },
         confirmButton = {
@@ -312,8 +310,8 @@ private fun DocumentImportDialog(
                         busy = false
                     }
                 }
-            }) { Text(sehatiText(sehatiText("حفظ"))) }
+            }) { Text(sehatiText(sehatiText(sehatiText("حفظ")))) }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = onCancel) { Text(sehatiText(sehatiText("إلغاء"))) } }
+        dismissButton = { TextButton(enabled = !busy, onClick = onCancel) { Text(sehatiText(sehatiText(sehatiText("إلغاء")))) } }
     )
 }

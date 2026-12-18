@@ -1,5 +1,6 @@
 package com.mkassis37.sehati.reports
 
+import com.mkassis37.sehati.data.AppLanguage
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -33,14 +34,16 @@ internal data class ReportDraft(
     val from: String,
     val until: String,
     val createdAt: LocalDateTime,
-    val lines: List<ReportLine>
+    val lines: List<ReportLine>,
+    val language: AppLanguage = AppLanguage.ARABIC
 )
 
 internal data class ReportLine(val text: String, val heading: Boolean = false)
 
 internal fun prepareReport(
     person: String, type: ReportType, from: String, until: String,
-    included: Set<ReportSection>, records: List<ReportRecord>
+    included: Set<ReportSection>, records: List<ReportRecord>,
+    language: AppLanguage = AppLanguage.ARABIC
 ): ReportDraft {
     require(from.isEmpty() || until.isEmpty() || from <= until)
     val eligible = records.filter { record ->
@@ -68,7 +71,7 @@ internal fun prepareReport(
             }.ifEmpty { listOf(ReportLine("لا توجد سجلات ضمن الفترة.")) }
         }
     }.ifEmpty { listOf(ReportLine("لا توجد سجلات مطابقة.")) }
-    return ReportDraft(person, type, from, until, LocalDateTime.now(), lines)
+    return ReportDraft(person, type, from, until, LocalDateTime.now(), lines, language)
 }
 
 internal fun ReportDraft.header(): List<ReportLine> = listOf(

@@ -3,6 +3,8 @@ package com.mkassis37.sehati
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import com.mkassis37.sehati.data.AppLanguage
+import com.mkassis37.sehati.data.MedicalReferenceCatalog
+import java.util.Locale
 
 internal val LocalSehatiLanguage = compositionLocalOf { AppLanguage.ENGLISH }
 
@@ -912,7 +914,7 @@ private val englishUiFragments = listOf(
     "إيقاف دواء: " to "Medication stopped: ",
     "فحص: " to "Test: ",
     "مرفق: " to "Attachment: ",
-    "موعد: " to "Appointment: ",,
+    "موعد: " to "Appointment: ",
     "الإصدار " to "Version ",
     " (رقم البناء " to " (Build ",
     "تسجيل جرعة · " to "Log dose · ",
@@ -954,6 +956,20 @@ private val englishUiFragments = listOf(
     "من تاريخ" to "From date",
     "إلى تاريخ" to "To date",
 )
+
+internal fun medicalTestDisplayName(value: String, language: AppLanguage): String {
+    if (language != AppLanguage.ENGLISH) return value
+    fun normalize(text: String): String = text.trim().lowercase(Locale.ROOT)
+        .replace(Regex("""[^\p{L}\p{N}%#]+"""), "")
+    val candidates = listOf(
+        value,
+        value.substringBefore("(").trim(),
+        value.substringAfter("(", "").substringBefore(")").trim()
+    ).filter(String::isNotBlank).map(::normalize).toSet()
+    return MedicalReferenceCatalog.tests.firstOrNull { definition ->
+        definition.allSearchTerms().any { normalize(it) in candidates }
+    }?.displayName(english = true) ?: value
+}
 
 internal fun sehatiTextForLanguage(arabic: String, language: AppLanguage): String {
     if (language != AppLanguage.ENGLISH) return arabic

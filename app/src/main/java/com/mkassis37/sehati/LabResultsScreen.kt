@@ -95,7 +95,7 @@ internal fun LabResultsScreen(member: FamilyMember, records: List<LabResult>, do
                 }
                 Text(sehatiText(sehatiText(sehatiText("الفترة الزمنية"))))
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(0, 1, 3, 5).forEach { count -> FilterChip(selected = years == count, onClick = { years = count }, label = { Text(if (count == 0) "كل السنوات" else count.toString() + " سنوات") }) }
+                    listOf(0, 1, 3, 5).forEach { count -> FilterChip(selected = years == count, onClick = { years = count }, label = { Text(sehatiText(if (count == 0) "كل السنوات" else count.toString() + " سنوات")) }) }
                 }
             }
             if (latest != null && selectedTest.isNotBlank()) {
@@ -236,7 +236,7 @@ private fun LabResultEditor(
     var customUnit by rememberSaveable(existing?.id, initialUnit) {
         mutableStateOf(initialUnit.isNotBlank() && initialUnit !in LAB_RESULT_UNITS)
     }
-    AlertDialog(onDismissRequest = { if (!saving) onDismiss() }, title = { Text(if (existing == null) "إضافة نتيجة فحص" else "تعديل نتيجة الفحص") }, text = { Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    AlertDialog(onDismissRequest = { if (!saving) onDismiss() }, title = { Text(sehatiText(if (existing == null) "إضافة نتيجة فحص" else "تعديل نتيجة الفحص")) }, text = { Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ExposedDropdownMenuBox(expanded = testNameMenuExpanded, onExpandedChange = { testNameMenuExpanded = it }) {
             OutlinedTextField(value = name, onValueChange = { name = it; testNameMenuExpanded = true },
                 label = { Text(sehatiText(sehatiText(sehatiText("اسم الفحص")))) }, placeholder = { Text(sehatiText(sehatiText(sehatiText("اكتبي الاسم أو اختاري فحصًا شائعًا")))) },
@@ -321,7 +321,7 @@ private fun LabResultEditor(
                     }
                 }
             }
-        }) { Text(if (saving) "جارٍ الحفظ…" else if (source != null) "حفظ النتيجة وإرفاق المصدر" else "حفظ النتيجة") }
+        }) { Text(sehatiText(if (saving) "جارٍ الحفظ…" else if (source != null) "حفظ النتيجة وإرفاق المصدر" else "حفظ النتيجة")) }
     }, dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(sehatiText(sehatiText(sehatiText("إلغاء")))) } })
 }
 

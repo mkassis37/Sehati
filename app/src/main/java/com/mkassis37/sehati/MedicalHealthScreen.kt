@@ -246,8 +246,8 @@ private fun SummaryPanel(member: FamilyMember, conditions: List<ChronicCondition
                 Text(sehatiText("تحذير مهم: حساسيات مهددة للحياة (${lifeThreatening.size})"), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleMedium)
                 lifeThreatening.forEach { allergy ->
                     Text(allergy.substance.ifBlank { allergy.commercialName.ifBlank { allergy.activeIngredient.ifBlank { "حساسية دون اسم" } } }, style = MaterialTheme.typography.titleSmall)
-                    Text(sehatiText("المادة الفعالة: ${allergy.activeIngredient.ifBlank { ")غير مسجلة" }}")
-                    Text(sehatiText("رد الفعل: ${allergy.reaction.ifBlank { ")غير مسجل" }}")
+                    Text(sehatiText("المادة الفعالة: ") + allergy.activeIngredient.ifBlank { sehatiText("غير مسجلة") })
+                    Text(sehatiText("رد الفعل: ") + allergy.reaction.ifBlank { sehatiText("غير مسجل") })
                     Text(sehatiText(sehatiText(sehatiText("التصنيف: ${allergy.category} · الشدة: ${allergy.severity}"))))
                     if (allergy.notes.isNotBlank()) Text(sehatiText(sehatiText(sehatiText("ملاحظات: ${allergy.notes}"))))
                 }
@@ -315,7 +315,7 @@ private fun ProcedurePanel(rows: List<MedicalProcedure>, documents: List<Medical
             items(rows) { procedure ->
                 Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(procedure.name, style = MaterialTheme.typography.titleMedium)
-                    Text(sehatiText("${procedure.performedOn.toDisplayDate().ifBlank { ")التاريخ غير محدد" }} • ${procedure.facility.ifBlank { "المركز غير مسجل" }}\nالطبيب: ${procedure.doctor.ifBlank { "غير مسجل" }}\nالسبب: ${procedure.reason.ifBlank { "غير مسجل" }}\nالمضاعفات: ${procedure.complications.ifBlank { "لا توجد ملاحظات" }}\n${procedure.notes}")
+                    Text(listOf(sehatiText("التاريخ: ") + procedure.performedOn.toDisplayDate().ifBlank { sehatiText("غير محدد") }, sehatiText("المركز الطبي: ") + procedure.facility.ifBlank { sehatiText("غير مسجل") }, sehatiText("الطبيب: ") + procedure.doctor.ifBlank { sehatiText("غير مسجل") }, sehatiText("السبب: ") + procedure.reason.ifBlank { sehatiText("غير مسجل") }, sehatiText("المضاعفات: ") + procedure.complications.ifBlank { sehatiText("لا توجد ملاحظات") }, procedure.notes).filter(String::isNotBlank).joinToString("\n"))
                     documents.filter { it.relatedProcedureId == procedure.id }.forEach { doc ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             TextButton(onClick = { onOpenDocument(doc) }) { Text(sehatiText(sehatiText(sehatiText("فتح: ${doc.displayName}")))) }
@@ -352,7 +352,7 @@ private fun EmergencyPanel(member: FamilyMember, allergies: List<AllergyRecord>,
         Text(sehatiText("هذه البطاقة داخل التطبيق فقط، ولا تظهر على شاشة القفل. اختاري المعلومات التي تريدين عرضها."), style = MaterialTheme.typography.bodyMedium)
         Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(member.fullName, style = MaterialTheme.typography.titleLarge)
-            Text(sehatiText("الميلاد: ${member.dateOfBirth.toDisplayDate().ifBlank { ")غير مسجل" }} • فصيلة الدم: ${member.bloodGroup.ifBlank { "غير مسجلة" }}")
+            Text(sehatiText("الميلاد: ") + member.dateOfBirth.toDisplayDate().ifBlank { sehatiText("غير مسجل") } + " • " + sehatiText("فصيلة الدم: ") + member.bloodGroup.ifBlank { sehatiText("غير مسجلة") })
             if (member.emergencyShowAllergies || lifeThreatening.isNotEmpty()) {
                 Text(sehatiText("الحساسيات"), style = MaterialTheme.typography.titleMedium)
                 if (!member.emergencyShowAllergies && lifeThreatening.isNotEmpty()) Text(sehatiText("تم إخفاء بقية الحساسيات حسب الإعداد، مع إبقاء تحذيرات الحساسية المهددة للحياة ظاهرة."), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
@@ -364,10 +364,10 @@ private fun EmergencyPanel(member: FamilyMember, allergies: List<AllergyRecord>,
                             Text(allergy.substance.ifBlank { allergy.commercialName.ifBlank { allergy.activeIngredient.ifBlank { "حساسية دون اسم" } } }, style = MaterialTheme.typography.titleMedium)
                             if (allergy.commercialName.isNotBlank()) Text(sehatiText(sehatiText(sehatiText("الاسم التجاري: ${allergy.commercialName}"))))
                             if (allergy.activeIngredient.isNotBlank()) Text(sehatiText(sehatiText(sehatiText("المادة الفعالة: ${allergy.activeIngredient}"))))
-                            Text(sehatiText("المسبب: ${allergy.substance.ifBlank { ")غير مسجل" }}")
+                            Text(sehatiText("المسبب: ") + allergy.substance.ifBlank { sehatiText("غير مسجل") })
                             Text(sehatiText(sehatiText(sehatiText("التصنيف: ${allergy.category}"))))
-                            Text(sehatiText("رد الفعل: ${allergy.reaction.ifBlank { ")غير مسجل" }}")
-                            Text(sehatiText("درجة الخطورة: ${allergy.severity.ifBlank { ")غير محددة" }}")
+                            Text(sehatiText("رد الفعل: ") + allergy.reaction.ifBlank { sehatiText("غير مسجل") })
+                            Text(sehatiText("درجة الخطورة: ") + allergy.severity.ifBlank { sehatiText("غير محددة") })
                             if (allergy.notes.isNotBlank()) Text(sehatiText(sehatiText(sehatiText("ملاحظات: ${allergy.notes}"))))
                         }
                     }
@@ -377,7 +377,7 @@ private fun EmergencyPanel(member: FamilyMember, allergies: List<AllergyRecord>,
             if (member.emergencyShowConditions) { Text(sehatiText("الحالات الصحية"), style = MaterialTheme.typography.titleMedium); Text(conditions.filter { it.status != "متوقف" }.joinToString("\n") { "${it.name} — ${it.status}" }.ifBlank { "لا توجد حالات مسجلة" }) }
             if (member.emergencyShowNotes && member.medicalNotes.isNotBlank()) Text(sehatiText(sehatiText(sehatiText("ملاحظات مهمة: ${member.medicalNotes}"))))
             Text(sehatiText("جهة اتصال للطوارئ"), style = MaterialTheme.typography.titleMedium)
-            Text(sehatiText("${member.emergencyContactName.ifBlank { ")غير مسجل" }} • ${member.emergencyContactPhone.ifBlank { "لا يوجد رقم" }} • ${member.emergencyContactRelation.ifBlank { "صلة القرابة غير محددة" }}")
+            Text(listOf(member.emergencyContactName.ifBlank { sehatiText("غير مسجل") }, member.emergencyContactPhone.ifBlank { sehatiText("لا يوجد رقم") }, member.emergencyContactRelation.ifBlank { sehatiText("صلة القرابة غير محددة") }).joinToString(" • "))
         } }
         Button(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText(sehatiText("تعديل البطاقة ومعلومات العرض")))) }
     }

@@ -22,6 +22,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -38,14 +39,15 @@ internal fun AppearanceSettingsSection(
     onPaletteSelected: (SehatiPalette) -> Unit,
     onModeSelected: (ThemeMode) -> Unit,
     onReset: () -> Unit,
+    onCustomColorsChanged: (AppearanceSettings) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("المظهر والألوان", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-            Text("اختاري نظام الألوان ووضع العرض. يسري التغيير مباشرة ويُحفظ على هذا الجهاز.", style = MaterialTheme.typography.bodySmall)
+            Text(sehatiText("المظهر والألوان"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Text(sehatiText("اختاري نظام الألوان ووضع العرض. يسري التغيير مباشرة ويُحفظ على هذا الجهاز."), style = MaterialTheme.typography.bodySmall)
 
-            Text("الألوان", style = MaterialTheme.typography.titleSmall)
+            Text(sehatiText("الألوان"), style = MaterialTheme.typography.titleSmall)
             SehatiPalette.entries.toList().chunked(2).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { palette ->
@@ -60,18 +62,60 @@ internal fun AppearanceSettingsSection(
                 }
             }
 
-            Text("وضع العرض", style = MaterialTheme.typography.titleSmall)
+
+            Text(sehatiText("تخصيص الألوان"), style = MaterialTheme.typography.titleSmall)
+            Text(sehatiText("أدخل رمز اللون بصيغة HEX مثل #075E63. املأ الحقول الستة لتطبيق لوحة ألوانك على كامل الواجهة."), style = MaterialTheme.typography.bodySmall)
+            val defaults = settings.copy(
+                customPrimary = settings.customPrimary.ifBlank { "#075E63" },
+                customSecondary = settings.customSecondary.ifBlank { "#426B70" },
+                customBackground = settings.customBackground.ifBlank { "#F7FAF9" },
+                customSurface = settings.customSurface.ifBlank { "#FFFFFF" },
+                customText = settings.customText.ifBlank { "#191D1D" },
+                customTextSecondary = settings.customTextSecondary.ifBlank { "#414A49" }
+            )
+            val fields = listOf(
+                "اللون الأساسي" to defaults.customPrimary,
+                "اللون الثانوي" to defaults.customSecondary,
+                "خلفية التطبيق" to defaults.customBackground,
+                "خلفية البطاقات" to defaults.customSurface,
+                "لون النص الأساسي" to defaults.customText,
+                "لون النص الثانوي" to defaults.customTextSecondary
+            )
+            fields.forEachIndexed { index, field ->
+                OutlinedTextField(
+                    value = field.second,
+                    onValueChange = { value ->
+                        if (value.matches(Regex("#?[0-9A-Fa-f]{0,6}"))) {
+                            val normalized = if (value.startsWith("#") || value.isEmpty()) value else "#$value"
+                            val updated = defaults.copy(
+                                customPrimary = if (index == 0) normalized else defaults.customPrimary,
+                                customSecondary = if (index == 1) normalized else defaults.customSecondary,
+                                customBackground = if (index == 2) normalized else defaults.customBackground,
+                                customSurface = if (index == 3) normalized else defaults.customSurface,
+                                customText = if (index == 4) normalized else defaults.customText,
+                                customTextSecondary = if (index == 5) normalized else defaults.customTextSecondary
+                            )
+                            onCustomColorsChanged(updated)
+                        }
+                    },
+                    label = { Text(sehatiText(field.first)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+            }
+
+            Text(sehatiText("وضع العرض"), style = MaterialTheme.typography.titleSmall)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ThemeMode.entries.forEach { mode ->
                     FilterChip(
                         selected = settings.mode == mode,
                         onClick = { onModeSelected(mode) },
-                        label = { Text(mode.title) }
+                        label = { Text(sehatiText(mode.title)) }
                     )
                 }
             }
-            Text("المحدد: ${settings.palette.title} • ${settings.mode.title}", style = MaterialTheme.typography.bodySmall)
-            Button(onClick = onReset, modifier = Modifier.fillMaxWidth()) { Text("استعادة المظهر الافتراضي") }
+            Text("${sehatiText("المحدد")}: ${sehatiText(settings.palette.title)} • ${sehatiText(settings.mode.title)}", style = MaterialTheme.typography.bodySmall)
+            Button(onClick = onReset, modifier = Modifier.fillMaxWidth()) { Text(sehatiText("استعادة المظهر الافتراضي")) }
         }
     }
 }

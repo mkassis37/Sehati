@@ -710,10 +710,65 @@ private val englishUiText = mapOf(
     "النص الأصلي: " to "Original text: ",
     "هذه اقتراحات آلية أولية وليست نتائج معتمدة. افتحي كل نتيجة وراجعيها مع التقرير قبل الحفظ." to "These are preliminary automated suggestions, not confirmed results. Review each result against the report before saving.",
     "النص المستخرج من جميع الصفحات" to "Text extracted from all pages",
-    "قراءة تقرير المختبر" to "Read laboratory report"
+    "قراءة تقرير المختبر" to "Read laboratory report",
+    "تعذر تشغيل محرك معالجة الصور المدمج." to "The built-in image processing engine could not be started.",
+    "تمت إعادة حدود القص إلى كامل الصورة. اسحبي الزوايا لتحديد الجزء المطلوب." to "The crop was reset to the full image. Drag the corners to select the required area.",
+    "الكاميرا ليست جاهزة بعد." to "The camera is not ready yet.",
+    "تعذر التقاط الصورة. حاول مرة أخرى." to "Could not capture the image. Try again.",
+    "تعذر فتح معرض الصور." to "Could not open the image gallery.",
+    "الصورة المحددة فارغة." to "The selected image is empty.",
+    "تعذر فتح الصورة المحددة." to "Could not open the selected image.",
+    "تعذر تحميل الصورة من الجهاز. اختاري صورة بصيغة مدعومة." to "Could not load the image from the device. Choose a supported image format.",
+    "تعذر تجهيز الصورة للمراجعة." to "Could not prepare the image for review.",
+    "حرّكي الزوايا لتعديل القص، أو اختاري اكتشاف الحدود من جديد." to "Move the corners to adjust the crop, or detect the page edges again.",
+    "اكتشفنا حدودًا مقترحة للورقة. راجعي الزوايا وعدّليها قبل الاعتماد." to "Suggested page edges were detected. Review and adjust the corners before applying.",
+    "لم تُكتشف الحدود تلقائيًا؛ اسحبي الدوائر الأربع حول الورقة يدويًا." to "Page edges were not detected automatically. Drag the four circles around the page manually.",
+    "لم أجد حدودًا مؤكدة. حدّدي الزوايا الأربع بنفسك، أو استخدمي الصورة كاملة." to "No reliable edges were found. Set the four corners yourself or use the full image.",
+    "تم تحديث حدود القص تلقائيًا. افحصيها قبل الحفظ." to "The crop boundaries were updated automatically. Check them before saving.",
+    "تعذر اكتشاف الحدود. يمكنك تحديدها يدويًا." to "Could not detect the page edges. You can set them manually.",
+    "تعذر تدوير الصورة." to "Could not rotate the image.",
+    "دُوّرت الصورة. حدّدي زوايا الورقة من جديد." to "The image was rotated. Set the page corners again.",
+    "تعذر ضغط الصفحة." to "Could not compress the page.",
+    "الصفحة التي نعدّلها لم تعد موجودة." to "The page being edited no longer exists.",
+    "تعذر قراءة صفحة ممسوحة." to "Could not read a scanned page.",
+    "حجم ملف PDF الناتج أكبر من 25 MB." to "The resulting PDF is larger than 25 MB.",
+    "تعذر إنشاء PDF. جرّب تقليل عدد الصفحات أو تصويرها بجودة أوضح." to "Could not create the PDF. Try using fewer pages or capturing sharper images.",
+    "تعذر إنشاء معاينة الصفحة." to "Could not create the page preview.",
+    "ملف الصورة غير صالح." to "The image file is invalid.",
+    "تعذر قراءة أبعاد الصورة." to "Could not read the image dimensions.",
+    "تعذر فك ترميز الصورة." to "Could not decode the image.",
+    "تتم المعالجة على الجهاز دون إرسال التقرير إلى خادم خارجي. تتم قراءة كل الصفحات، وتبقى النتائج بحاجة إلى مراجعتك قبل إضافتها للملف الطبي." to "Processing takes place on this device without sending the report to an external server. All pages are read, and results must be reviewed before being added to the medical record.",
+    "تنبيه: قد يخطئ OCR في قراءة العربية والإنجليزية والأرقام والفواصل والوحدات. طابقي كل قيمة مع صورة التقرير قبل حفظها." to "Notice: OCR can misread Arabic, English, numbers, decimal separators, and units. Check every value against the report image before saving.",
+    "تم حفظ نسخة مشفرة من التقرير ضمن الملف الطبي." to "An encrypted copy of the report was saved in the medical record.",
+    "تعذرت مشاركة الملف. احفظيه أولًا ثم حاولي مشاركته من الملفات." to "Could not share the file. Save it first, then try sharing it from your files.",
+    "تاريخ الأمراض العائلية لا يعني تشخيص الفرد نفسه." to "A family history entry does not mean the individual has been diagnosed with that condition.",
+    "لا توجد عمليات أو إجراءات مسجلة." to "No procedures or interventions recorded.",
+    "هذه البطاقة داخل التطبيق فقط، ولا تظهر على شاشة القفل. اختاري المعلومات التي تريدين عرضها." to "This card is available only inside the app and does not appear on the lock screen. Choose the information you want to display.",
+    "تم إخفاء بقية الحساسيات حسب الإعداد، مع إبقاء تحذيرات الحساسية المهددة للحياة ظاهرة." to "Other allergies are hidden by this setting. Life-threatening allergy warnings remain visible.",
+    "السجل الزمني الصحي" to "Health timeline",
+    "الأحداث معروضة من سجلاتها الأصلية؛ لا تُنشأ نسخة إضافية منها." to "Events are shown from their original records; no duplicate records are created.",
+    "ستظهر هنا الأحداث الصحية عند إضافتها." to "Health events will appear here when added.",
+    "اضغطي لفتح القسم" to "Tap to open this section",
+    "تم حفظ التقرير" to "Report saved",
+    "جارٍ حفظ التقرير..." to "Saving report...",
+    "تم إلغاء مسح المستند." to "Document scanning was cancelled.",
+    "اختر صورة أو تقرير PDF من الهاتف." to "Choose an image or PDF report from your phone.",
+    "تم اختيار التقرير. جارٍ فحص صفحاته..." to "Report selected. Checking its pages...",
+    "اكتمل المسح. جارٍ قراءة صفحات PDF محليًا بالعربية والإنجليزية..." to "Scanning is complete. Reading the PDF pages locally in Arabic and English...",
+    "تعذر فتح الملف" to "Could not open the file",
+    "تعذر تهيئة نموذج اللغة العربية" to "Could not initialize the Arabic language model",
+    "معلومات إضافية اختيارية" to "Optional additional information",
+    "تُحفظ ملفات الأفراد محليًا في قاعدة بيانات مشفّرة." to "Member records are stored locally in an encrypted database.",
 )
 
 private val englishUiFragments = listOf(
+    "تعذر " to "Unable to ",
+    "تعذّر " to "Unable to ",
+    "وصلت إلى الحد الأقصى: " to "Maximum reached: ",
+    "تعذر حفظ التقرير: " to "Could not save the report: ",
+    "تعذرت قراءة هذا الملف: " to "Could not read this file: ",
+    "تعذر عرض الصفحة " to "Could not display page ",
+    "أحدث نتيجة: " to "Latest result: ",
     "فحوصات " to "Tests for ",
     "التقارير المحفوظة في ملف " to "Reports saved in the record for ",
     "أدوية وعلاجات " to "Medications and treatments for ",
@@ -761,11 +816,14 @@ private val englishUiFragments = listOf(
     "الفرد المحدد: " to "Selected member: "
 )
 
-@Composable
-internal fun sehatiText(arabic: String): String {
-    if (LocalSehatiLanguage.current != AppLanguage.ENGLISH) return arabic
+internal fun sehatiTextForLanguage(arabic: String, language: AppLanguage): String {
+    if (language != AppLanguage.ENGLISH) return arabic
     englishUiText[arabic]?.let { return it }
     return englishUiFragments.fold(arabic) { value, (source, target) ->
         value.replace(source, target)
     }
 }
+
+@Composable
+internal fun sehatiText(arabic: String): String =
+    sehatiTextForLanguage(arabic, LocalSehatiLanguage.current)

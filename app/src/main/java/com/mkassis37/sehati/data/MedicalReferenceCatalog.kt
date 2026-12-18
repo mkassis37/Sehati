@@ -120,7 +120,7 @@ object MedicalReferenceCatalog {
         test("urine_albumin", "Urinalysis", "Urine albumin", "ألبومين البول", "UAC", listOf("Microalbumin"), listOf("الزلال الدقيق في البول"), listOf("mg/L")),
         test("acr", "Urinalysis", "Urine albumin-to-creatinine ratio", "نسبة ألبومين البول إلى الكرياتينين", "ACR", emptyList(), listOf("نسبة الزلال إلى الكرياتينين"), listOf("mg/g", "mg/mmol")),
         test("urine_culture", "Microbiology", "Urine culture", "زراعة البول", "UC", listOf("Urine C&S"), listOf("مزرعة البول"), emptyList()),
-        test("stool_analysis", "Stool", "Stool analysis", "تحليل البراز", " stool", listOf("Faecal examination"), listOf("فحص البراز"), emptyList()),
+        test("stool_analysis", "Stool", "Stool analysis", "تحليل البراز", "STOOL", listOf("Faecal examination"), listOf("فحص البراز"), emptyList()),
         test("stool_occult_blood", "Stool", "Fecal occult blood", "الدم الخفي في البراز", "FOBT", listOf("Occult blood in stool"), listOf("فحص الدم الخفي"), emptyList()),
         test("stool_calprotectin", "Gastroenterology", "Fecal calprotectin", "كالبروتكتين البراز", "FC", emptyList(), listOf("كال بروتكتين"), listOf("µg/g")),
 

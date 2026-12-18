@@ -1,5 +1,7 @@
 package com.mkassis37.sehati
 
+import com.mkassis37.sehati.data.MedicalReferenceCatalog
+
 /**
  * Conservative parser for the common vertical table layout used by laboratory PDFs.
  * Recognizes numeric rows and known qualitative cells in structured tables.
@@ -36,17 +38,31 @@ object LabReportParser {
         "تحليل البول" to "Urinalysis", "البول" to "Urinalysis"
     )
 
+    private fun normalizeAnalyteLabel(value: String): String =
+        value.trim().lowercase(java.util.Locale.ROOT)
+            .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ى', 'ي')
+            .replace(Regex("[^\\p{L}\\p{N}%#]+"), "")
+
     private fun canonicalTestName(raw: String): String {
         val cleaned = raw.trim().replace(Regex("\\s+"), " ")
-        val normalized = cleaned.lowercase(java.util.Locale.ROOT)
-            .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
-            .replace('ى', 'ي')
-        return arabicTestNames.entries.firstOrNull { (arabic, _) ->
-            val key = arabic.lowercase(java.util.Locale.ROOT)
-                .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ى', 'ي')
-            normalized == key
-        }?.value ?: cleaned
+        val candidates = listOf(
+            cleaned,
+            cleaned.substringBefore("(").trim(),
+            cleaned.substringAfter("(", "").substringBefore(")").trim()
+        ).filter(String::isNotBlank)
+        val normalized = candidates.map(::normalizeAnalyteLabel).toSet()
+
+        arabicTestNames.entries.firstOrNull { (arabic, _) ->
+            normalizeAnalyteLabel(arabic) in normalized
+        }?.value?.let { return it }
+
+        MedicalReferenceCatalog.tests.firstOrNull { definition ->
+            definition.allSearchTerms().any { normalizeAnalyteLabel(it) in normalized }
+        }?.displayName(english = true)?.let { return it }
+
+        return cleaned
     }
+
     private val qualitativeValues = setOf(
         "positive", "negative", "pos", "neg", "nil", "hazy", "trace",
         "absent", "present", "clear", "yellow", "straw", "normal",
@@ -64,11 +80,15 @@ object LabReportParser {
     )
     private val upperLimit = Regex("""^(?:Ref\s*:\s*)?<=?\s*([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))$""", RegexOption.IGNORE_CASE)
     private val lowerLimit = Regex("""^(?:Ref\s*:\s*)?>=?\s*([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))$""", RegexOption.IGNORE_CASE)
+    private val inlineResultWithUnit = Regex(
+        """^(.+?)\s+(?:([LH*])\s+)?([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s*([LH*])?\s+([A-Za-zµμ/%0-9³²^'._/-]+)$""",
+        RegexOption.IGNORE_CASE
+    )
     private val inlineRow = Regex(
-        """^(.+?)\s+([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s*([LH*])?\s+(.+?)\s+([A-Za-zµμ/%0-9'._/-]+)$"""
+        """^(.+?)\s+([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s*([LH*])?\s+(.+?)\s+([A-Za-zµμ/%0-9³²^'._/-]+)$"""
     )
     private val inlineUnitBeforeReference = Regex(
-        """^(.+?)\s+([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s*([LH*])?\s+([A-Za-zµμ/%0-9'._/-]+)\s+(\(?\s*(?:(?:[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)\s*[-–]\s*[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))|(?:<=?|>=?)\s*[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s*\)?)$"""
+        """^(.+?)\s+([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s*([LH*])?\s+([A-Za-zµμ/%0-9³²^'._/-]+)\s+(\(?\s*(?:(?:[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)\s*[-–]\s*[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))|(?:<=?|>=?)\s*[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s*\)?)$"""
     )
 
     fun parse(text: String): List<LabReportCandidate> {
@@ -332,10 +352,31 @@ object LabReportParser {
             }
         }
 
+        // Some CBC reports omit reference intervals. Preserve valid three-cell
+        // vertical rows (test name, result, unit) rather than dropping them.
+        var noRangeIndex = 0
+        while (noRangeIndex + 2 < lines.size) {
+            if ((noRangeIndex..(noRangeIndex + 2)).any { it in consumedTableLines }) {
+                noRangeIndex++
+                continue
+            }
+            val name = lines[noRangeIndex]
+            val result = lines[noRangeIndex + 1]
+            val unit = lines[noRangeIndex + 2]
+            if (name.length in 2..70 && name.any(Char::isLetter) &&
+                looksLikeResult(result) && likelyUnit(unit)) {
+                add(name, result, null, unit, listOf(name, result, unit).joinToString(" | "))
+                consumedTableLines.addAll(noRangeIndex..(noRangeIndex + 2))
+                noRangeIndex += 3
+            } else {
+                noRangeIndex++
+            }
+        }
+
         // OCR commonly returns a laboratory table row as one line:
         // Test | Result | Unit | Reference (or Test | Result | Reference | Unit).
         val resultUnitReference = Regex(
-            """^(.+?)\s+([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s*([LH*])?\s+([A-Za-zµμ/%0-9'._/-]+)\s+((?:(?:[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)\s*[-–]\s*[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))|(?:<=?|>=?)\s*[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)))$""",
+            """^(.+?)\s+([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s*([LH*])?\s+([A-Za-zµμ/%0-9³²^'._/-]+)\s+((?:(?:[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)\s*[-–]\s*[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))|(?:<=?|>=?)\s*[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)))$""",
             RegexOption.IGNORE_CASE
         )
         val qualitativeRow = Regex(
@@ -343,7 +384,7 @@ object LabReportParser {
             RegexOption.IGNORE_CASE
         )
         val inlinePrefixFlagResult = Regex(
-            """^(.+?)\s+([LH*])\s+([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s+([A-Za-zµμ/%0-9'._/-]+)\s+(.+)$""",
+            """^(.+?)\s+([LH*])\s+([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s+([A-Za-zµμ/%0-9³²^'._/-]+)\s+(.+)$""",
             RegexOption.IGNORE_CASE
         )
         val microscopyRangeRow = Regex(
@@ -389,6 +430,17 @@ object LabReportParser {
                     "",
                     line
                 )
+                consumedTableLines += lineIndex
+                return@forEachIndexed
+            }
+
+            inlineResultWithUnit.matchEntire(line)?.let { match ->
+                val name = match.groupValues[1]
+                val prefixFlag = match.groupValues[2]
+                val value = match.groupValues[3]
+                val suffixFlag = match.groupValues[4]
+                val unit = match.groupValues[5]
+                add(name, value, null, unit, line, prefixFlag.ifBlank { suffixFlag })
                 consumedTableLines += lineIndex
                 return@forEachIndexed
             }

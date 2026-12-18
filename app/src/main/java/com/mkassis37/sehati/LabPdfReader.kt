@@ -250,19 +250,18 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
             Modifier.fillMaxWidth().heightIn(max = 720.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("قراءة تقرير المختبر", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "تتم المعالجة على الجهاز دون إرسال التقرير إلى خادم خارجي. تتم قراءة كل الصفحات، وتبقى النتائج بحاجة إلى مراجعتك قبل إضافتها للملف الطبي.",
+            Text(sehatiText("قراءة تقرير المختبر"), style = MaterialTheme.typography.titleMedium)
+            Text(sehatiText("تتم المعالجة على الجهاز دون إرسال التقرير إلى خادم خارجي. تتم قراءة كل الصفحات، وتبقى النتائج بحاجة إلى مراجعتك قبل إضافتها للملف الطبي."),
                 style = MaterialTheme.typography.bodySmall
             )
             Button(
                 enabled = !busy && !savingPdf,
                 onClick = { scannerLauncher.launch(Intent(context, DocumentScannerActivity::class.java)) }
-            ) { Text(sehatiText("مسح تقرير بالكاميرا ثم قراءته")) }
+            ) { Text(sehatiText(sehatiText("مسح تقرير بالكاميرا ثم قراءته"))) }
             Button(
                 enabled = !busy && !savingPdf,
                 onClick = { picker.launch(arrayOf("application/pdf", "image/jpeg", "image/png", "image/webp")) }
-            ) { Text(sehatiText("اختيار صورة أو PDF")) }
+            ) { Text(sehatiText(sehatiText("اختيار صورة أو PDF"))) }
             if (selectedUri != null) {
                 Button(enabled = !busy && !savingPdf && !pdfSaved, onClick = {
                     val uri = selectedUri ?: return@Button
@@ -273,7 +272,7 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
                         catch (error: Exception) { status = "تعذر حفظ التقرير: ${error.message ?: "خطأ غير معروف"}" }
                         finally { savingPdf = false }
                     }
-                }) { Text(if (pdfSaved) "تم حفظ التقرير" else if (savingPdf) "جارٍ حفظ التقرير..." else "حفظ الملف الأصلي") }
+                }) { Text(sehatiText(if (pdfSaved) "تم حفظ التقرير" else if (savingPdf) "جارٍ حفظ التقرير..." else "حفظ الملف الأصلي")) }
             }
             if (selectedUri != null) {
                 Button(enabled = !busy && !savingPdf, onClick = {
@@ -288,39 +287,38 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
                     }.onFailure {
                         status = "تعذرت مشاركة الملف. احفظيه أولًا ثم حاولي مشاركته من الملفات."
                     }
-                }) { Text(sehatiText("مشاركة التقرير الأصلي")) }
+                }) { Text(sehatiText(sehatiText("مشاركة التقرير الأصلي"))) }
             }
-            Text(status, style = MaterialTheme.typography.bodySmall)
+            Text(sehatiText(status), style = MaterialTheme.typography.bodySmall)
             if (busy) CircularProgressIndicator()
             pageBitmap?.let { bitmap ->
-                Text("معاينة الصفحة ${pageIndex + 1} من $pageCount", style = MaterialTheme.typography.titleSmall)
-                Image(bitmap.asImageBitmap(), contentDescription = "معاينة صفحة من تقرير المختبر", modifier = Modifier.fillMaxWidth())
+                Text(sehatiText("معاينة الصفحة ${pageIndex + 1} من $pageCount"), style = MaterialTheme.typography.titleSmall)
+                Image(bitmap.asImageBitmap(), contentDescription = sehatiText("معاينة صفحة من تقرير المختبر"), modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(enabled = pageIndex > 0, onClick = { pageIndex-- }) { Text(sehatiText("الصفحة السابقة")) }
-                    Button(enabled = pageIndex < pageCount - 1, onClick = { pageIndex++ }) { Text(sehatiText("الصفحة التالية")) }
+                    Button(enabled = pageIndex > 0, onClick = { pageIndex-- }) { Text(sehatiText(sehatiText("الصفحة السابقة"))) }
+                    Button(enabled = pageIndex < pageCount - 1, onClick = { pageIndex++ }) { Text(sehatiText(sehatiText("الصفحة التالية"))) }
                 }
             }
             if (candidates.isNotEmpty()) {
-                Text("نتائج مرشحة للمراجعة (${candidates.size})", style = MaterialTheme.typography.titleSmall)
-                Text("هذه اقتراحات آلية أولية وليست نتائج معتمدة. افتحي كل نتيجة وراجعيها مع التقرير قبل الحفظ.",
+                Text(sehatiText("نتائج مرشحة للمراجعة (${candidates.size})"), style = MaterialTheme.typography.titleSmall)
+                Text(sehatiText("هذه اقتراحات آلية أولية وليست نتائج معتمدة. افتحي كل نتيجة وراجعيها مع التقرير قبل الحفظ."),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 candidates.forEach { candidate ->
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(candidate.testName, style = MaterialTheme.typography.titleSmall)
                             Text(listOfNotNull(candidate.qualitativeValue ?: candidate.value?.toString(), candidate.unit.takeIf { it.isNotBlank() }).joinToString(" "))
-                            Text("المرجع المقروء: " + (candidate.referenceLow?.toString() ?: "—") + " إلى " + (candidate.referenceHigh?.toString() ?: "—"), style = MaterialTheme.typography.bodySmall)
-                            Text("النص الأصلي: " + candidate.sourceLine, style = MaterialTheme.typography.bodySmall)
-                            Button(onClick = { selectedUri?.let { onCandidateSelected(candidate, it) } }) { Text(sehatiText("مراجعة وإدخال هذه النتيجة")) }
+                            Text(sehatiText("المرجع المقروء: ") + (candidate.referenceLow?.toString() ?: "—") + " إلى " + (candidate.referenceHigh?.toString() ?: "—"), style = MaterialTheme.typography.bodySmall)
+                            Text(sehatiText("النص الأصلي: ") + candidate.sourceLine, style = MaterialTheme.typography.bodySmall)
+                            Button(onClick = { selectedUri?.let { onCandidateSelected(candidate, it) } }) { Text(sehatiText(sehatiText("مراجعة وإدخال هذه النتيجة"))) }
                         }
                     }
                 }
             }
             if (extractedText.isNotBlank()) {
-                Text("النص المستخرج من جميع الصفحات", style = MaterialTheme.typography.titleSmall)
+                Text(sehatiText("النص المستخرج من جميع الصفحات"), style = MaterialTheme.typography.titleSmall)
                 Text(extractedText, style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    "تنبيه: قد يخطئ OCR في قراءة العربية والإنجليزية والأرقام والفواصل والوحدات. طابقي كل قيمة مع صورة التقرير قبل حفظها.",
+                Text(sehatiText("تنبيه: قد يخطئ OCR في قراءة العربية والإنجليزية والأرقام والفواصل والوحدات. طابقي كل قيمة مع صورة التقرير قبل حفظها."),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )

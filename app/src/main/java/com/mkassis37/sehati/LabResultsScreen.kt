@@ -114,7 +114,7 @@ internal fun LabResultsScreen(member: FamilyMember, records: List<LabResult>, do
                     val low = latest.referenceLow; val high = latest.referenceHigh
                     if (latestValue != null && (low != null || high != null)) {
                         val status = when { low != null && latestValue < low -> "أقل من المجال المرجعي المسجل"; high != null && latestValue > high -> "أعلى من المجال المرجعي المسجل"; else -> "ضمن المجال المرجعي المسجل" }
-                        Text(status, color = if (status.startsWith("ضمن")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                        Text(sehatiText(status), color = if (status.startsWith("ضمن")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
                         Text(sehatiText("المجال: ") + (low?.toString() ?: "—") + " إلى " + (high?.toString() ?: "—") + " " + latest.unit)
                     }
                 } }
@@ -142,7 +142,7 @@ internal fun LabResultsScreen(member: FamilyMember, records: List<LabResult>, do
                         val point = numericHistory[selectedPoint]
                         Text(point.displayValue + " · " + point.performedAt.toDisplayDate(), style = MaterialTheme.typography.titleSmall)
                         if (point.referenceLow != null || point.referenceHigh != null) {
-                            Text(sehatiText("المجال المرجعي: ${point.referenceLow ?: ")—"} إلى ${point.referenceHigh ?: "—"} ${point.unit}",
+                            Text(sehatiText("المجال المرجعي: ") + (point.referenceLow?.toString() ?: "—") + " – " + (point.referenceHigh?.toString() ?: "—") + " " + point.unit,
                                 style = MaterialTheme.typography.bodySmall)
                         }
                     } }

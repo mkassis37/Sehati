@@ -287,7 +287,7 @@ private fun AppointmentEditor(
     var error by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text(if (record == null) "إضافة موعد" else "تعديل الموعد والزيارة") },
+        title = { Text(sehatiText(if (record == null) "إضافة موعد" else "تعديل الموعد والزيارة")) },
         text = {
             Column(Modifier.heightIn(max = 530.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(doctor, { doctor = it }, label = { Text(sehatiText(sehatiText(sehatiText("اسم الطبيب")))) }, singleLine = true)

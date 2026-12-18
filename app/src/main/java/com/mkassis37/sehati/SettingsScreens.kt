@@ -236,7 +236,7 @@ private fun LanguageRegionSection(
         InfoRow("تنسيق التاريخ", if (selectedLanguage == AppLanguage.ENGLISH) "Day / Month / Year" else "يوم/شهر/سنة")
         InfoRow("المنطقة الزمنية", ZoneId.systemDefault().id)
         InfoRow("لغة الجهاز", Locale.getDefault().toLanguageTag())
-        Text(sehatiText(sehatiText("Your language choice is saved on this device and used throughout the app.")), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(sehatiText("Your language choice is saved on this device and used throughout the app."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -419,7 +419,7 @@ private fun DiagnosticsSection(lastBackupAt: Long?) {
 private fun InfoCard(title: String, content: @Composable () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Text(sehatiText(title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             content()
         }
     }
@@ -428,8 +428,8 @@ private fun InfoCard(title: String, content: @Composable () -> Unit) {
 @Composable
 private fun InfoRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-        Text(label, modifier = Modifier.weight(0.9f), style = MaterialTheme.typography.bodyMedium)
-        Text(value, modifier = Modifier.weight(1.1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(sehatiText(label), modifier = Modifier.weight(0.9f), style = MaterialTheme.typography.bodyMedium)
+        Text(sehatiText(value), modifier = Modifier.weight(1.1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

@@ -258,11 +258,11 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
             Button(
                 enabled = !busy && !savingPdf,
                 onClick = { scannerLauncher.launch(Intent(context, DocumentScannerActivity::class.java)) }
-            ) { Text("مسح تقرير بالكاميرا ثم قراءته") }
+            ) { Text(sehatiText("مسح تقرير بالكاميرا ثم قراءته")) }
             Button(
                 enabled = !busy && !savingPdf,
                 onClick = { picker.launch(arrayOf("application/pdf", "image/jpeg", "image/png", "image/webp")) }
-            ) { Text("اختيار صورة أو PDF") }
+            ) { Text(sehatiText("اختيار صورة أو PDF")) }
             if (selectedUri != null) {
                 Button(enabled = !busy && !savingPdf && !pdfSaved, onClick = {
                     val uri = selectedUri ?: return@Button
@@ -288,7 +288,7 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
                     }.onFailure {
                         status = "تعذرت مشاركة الملف. احفظيه أولًا ثم حاولي مشاركته من الملفات."
                     }
-                }) { Text("مشاركة التقرير الأصلي") }
+                }) { Text(sehatiText("مشاركة التقرير الأصلي")) }
             }
             Text(status, style = MaterialTheme.typography.bodySmall)
             if (busy) CircularProgressIndicator()
@@ -296,8 +296,8 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
                 Text("معاينة الصفحة ${pageIndex + 1} من $pageCount", style = MaterialTheme.typography.titleSmall)
                 Image(bitmap.asImageBitmap(), contentDescription = "معاينة صفحة من تقرير المختبر", modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(enabled = pageIndex > 0, onClick = { pageIndex-- }) { Text("الصفحة السابقة") }
-                    Button(enabled = pageIndex < pageCount - 1, onClick = { pageIndex++ }) { Text("الصفحة التالية") }
+                    Button(enabled = pageIndex > 0, onClick = { pageIndex-- }) { Text(sehatiText("الصفحة السابقة")) }
+                    Button(enabled = pageIndex < pageCount - 1, onClick = { pageIndex++ }) { Text(sehatiText("الصفحة التالية")) }
                 }
             }
             if (candidates.isNotEmpty()) {
@@ -311,7 +311,7 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
                             Text(listOfNotNull(candidate.qualitativeValue ?: candidate.value?.toString(), candidate.unit.takeIf { it.isNotBlank() }).joinToString(" "))
                             Text("المرجع المقروء: " + (candidate.referenceLow?.toString() ?: "—") + " إلى " + (candidate.referenceHigh?.toString() ?: "—"), style = MaterialTheme.typography.bodySmall)
                             Text("النص الأصلي: " + candidate.sourceLine, style = MaterialTheme.typography.bodySmall)
-                            Button(onClick = { selectedUri?.let { onCandidateSelected(candidate, it) } }) { Text("مراجعة وإدخال هذه النتيجة") }
+                            Button(onClick = { selectedUri?.let { onCandidateSelected(candidate, it) } }) { Text(sehatiText("مراجعة وإدخال هذه النتيجة")) }
                         }
                     }
                 }

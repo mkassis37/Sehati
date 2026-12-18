@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import com.mkassis37.sehati.data.AppLanguage
 
-internal val LocalSehatiLanguage = compositionLocalOf { AppLanguage.ARABIC }
+internal val LocalSehatiLanguage = compositionLocalOf { AppLanguage.ENGLISH }
 
 private val englishUiText = mapOf(
     "ابحث في الملفات الصحية" to "Search medical records",

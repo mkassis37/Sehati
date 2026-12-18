@@ -147,7 +147,8 @@ class MainActivity : FragmentActivity() {
                             },
                             onPaletteSelected = { palette -> appearanceScope.launch { appearanceStore.updatePalette(palette) } },
                             onThemeModeSelected = { mode -> appearanceScope.launch { appearanceStore.updateMode(mode) } },
-                            onResetAppearance = { appearanceScope.launch { appearanceStore.reset() } }
+                            onResetAppearance = { appearanceScope.launch { appearanceStore.reset() } },
+                            onCustomColorsChanged = { colors -> appearanceScope.launch { appearanceStore.updateCustomColors(colors) } }
                         )
                     }
                 }
@@ -169,7 +170,8 @@ private fun SehatiApp(
     onAllowScreenshots: (Boolean) -> Unit,
     onPaletteSelected: (SehatiPalette) -> Unit,
     onThemeModeSelected: (ThemeMode) -> Unit,
-    onResetAppearance: () -> Unit
+    onResetAppearance: () -> Unit,
+    onCustomColorsChanged: (AppearanceSettings) -> Unit
 ) {
     val dao = db.medicalDao()
     val scope = rememberCoroutineScope()

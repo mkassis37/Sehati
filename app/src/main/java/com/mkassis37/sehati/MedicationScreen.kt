@@ -51,10 +51,10 @@ internal fun MedicationScreen(
         Text("أدوية وعلاجات ${member.fullName}", style = MaterialTheme.typography.titleLarge)
         Text("كل سجل مرتبط بهذا الفرد فقط. أدخل تفاصيل العلاج كما وصفها الطبيب أو الصيدلي.", style = MaterialTheme.typography.bodySmall)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("العلاجات الحالية: ${active.size}")
+            Text(sehatiText("العلاجات الحالية: ${active.size}"))
             TextButton(onClick = { showInactive = !showInactive }) { Text(if (showInactive) "إخفاء العلاجات السابقة" else "عرض العلاجات السابقة") }
         }
-        Button(onClick = { editingId = null; showForm = true }, modifier = Modifier.fillMaxWidth()) { Text("إضافة دواء أو علاج") }
+        Button(onClick = { editingId = null; showForm = true }, modifier = Modifier.fillMaxWidth()) { Text(sehatiText("إضافة دواء أو علاج")) }
         if (visible.isEmpty()) {
             Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(if (showInactive) "لا توجد أدوية مسجلة." else "لا توجد علاجات حالية.")
@@ -86,7 +86,7 @@ internal fun MedicationScreen(
                             if (record.prescribingDoctor.isNotBlank()) DetailRow("الطبيب", record.prescribingDoctor)
                             if (record.instructions.isNotBlank()) DetailRow("طريقة الاستخدام", record.instructions)
                             if (record.notes.isNotBlank()) Text(record.notes, style = MaterialTheme.typography.bodySmall)
-                            TextButton(onClick = { selectedDoseMedicationId = record.id }) { Text("سجل الجرعات") }
+                            TextButton(onClick = { selectedDoseMedicationId = record.id }) { Text(sehatiText("سجل الجرعات")) }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (!record.completed) {
                                     TextButton(onClick = {
@@ -94,11 +94,11 @@ internal fun MedicationScreen(
                                     }) { Text(if (record.isActive) "إيقاف" else "استئناف") }
                                     TextButton(onClick = {
                                         scope.launch { updateMedication(record.copy(isActive = false, completed = true, updatedAt = System.currentTimeMillis())) }
-                                    }) { Text("إكمال العلاج") }
+                                    }) { Text(sehatiText("إكمال العلاج")) }
                                 }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextButton(onClick = { editingId = record.id; showForm = true }) { Text("تعديل") }
+                                TextButton(onClick = { editingId = record.id; showForm = true }) { Text(sehatiText("تعديل")) }
                                 TextButton(onClick = { scope.launch { deleteMedication(record) } }) { Text("حذف", color = MaterialTheme.colorScheme.error) }
                             }
                         }
@@ -144,7 +144,7 @@ private fun MedicationDropdown(
             onValueChange = {},
             readOnly = true,
             label = { Text(label) },
-            trailingIcon = { Text("⌄") },
+            trailingIcon = { Text(sehatiText("⌄")) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
@@ -232,8 +232,8 @@ private fun MedicationEditor(
                 Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedTextField(name, { name = it }, label = { Text("اسم الدواء أو العلاج *") }, singleLine = true)
-                OutlinedTextField(strength, { strength = it }, label = { Text("التركيز (مثال: 500 mg)") }, singleLine = true)
+                OutlinedTextField(name, { name = it }, label = { Text(sehatiText("اسم الدواء أو العلاج *")) }, singleLine = true)
+                OutlinedTextField(strength, { strength = it }, label = { Text(sehatiText("التركيز (مثال: 500 mg)")) }, singleLine = true)
 
                 MedicationDropdown(
                     label = "شكل الدواء",
@@ -252,7 +252,7 @@ private fun MedicationEditor(
                     OutlinedTextField(
                         customForm,
                         { customForm = it },
-                        label = { Text("اكتب شكل الدواء") },
+                        label = { Text(sehatiText("اكتب شكل الدواء")) },
                         singleLine = true
                     )
                 }
@@ -270,8 +270,8 @@ private fun MedicationEditor(
                     OutlinedTextField(
                         customDose,
                         { customDose = it },
-                        label = { Text("اكتب الكمية والوحدة كما في الوصفة") },
-                        placeholder = { Text("مثال: 5 مل أو نصف حبة") },
+                        label = { Text(sehatiText("اكتب الكمية والوحدة كما في الوصفة")) },
+                        placeholder = { Text(sehatiText("مثال: 5 مل أو نصف حبة")) },
                         singleLine = true
                     )
                 }
@@ -284,8 +284,8 @@ private fun MedicationEditor(
                 OutlinedTextField(
                     frequency,
                     { frequency = it },
-                    label = { Text("معلومة عن التكرار (اختياري)") },
-                    placeholder = { Text("مثال: يومياً أو عند الحاجة") },
+                    label = { Text(sehatiText("معلومة عن التكرار (اختياري)")) },
+                    placeholder = { Text(sehatiText("مثال: يومياً أو عند الحاجة")) },
                     singleLine = true
                 )
 
@@ -303,7 +303,7 @@ private fun MedicationEditor(
                                 onClick = { showDoseTimePicker(index) },
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("الجرعة ${index + 1}  •  $time")
+                                Text(sehatiText("الجرعة ${index + 1}  •  $time"))
                             }
                             TextButton(onClick = {
                                 doseTimes = removeDoseTime(doseTimes, index)
@@ -322,7 +322,7 @@ private fun MedicationEditor(
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("+ إضافة وقت جرعة")
+                    Text(sehatiText("+ إضافة وقت جرعة"))
                 }
                 if (doseTimes.isNotEmpty()) {
                     Text(
@@ -333,10 +333,10 @@ private fun MedicationEditor(
 
                 DatePickerField("تاريخ بداية العلاج", start, { start = it }, Modifier.fillMaxWidth())
                 DatePickerField("تاريخ انتهاء العلاج", end, { end = it }, Modifier.fillMaxWidth())
-                if (end.isNotBlank()) TextButton(onClick = { end = "" }) { Text("بدون تاريخ انتهاء") }
-                OutlinedTextField(doctor, { doctor = it }, label = { Text("الطبيب أو الصيدلي") }, singleLine = true)
-                OutlinedTextField(instructions, { instructions = it }, label = { Text("تعليمات الاستخدام") })
-                OutlinedTextField(notes, { notes = it }, label = { Text("ملاحظات") })
+                if (end.isNotBlank()) TextButton(onClick = { end = "" }) { Text(sehatiText("بدون تاريخ انتهاء")) }
+                OutlinedTextField(doctor, { doctor = it }, label = { Text(sehatiText("الطبيب أو الصيدلي")) }, singleLine = true)
+                OutlinedTextField(instructions, { instructions = it }, label = { Text(sehatiText("تعليمات الاستخدام")) })
+                OutlinedTextField(notes, { notes = it }, label = { Text(sehatiText("ملاحظات")) })
                 if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
                 Text(
                     "يمكن إضافة أكثر من موعد يومياً. سيستخدم التطبيق الأوقات المسجلة لتذكيرات الجرعات عند تفعيلها.",
@@ -377,8 +377,8 @@ private fun MedicationEditor(
                         )
                     )
                 }
-            }) { Text("حفظ") }
+            }) { Text(sehatiText("حفظ")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(sehatiText("إلغاء")) } }
     )
 }

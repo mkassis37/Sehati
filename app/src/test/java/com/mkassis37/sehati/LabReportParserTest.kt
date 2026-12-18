@@ -266,6 +266,68 @@ class LabReportParserTest {
     }
 
     @Test
+    fun parsesExpandedCbcDifferentialAndPlateletIndicesWithStandardUnits() {
+        val rows = LabReportParser.parse(
+            "TEST | RESULT | UNIT | REFERENCE RANGE\n" +
+            "HGB | 13.4 | g/dL | 12.0 - 16.0\n" +
+            "HCT | 0.41 | L/L | 0.36 - 0.46\n" +
+            "RBC | 4.65 | 10^12/L | 3.8 - 5.2\n" +
+            "WBC | 7.20 | 10^9/L | 4.0 - 10.0\n" +
+            "PLT | 245 | 10^9/L | 150 - 400\n" +
+            "MCV | 88.2 | fL | 80 - 100\n" +
+            "MCH | 28.8 | pg | 27 - 33\n" +
+            "MCHC | 33.0 | g/dL | 31 - 36\n" +
+            "RDW-CV | 13.2 | % | 11.5 - 14.5\n" +
+            "RDW-SD | 42.1 | fL | 37 - 54\n" +
+            "MPV | 9.6 | fL | 7.0 - 12.0\n" +
+            "PDW | 12.4 | fL | 9 - 17\n" +
+            "NEUT% | 58 | % | 40 - 75\n" +
+            "NEUT# | 4.18 | 10^9/L | 2.0 - 7.0\n" +
+            "LYM% | 31 | % | 20 - 45\n" +
+            "LYM# | 2.23 | 10^9/L | 1.0 - 3.0\n" +
+            "MONO% | 7 | % | 2 - 10\n" +
+            "MONO# | 0.50 | 10^9/L | 0.2 - 1.0\n" +
+            "EOS% | 3 | % | 0 - 6\n" +
+            "EOS# | 0.22 | 10^9/L | 0.02 - 0.5\n" +
+            "BASO% | 1 | % | 0 - 2\n" +
+            "BASO# | 0.07 | 10^9/L | 0.02 - 0.1\n" +
+            "IG% | 0.3 | % | 0 - 0.6\n" +
+            "NRBC | 0.0 | 10^9/L | 0 - 0.01"
+        )
+        assertEquals(24, rows.size)
+        assertEquals(13.4, rows.single { it.testName == "Hemoglobin" }.value!!, 0.0001)
+        assertEquals("g/dL", rows.single { it.testName == "Hemoglobin" }.unit)
+        assertEquals(0.41, rows.single { it.testName == "Hematocrit" }.value!!, 0.0001)
+        assertEquals("L/L", rows.single { it.testName == "Hematocrit" }.unit)
+        assertEquals(4.18, rows.single { it.testName == "Absolute neutrophil count" }.value!!, 0.0001)
+        assertEquals("10^9/L", rows.single { it.testName == "Absolute neutrophil count" }.unit)
+        assertTrue(rows.any { it.testName == "Mean platelet volume" })
+        assertTrue(rows.any { it.testName == "Platelet distribution width" })
+    }
+
+    @Test
+    fun parsesCbcInlineAndVerticalResultsWithoutReferenceRanges() {
+        val inline = LabReportParser.parse(
+            "HGB 13.8 g/dL\n" +
+            "HCT 0.42 L/L\n" +
+            "NEUT 4.2 x10^9/L"
+        )
+        assertEquals(3, inline.size)
+        assertEquals(13.8, inline.single { it.testName == "Hemoglobin" }.value!!, 0.0001)
+        assertEquals(0.42, inline.single { it.testName == "Hematocrit" }.value!!, 0.0001)
+        assertEquals("x10^9/L", inline.single { it.testName == "Neutrophils" }.unit)
+
+        val vertical = LabReportParser.parse(
+            "Hemoglobin\n13.8\ng/dL\n" +
+            "Hematocrit\n0.42\nL/L\n" +
+            "Platelets\n245\n10^9/L"
+        )
+        assertEquals(3, vertical.size)
+        assertEquals("g/dL", vertical.single { it.testName == "Hemoglobin" }.unit)
+        assertEquals("L/L", vertical.single { it.testName == "Hematocrit" }.unit)
+    }
+
+    @Test
     fun parsesQualitativeUrineValuesAndKeepsReferenceTextSeparate() {
         val rows = LabReportParser.parse(
             "PROCEDURE | RESULT VALUES | ABN | REFERENCE RANGES | UNITS\n" +

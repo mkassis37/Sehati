@@ -175,7 +175,7 @@ internal fun MedicalReportScreen(
                 }
                 DatePickerField("من تاريخ", from, { from = it }, Modifier.fillMaxWidth())
                 DatePickerField("إلى تاريخ", until, { until = it }, Modifier.fillMaxWidth())
-                if (from.isNotBlank() || until.isNotBlank()) TextButton(onClick = { from = ""; until = "" }) { Text("كل الفترات") }
+                if (from.isNotBlank() || until.isNotBlank()) TextButton(onClick = { from = ""; until = "" }) { Text(sehatiText("كل الفترات")) }
                 if (!validDates) Text("يجب أن يسبق تاريخ البداية تاريخ النهاية.", color = MaterialTheme.colorScheme.error)
                 if (type.sections.size > 1) type.sections.forEach { section ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
@@ -195,25 +195,25 @@ internal fun MedicalReportScreen(
                     enabled = canCreateReport,
                     onClick = { actions.share(createDraft()) },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("إنشاء PDF ومشاركته مع جهة طبية") }
+                ) { Text(sehatiText("إنشاء PDF ومشاركته مع جهة طبية")) }
                 OutlinedButton(
                     enabled = canCreateReport,
                     onClick = { actions.save(createDraft()) },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("إنشاء PDF وحفظه على الجهاز") }
+                ) { Text(sehatiText("إنشاء PDF وحفظه على الجهاز")) }
                 TextButton(
                     enabled = canCreateReport,
                     onClick = { preview = createDraft() },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("معاينة التقرير قبل إنشائه") }
+                ) { Text(sehatiText("معاينة التقرير قبل إنشائه")) }
             }
         } else {
             item {
-                TextButton(onClick = { preview = null }) { Text("تعديل خيارات التقرير") }
+                TextButton(onClick = { preview = null }) { Text(sehatiText("تعديل خيارات التقرير")) }
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Button(onClick = { actions.save(draft) }) { Text("حفظ PDF") }
-                    OutlinedButton(onClick = { actions.share(draft) }) { Text("مشاركة") }
-                    OutlinedButton(onClick = { actions.print(draft) }) { Text("طباعة") }
+                    Button(onClick = { actions.save(draft) }) { Text(sehatiText("حفظ PDF")) }
+                    OutlinedButton(onClick = { actions.share(draft) }) { Text(sehatiText("مشاركة")) }
+                    OutlinedButton(onClick = { actions.print(draft) }) { Text(sehatiText("طباعة")) }
                 }
             }
             items(draft.header() + draft.lines) { line ->

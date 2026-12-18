@@ -99,8 +99,8 @@ class MainActivity : FragmentActivity() {
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                         Column(Modifier.fillMaxSize().padding(24.dp),
                             verticalArrangement = Arrangement.Center) {
-                            Text("تعذر فتح البيانات المشفرة", style = MaterialTheme.typography.headlineSmall)
-                            Text(sehatiText(sehatiText("افتح قفل الهاتف وأعد تشغيل صحتي. إذا بقي المفتاح غير متاح، استخدم نسخة احتياطية مشفرة لاستعادة سجلاتك على تثبيت منفصل.")))
+                            Text(sehatiText("تعذر فتح البيانات المشفرة"), style = MaterialTheme.typography.headlineSmall)
+                            Text(sehatiText(sehatiText(sehatiText("افتح قفل الهاتف وأعد تشغيل صحتي. إذا بقي المفتاح غير متاح، استخدم نسخة احتياطية مشفرة لاستعادة سجلاتك على تثبيت منفصل."))))
                         }
                     }
                 }
@@ -116,7 +116,7 @@ class MainActivity : FragmentActivity() {
             val appearanceStore = remember { AppearanceSettingsStore(applicationContext) }
             val appearance by appearanceStore.settings.collectAsState(initial = AppearanceSettings())
             val languageStore = remember { LanguageSettingsStore(applicationContext) }
-            val selectedLanguage by languageStore.language.collectAsState(initial = AppLanguage.ARABIC)
+            val selectedLanguage by languageStore.language.collectAsState(initial = AppLanguage.ENGLISH)
             var allowScreenshots by rememberSaveable { mutableStateOf(screenshotsInitiallyAllowed) }
             val appearanceScope = rememberCoroutineScope()
             var showSplash by remember { mutableStateOf(savedInstanceState == null) }
@@ -417,7 +417,7 @@ private fun SehatiApp(
         Screen.HEALTH_RECORDS -> "الملف الصحي"
         Screen.ALLERGIES -> "سجل الحساسيات"
         Screen.LAB_RESULTS -> "الفحوصات المخبرية"
-        Screen.SETTINGS -> settingsSection?.title ?: "الإعدادات"
+        Screen.SETTINGS -> settingsSection?.title(selectedLanguage) ?: sehatiText("الإعدادات")
         Screen.SEARCH -> "البحث الشامل"
         Screen.MEDICATIONS -> "الأدوية والعلاجات"
         Screen.APPOINTMENTS -> "المواعيد الطبية"
@@ -459,7 +459,7 @@ private fun SehatiApp(
         }
     }
     BackHandler(enabled = screen != Screen.MEMBERS) { navigateBack() }
-    val pinButtonLabel = sehatiText(sehatiText("استخدام PIN"))
+    val pinButtonLabel = sehatiText(sehatiText(sehatiText("استخدام PIN")))
 
     if (locked && lockStore.isEnabled()) {
         LockScreen(
@@ -477,8 +477,8 @@ private fun SehatiApp(
                             }
                         })
                     val promptInfo = BiometricPrompt.PromptInfo.Builder()
-                        .setTitle("فتح صحتي")
-                        .setSubtitle("تحقق من هويتك للمتابعة")
+                        .setTitle(sehatiText("فتح صحتي"))
+                        .setSubtitle(sehatiText("تحقق من هويتك للمتابعة"))
                         .setAllowedAuthenticators(authenticators)
                     if (Build.VERSION.SDK_INT < 30) promptInfo.setNegativeButtonText(pinButtonLabel)
                     prompt.authenticate(promptInfo.build())
@@ -499,27 +499,27 @@ private fun SehatiApp(
         TopAppBar(
             title = {
                 Column {
-                    Text(title)
-                    if (screen == Screen.MEMBERS) Text("ملف صحي مستقل لكل فرد", style = MaterialTheme.typography.labelSmall)
+                    Text(sehatiText(title))
+                    if (screen == Screen.MEMBERS) Text(sehatiText("ملف صحي مستقل لكل فرد"), style = MaterialTheme.typography.labelSmall)
                 }
             },
             actions = {
                 if (focusedRecordId != null) {
-                    TextButton(onClick = { focusedRecordId = null; focusedRecordKind = null }) { Text(sehatiText(sehatiText("عرض الكل"))) }
+                    TextButton(onClick = { focusedRecordId = null; focusedRecordKind = null }) { Text(sehatiText(sehatiText(sehatiText("عرض الكل")))) }
                 }
                 if (screen == Screen.MEMBERS) {
                     IconButton(onClick = { screen = Screen.SEARCH }) {
-                        Icon(Icons.Outlined.Search, contentDescription = "البحث الشامل")
+                        Icon(Icons.Outlined.Search, contentDescription = sehatiText("البحث الشامل"))
                     }
                     IconButton(onClick = { screen = Screen.SETTINGS }) {
-                        Icon(Icons.Outlined.Settings, contentDescription = "الإعدادات")
+                        Icon(Icons.Outlined.Settings, contentDescription = sehatiText("الإعدادات"))
                     }
                 }
             },
             navigationIcon = {
                 if (screen != Screen.MEMBERS) {
                     IconButton(onClick = navigateBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = sehatiText("رجوع"))
                     }
                 }
             }
@@ -627,7 +627,7 @@ private fun SehatiApp(
             Screen.FORM -> {
                 val editing = members.firstOrNull { it.id == editingId }
                 if (editingId != null && editing == null) {
-                    Text("بيانات الفرد غير متاحة.", Modifier.padding(padding).padding(16.dp))
+                    Text(sehatiText("بيانات الفرد غير متاحة."), Modifier.padding(padding).padding(16.dp))
                 } else {
                     MemberFormScreen(editing,
                         onCancel = { screen = if (editingId == null) Screen.MEMBERS else Screen.DETAILS },
@@ -704,8 +704,8 @@ private fun SehatiApp(
                 )
             } else {
                 Column(Modifier.padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(sehatiText(sehatiText("اختر فردًا لعرض سجل الأدوية والعلاجات.")))
-                    Button(onClick = { screen = Screen.MEMBERS }) { Text(sehatiText(sehatiText("اختيار فرد"))) }
+                    Text(sehatiText(sehatiText(sehatiText("اختر فردًا لعرض سجل الأدوية والعلاجات."))))
+                    Button(onClick = { screen = Screen.MEMBERS }) { Text(sehatiText(sehatiText(sehatiText("اختيار فرد")))) }
                 }
             }
             Screen.SETTINGS -> if (settingsSection == null) {
@@ -821,12 +821,12 @@ private fun SehatiApp(
     availableRelease?.let { release ->
         AlertDialog(
             onDismissRequest = { availableRelease = null },
-            title = { Text(sehatiText(sehatiText("يتوفر تحديث جديد لصحتي"))) },
+            title = { Text(sehatiText(sehatiText(sehatiText("يتوفر تحديث جديد لصحتي")))) },
             text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(release.title, style = MaterialTheme.typography.titleMedium)
-                Text(sehatiText(sehatiText("الإصدار ${release.versionName} (رقم البناء ${release.versionCode})")))
+                Text(sehatiText(sehatiText(sehatiText("الإصدار ${release.versionName} (رقم البناء ${release.versionCode})"))))
                 Text(release.notes.take(2500))
-                Text("سيتم التحقق من سلامة الملف قبل فتح مثبت أندرويد. لا تحذف التطبيق أثناء التحديث.", style = MaterialTheme.typography.bodySmall)
+                Text(sehatiText("سيتم التحقق من سلامة الملف قبل فتح مثبت أندرويد. لا تحذف التطبيق أثناء التحديث."), style = MaterialTheme.typography.bodySmall)
                 Text(updateStatus, style = MaterialTheme.typography.bodySmall)
             } },
             confirmButton = { TextButton(enabled = !updateBusy, onClick = {
@@ -838,7 +838,7 @@ private fun SehatiApp(
                     finally { updateBusy = false }
                 }
             }) { Text(if (updateBusy) "جارٍ العمل..." else "تنزيل وتثبيت") } },
-            dismissButton = { TextButton(onClick = { availableRelease = null }) { Text(sehatiText(sehatiText("لاحقًا"))) } }
+            dismissButton = { TextButton(onClick = { availableRelease = null }) { Text(sehatiText(sehatiText(sehatiText("لاحقًا")))) } }
         )
     }
 
@@ -907,23 +907,23 @@ private fun SehatiApp(
     backupPreview?.let { preview ->
         AlertDialog(
             onDismissRequest = { if (!restoringBackup) discardCurrentBackupPreview() },
-            title = { Text(sehatiText(sehatiText("معاينة النسخة الاحتياطية"))) },
+            title = { Text(sehatiText(sehatiText(sehatiText("معاينة النسخة الاحتياطية")))) },
             text = { Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(sehatiText(sehatiText("عدد الأفراد: ${preview.memberNames.size}")))
-                preview.memberNames.forEach { Text(sehatiText(sehatiText("• $it"))) }
-                Text(sehatiText(sehatiText("عدد سجلات الحساسية: ${preview.allergyCount}")))
-                Text(sehatiText(sehatiText("عدد نتائج الفحوصات: ${preview.labResultCount}")))
-                Text(sehatiText(sehatiText("عدد الأدوية والعلاجات: ${preview.medicationCount}")))
-                Text(sehatiText(sehatiText("عدد المواعيد والزيارات: ${preview.appointmentCount}")))
-                Text(sehatiText(sehatiText("عدد الجرعات المسجلة: ${preview.doseLogCount}")))
-                Text(sehatiText(sehatiText("الحالات المزمنة: ${preview.conditionCount}")))
-                Text(sehatiText(sehatiText("العمليات والإجراءات: ${preview.procedureCount}")))
-                Text(sehatiText(sehatiText("أحداث التاريخ السابق: ${preview.historyEventCount}")))
-                Text(sehatiText(sehatiText("أمراض العائلة: ${preview.familyHistoryCount}")))
-                Text(sehatiText(sehatiText("قياسات الطول والوزن: ${preview.measurementCount}")))
-                Text(sehatiText(sehatiText("عدد التقارير والمرفقات: ${preview.documentCount}")))
-                preview.documentNames.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
-                Text(sehatiText(sehatiText("استعادة النسخة ستستبدل البيانات الحالية بالكامل.")))
+                Text(sehatiText(sehatiText(sehatiText("عدد الأفراد: ${preview.memberNames.size}"))))
+                preview.memberNames.forEach { Text(sehatiText(sehatiText(sehatiText("• $it")))) }
+                Text(sehatiText(sehatiText(sehatiText("عدد سجلات الحساسية: ${preview.allergyCount}"))))
+                Text(sehatiText(sehatiText(sehatiText("عدد نتائج الفحوصات: ${preview.labResultCount}"))))
+                Text(sehatiText(sehatiText(sehatiText("عدد الأدوية والعلاجات: ${preview.medicationCount}"))))
+                Text(sehatiText(sehatiText(sehatiText("عدد المواعيد والزيارات: ${preview.appointmentCount}"))))
+                Text(sehatiText(sehatiText(sehatiText("عدد الجرعات المسجلة: ${preview.doseLogCount}"))))
+                Text(sehatiText(sehatiText(sehatiText("الحالات المزمنة: ${preview.conditionCount}"))))
+                Text(sehatiText(sehatiText(sehatiText("العمليات والإجراءات: ${preview.procedureCount}"))))
+                Text(sehatiText(sehatiText(sehatiText("أحداث التاريخ السابق: ${preview.historyEventCount}"))))
+                Text(sehatiText(sehatiText(sehatiText("أمراض العائلة: ${preview.familyHistoryCount}"))))
+                Text(sehatiText(sehatiText(sehatiText("قياسات الطول والوزن: ${preview.measurementCount}"))))
+                Text(sehatiText(sehatiText(sehatiText("عدد التقارير والمرفقات: ${preview.documentCount}"))))
+                preview.documentNames.forEach { Text(sehatiText("• $it"), style = MaterialTheme.typography.bodySmall) }
+                Text(sehatiText(sehatiText(sehatiText("استعادة النسخة ستستبدل البيانات الحالية بالكامل."))))
             } },
             confirmButton = { TextButton(enabled = !restoringBackup, onClick = {
                 if (!restoringBackup) {
@@ -946,13 +946,13 @@ private fun SehatiApp(
                     }
                 }
             }) { Text(if (restoringBackup) "جارٍ الاستعادة…" else "استعادة واستبدال البيانات") } },
-            dismissButton = { TextButton(enabled = !restoringBackup, onClick = { discardCurrentBackupPreview() }) { Text(sehatiText("إلغاء")) } }
+            dismissButton = { TextButton(enabled = !restoringBackup, onClick = { discardCurrentBackupPreview() }) { Text(sehatiText(sehatiText("إلغاء"))) } }
         )
     }
 
     if (backupMessage.isNotBlank()) AlertDialog(
-        onDismissRequest = { backupMessage = "" }, title = { Text(sehatiText(sehatiText("النسخ الاحتياطي"))) },
-        text = { Text(backupMessage) }, confirmButton = { TextButton(onClick = { backupMessage = "" }) { Text(sehatiText(sehatiText("حسنًا"))) } }
+        onDismissRequest = { backupMessage = "" }, title = { Text(sehatiText(sehatiText(sehatiText("النسخ الاحتياطي")))) },
+        text = { Text(sehatiText(backupMessage)) }, confirmButton = { TextButton(onClick = { backupMessage = "" }) { Text(sehatiText(sehatiText(sehatiText("حسنًا")))) } }
     )
 }
 
@@ -966,17 +966,17 @@ private fun MembersScreen(
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column {
-                Text("الملفات الطبية", style = MaterialTheme.typography.titleLarge)
-                Text("عدد الأفراد: ${members.size}", style = MaterialTheme.typography.bodySmall)
+                Text(sehatiText("الملفات الطبية"), style = MaterialTheme.typography.titleLarge)
+                Text(sehatiText("عدد الأفراد: ${members.size}"), style = MaterialTheme.typography.bodySmall)
             }
-            Button(onClick = onAdd) { Icon(Icons.Outlined.Add, null); Text(sehatiText(sehatiText("إضافة فرد"))) }
+            Button(onClick = onAdd) { Icon(Icons.Outlined.Add, null); Text(sehatiText(sehatiText(sehatiText("إضافة فرد")))) }
         }
         if (members.isEmpty()) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("لا توجد ملفات طبية بعد.", style = MaterialTheme.typography.titleMedium)
-                    Text(sehatiText(sehatiText("أضف أول فرد لتبدأ بإنشاء ملفه الصحي.")))
-                    Button(onClick = onAdd) { Text(sehatiText(sehatiText("إنشاء أول ملف"))) }
+                    Text(sehatiText("لا توجد ملفات طبية بعد."), style = MaterialTheme.typography.titleMedium)
+                    Text(sehatiText(sehatiText(sehatiText("أضف أول فرد لتبدأ بإنشاء ملفه الصحي."))))
+                    Button(onClick = onAdd) { Text(sehatiText(sehatiText(sehatiText("إنشاء أول ملف")))) }
                 }
             }
         } else {
@@ -993,9 +993,9 @@ private fun MembersScreen(
                                     member.dateOfBirth.ageOnDate()?.let { "العمر: $it سنة" },
                                     member.bloodGroup.takeIf { it.isNotBlank() }?.let { "فصيلة الدم: $it" }
                                 ).joinToString(" • ")
-                                Text(subtitle.ifBlank { sehatiText("اضغط لعرض الملف الطبي") }, style = MaterialTheme.typography.bodySmall)
+                                Text(subtitle.ifBlank { sehatiText(sehatiText("اضغط لعرض الملف الطبي")) }, style = MaterialTheme.typography.bodySmall)
                             }
-                            Text(sehatiText(sehatiText("عرض")))
+                            Text(sehatiText(sehatiText(sehatiText("عرض"))))
                         }
                     }
                 }
@@ -1035,49 +1035,49 @@ private fun MemberDetailsScreen(
     ) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("البيانات الشخصية", style = MaterialTheme.typography.titleLarge)
-                DetailLine(sehatiText("الاسم الكامل"), member.fullName.ifBlank { sehatiText("غير مسجل") })
-                DetailLine(sehatiText("تاريخ الميلاد"), member.dateOfBirth.toDisplayDate().ifBlank { sehatiText("غير مسجل") })
-                DetailLine(sehatiText("العمر"), member.dateOfBirth.ageOnDate()?.let { "$it سنة" } ?: "غير محدد")
-                DetailLine(sehatiText("الجنس"), member.sex.ifBlank { sehatiText("غير مسجل") })
-                DetailLine(sehatiText("فصيلة الدم"), member.bloodGroup.ifBlank { sehatiText("غير مسجلة") })
-                DetailLine(sehatiText("رقم التواصل"), member.phone.ifBlank { sehatiText("غير مسجل") })
-                DetailLine(sehatiText("معلومات إضافية"), member.additionalInfo.ifBlank { sehatiText("لا توجد معلومات إضافية") })
-                DetailLine(sehatiText("التاريخ والملاحظات الطبية"), member.medicalNotes.ifBlank { sehatiText("لا توجد ملاحظات طبية") })
+                Text(sehatiText("البيانات الشخصية"), style = MaterialTheme.typography.titleLarge)
+                DetailLine(sehatiText(sehatiText("الاسم الكامل")), member.fullName.ifBlank { sehatiText(sehatiText("غير مسجل")) })
+                DetailLine(sehatiText(sehatiText("تاريخ الميلاد")), member.dateOfBirth.toDisplayDate().ifBlank { sehatiText(sehatiText("غير مسجل")) })
+                DetailLine(sehatiText(sehatiText("العمر")), member.dateOfBirth.ageOnDate()?.let { "$it سنة" } ?: "غير محدد")
+                DetailLine(sehatiText(sehatiText("الجنس")), member.sex.ifBlank { sehatiText(sehatiText("غير مسجل")) })
+                DetailLine(sehatiText(sehatiText("فصيلة الدم")), member.bloodGroup.ifBlank { sehatiText(sehatiText("غير مسجلة")) })
+                DetailLine(sehatiText(sehatiText("رقم التواصل")), member.phone.ifBlank { sehatiText(sehatiText("غير مسجل")) })
+                DetailLine(sehatiText(sehatiText("معلومات إضافية")), member.additionalInfo.ifBlank { sehatiText(sehatiText("لا توجد معلومات إضافية")) })
+                DetailLine(sehatiText(sehatiText("التاريخ والملاحظات الطبية")), member.medicalNotes.ifBlank { sehatiText(sehatiText("لا توجد ملاحظات طبية")) })
                 Button(onClick = onEdit, Modifier.fillMaxWidth()) {
                     Icon(Icons.Outlined.Edit, null)
-                    Text(sehatiText(sehatiText("تعديل بيانات الفرد")))
+                    Text(sehatiText(sehatiText(sehatiText("تعديل بيانات الفرد"))))
                 }
             }
         }
         Card(Modifier.fillMaxWidth().clickable(onClick = onHealthRecords)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("الملف الصحي المتكامل", style = MaterialTheme.typography.titleMedium)
-                Text("الحالات والعمليات والتاريخ السابق والقياسات وبطاقة الطوارئ", style = MaterialTheme.typography.bodySmall)
-                Text("فتح الملف الصحي", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                Text(sehatiText("الملف الصحي المتكامل"), style = MaterialTheme.typography.titleMedium)
+                Text(sehatiText("الحالات والعمليات والتاريخ السابق والقياسات وبطاقة الطوارئ"), style = MaterialTheme.typography.bodySmall)
+                Text(sehatiText("فتح الملف الصحي"), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
             }
         }
-        OutlinedButton(onClick = onAppointments, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText("المواعيد والزيارات ($appointmentCount)"))) }
-        OutlinedButton(onClick = onDocuments, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText("مكتبة الملفات الطبية"))) }
-        OutlinedButton(onClick = onReports, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText("التقارير الطبية PDF"))) }
-        OutlinedButton(onClick = onEmergency, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText("بطاقة الطوارئ"))) }
+        OutlinedButton(onClick = onAppointments, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText(sehatiText("المواعيد والزيارات ($appointmentCount)")))) }
+        OutlinedButton(onClick = onDocuments, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText(sehatiText("مكتبة الملفات الطبية")))) }
+        OutlinedButton(onClick = onReports, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText(sehatiText("التقارير الطبية PDF")))) }
+        OutlinedButton(onClick = onEmergency, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText(sehatiText("بطاقة الطوارئ")))) }
         Card(Modifier.fillMaxWidth().clickable(onClick = onAllergies)) {
             Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.WarningAmber, null, tint = MaterialTheme.colorScheme.primary)
                     Column {
-                        Text("سجل الحساسيات", style = MaterialTheme.typography.titleMedium)
-                        Text("حساسيات هذا الفرد فقط", style = MaterialTheme.typography.bodySmall)
+                        Text(sehatiText("سجل الحساسيات"), style = MaterialTheme.typography.titleMedium)
+                        Text(sehatiText("حساسيات هذا الفرد فقط"), style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                Text(sehatiText(sehatiText("$allergyCount")))
+                Text(sehatiText(sehatiText(sehatiText("$allergyCount"))))
             }
         }
         Card(Modifier.fillMaxWidth().clickable(onClick = onMedications)) {
             Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("الأدوية والعلاجات", style = MaterialTheme.typography.titleMedium)
-                    Text("الجرعات والفترات العلاجية المسجلة لهذا الفرد", style = MaterialTheme.typography.bodySmall)
+                    Text(sehatiText("الأدوية والعلاجات"), style = MaterialTheme.typography.titleMedium)
+                    Text(sehatiText("الجرعات والفترات العلاجية المسجلة لهذا الفرد"), style = MaterialTheme.typography.bodySmall)
                 }
                 Text(medicationCount.toString())
             }
@@ -1085,31 +1085,31 @@ private fun MemberDetailsScreen(
         Card(Modifier.fillMaxWidth().clickable(onClick = onLabResults)) {
             Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("الفحوصات المخبرية", style = MaterialTheme.typography.titleMedium)
-                    Text("إدخال النتائج ومقارنتها عبر السنوات", style = MaterialTheme.typography.bodySmall)
+                    Text(sehatiText("الفحوصات المخبرية"), style = MaterialTheme.typography.titleMedium)
+                    Text(sehatiText("إدخال النتائج ومقارنتها عبر السنوات"), style = MaterialTheme.typography.bodySmall)
                 }
                 Text(labCount.toString())
             }
         }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("ملخص الفرد", style = MaterialTheme.typography.titleLarge)
-                DetailLine(sehatiText("الموعد القادم"), upcomingAppointment ?: "لا يوجد موعد قادم")
+                Text(sehatiText("ملخص الفرد"), style = MaterialTheme.typography.titleLarge)
+                DetailLine(sehatiText(sehatiText("الموعد القادم")), upcomingAppointment ?: "لا يوجد موعد قادم")
                 DetailLine(
                     "الأدوية الحالية",
                     if (activeMedications.isEmpty()) "لا توجد أدوية حالية"
                     else activeMedications.take(3).joinToString("، ") { it.name } +
                         if (activeMedications.size > 3) " (+${activeMedications.size - 3})" else ""
                 )
-                DetailLine(sehatiText("آخر تحليل"), latestLab ?: "لا توجد نتائج محفوظة")
-                Button(onClick = onAddLab, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText("إضافة تحليل"))) }
+                DetailLine(sehatiText(sehatiText("آخر تحليل")), latestLab ?: "لا توجد نتائج محفوظة")
+                Button(onClick = onAddLab, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText(sehatiText("إضافة تحليل")))) }
                 if (activeMedications.isNotEmpty()) {
                     val onlyMedication = activeMedications.singleOrNull()
                     OutlinedButton(
                         onClick = { if (onlyMedication == null) onMedications() else onRecordDose(onlyMedication.id) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(if (onlyMedication == null) sehatiText("فتح سجل الجرعات") else sehatiText("تسجيل جرعة · ${onlyMedication.name}"))
+                        Text(if (onlyMedication == null) sehatiText(sehatiText("فتح سجل الجرعات")) else sehatiText(sehatiText("تسجيل جرعة · ${onlyMedication.name}")))
                     }
                 }
             }
@@ -1118,14 +1118,14 @@ private fun MemberDetailsScreen(
             onClick = { showDeleteConfirmation = true },
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
-        ) { Text(sehatiText(sehatiText("حذف الملف الطبي لهذا الفرد"))) }
+        ) { Text(sehatiText(sehatiText(sehatiText("حذف الملف الطبي لهذا الفرد")))) }
     }
     if (showDeleteConfirmation) AlertDialog(
         onDismissRequest = { showDeleteConfirmation = false },
-        title = { Text(sehatiText(sehatiText("تأكيد حذف الملف الطبي"))) },
-        text = { Text(sehatiText(sehatiText("سيُحذف ملف ${member.fullName} وسجلات حساسياته ونتائجه وأدويته ومرفقاته نهائيًا من هذا الجهاز. لا يمكن التراجع عن الحذف."))) },
-        confirmButton = { TextButton(onClick = { showDeleteConfirmation = false; onDelete() }) { Text(sehatiText(sehatiText("حذف نهائي"))) } },
-        dismissButton = { TextButton(onClick = { showDeleteConfirmation = false }) { Text(sehatiText("إلغاء")) } }
+        title = { Text(sehatiText(sehatiText(sehatiText("تأكيد حذف الملف الطبي")))) },
+        text = { Text(sehatiText(sehatiText(sehatiText("سيُحذف ملف ${member.fullName} وسجلات حساسياته ونتائجه وأدويته ومرفقاته نهائيًا من هذا الجهاز. لا يمكن التراجع عن الحذف.")))) },
+        confirmButton = { TextButton(onClick = { showDeleteConfirmation = false; onDelete() }) { Text(sehatiText(sehatiText(sehatiText("حذف نهائي")))) } },
+        dismissButton = { TextButton(onClick = { showDeleteConfirmation = false }) { Text(sehatiText(sehatiText("إلغاء"))) } }
     )
 }
 @OptIn(ExperimentalMaterial3Api::class)
@@ -1162,13 +1162,13 @@ private fun MemberFormScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(if (member == null) "أدخل معلومات الفرد الجديد" else "تحديث معلومات ${member.fullName}",
             style = MaterialTheme.typography.titleLarge)
-        OutlinedTextField(name, { name = it; error = "" }, label = { Text(sehatiText(sehatiText("الاسم الكامل"))) },
+        OutlinedTextField(name, { name = it; error = "" }, label = { Text(sehatiText(sehatiText(sehatiText("الاسم الكامل")))) },
             modifier = Modifier.fillMaxWidth(), singleLine = true)
         DatePickerField("تاريخ الميلاد", dob, { dob = it }, Modifier.fillMaxWidth())
-        dob.ageOnDate()?.let { age -> Text("العمر: $age سنة", style = MaterialTheme.typography.bodyMedium) }
+        dob.ageOnDate()?.let { age -> Text(sehatiText("العمر: $age سنة"), style = MaterialTheme.typography.bodyMedium) }
         ExposedDropdownMenuBox(expanded = sexMenuExpanded, onExpandedChange = { sexMenuExpanded = it }) {
             OutlinedTextField(value = sex, onValueChange = {}, readOnly = true,
-                label = { Text(sehatiText(sehatiText("الجنس (اختياري)"))) }, placeholder = { Text(sehatiText(sehatiText("اختاري ذكر أو أنثى"))) },
+                label = { Text(sehatiText(sehatiText(sehatiText("الجنس (اختياري)")))) }, placeholder = { Text(sehatiText(sehatiText(sehatiText("اختاري ذكر أو أنثى")))) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = sexMenuExpanded) },
                 modifier = Modifier.fillMaxWidth().menuAnchor(), singleLine = true)
             ExposedDropdownMenu(expanded = sexMenuExpanded, onDismissRequest = { sexMenuExpanded = false }) {
@@ -1177,14 +1177,14 @@ private fun MemberFormScreen(
                 }
             }
         }
-        OutlinedTextField(phone, { phone = it }, label = { Text(sehatiText(sehatiText("رقم التواصل (اختياري)"))) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        OutlinedTextField(phone, { phone = it }, label = { Text(sehatiText(sehatiText(sehatiText("رقم التواصل (اختياري)")))) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
         ExposedDropdownMenuBox(expanded = bloodMenuExpanded, onExpandedChange = { bloodMenuExpanded = it }) {
             OutlinedTextField(
                 value = blood,
                 onValueChange = {},
                 readOnly = true,
-                label = { Text(sehatiText(sehatiText("فصيلة الدم"))) },
-                placeholder = { Text(sehatiText(sehatiText("اختاري فصيلة الدم"))) },
+                label = { Text(sehatiText(sehatiText(sehatiText("فصيلة الدم")))) },
+                placeholder = { Text(sehatiText(sehatiText(sehatiText("اختاري فصيلة الدم")))) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = bloodMenuExpanded) },
                 modifier = Modifier.fillMaxWidth().menuAnchor(),
                 singleLine = true
@@ -1198,9 +1198,9 @@ private fun MemberFormScreen(
                 }
             }
         }
-        OutlinedTextField(notes, { notes = it }, label = { Text(sehatiText(sehatiText("التاريخ والملاحظات الطبية"))) },
+        OutlinedTextField(notes, { notes = it }, label = { Text(sehatiText(sehatiText(sehatiText("التاريخ والملاحظات الطبية")))) },
             modifier = Modifier.fillMaxWidth(), minLines = 4)
-        OutlinedTextField(additionalInfo, { additionalInfo = it }, label = { Text(sehatiText(sehatiText("معلومات إضافية اختيارية"))) },
+        OutlinedTextField(additionalInfo, { additionalInfo = it }, label = { Text(sehatiText(sehatiText(sehatiText("معلومات إضافية اختيارية")))) },
             modifier = Modifier.fillMaxWidth(), minLines = 2)
         Button(enabled = !saving && name.isNotBlank(), onClick = {
             scope.launch {
@@ -1211,9 +1211,9 @@ private fun MemberFormScreen(
                 finally { saving = false }
             }
         }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "جارٍ الحفظ..." else "حفظ الملف") }
-        TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) { Text(sehatiText("إلغاء")) }
+        TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText("إلغاء"))) }
         if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
-        Text("تُحفظ ملفات الأفراد محليًا في قاعدة بيانات مشفّرة.", style = MaterialTheme.typography.bodySmall)
+        Text(sehatiText("تُحفظ ملفات الأفراد محليًا في قاعدة بيانات مشفّرة."), style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -1239,37 +1239,37 @@ private fun AllergyScreen(
     val lifeThreateningCount = records.count { it.severity.isLifeThreateningAllergySeverity() }
     Column(modifier.fillMaxSize().padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Column { Text("حساسيات ${member.fullName}", style = MaterialTheme.typography.titleLarge); Text("هذا السجل خاص بهذا الفرد", style = MaterialTheme.typography.bodySmall); Text("عدد السجلات: ${records.size}", style = MaterialTheme.typography.labelSmall) }
-            Button(onClick = { editingId = null; showDialog = true }) { Icon(Icons.Outlined.Add, null); Text(sehatiText(sehatiText("إضافة"))) }
+            Column { Text(sehatiText("حساسيات ${member.fullName}"), style = MaterialTheme.typography.titleLarge); Text(sehatiText("هذا السجل خاص بهذا الفرد"), style = MaterialTheme.typography.bodySmall); Text(sehatiText("عدد السجلات: ${records.size}"), style = MaterialTheme.typography.labelSmall) }
+            Button(onClick = { editingId = null; showDialog = true }) { Icon(Icons.Outlined.Add, null); Text(sehatiText(sehatiText(sehatiText("إضافة")))) }
         }
         Spacer(Modifier.height(12.dp))
         if (lifeThreateningCount > 0) Card(Modifier.fillMaxWidth(), colors = MaterialTheme.colorScheme.errorContainer.let { CardDefaults.cardColors(containerColor = it) }) {
             Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                 Column(Modifier.weight(1f)) {
-                    Text("تنبيه مهم: حساسية مهددة للحياة", color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.titleMedium)
-                    Text("يوجد $lifeThreateningCount سجل مصنّف بأنه مهدد للحياة. يظهر في مقدمة القائمة وبطاقة الطوارئ.", color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall)
+                    Text(sehatiText("تنبيه مهم: حساسية مهددة للحياة"), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.titleMedium)
+                    Text(sehatiText("يوجد $lifeThreateningCount سجل مصنّف بأنه مهدد للحياة. يظهر في مقدمة القائمة وبطاقة الطوارئ."), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
-        if (orderedRecords.isEmpty()) Card(Modifier.fillMaxWidth()) { Text("لا توجد حساسيات مسجلة لهذا الفرد.", Modifier.padding(20.dp)) }
+        if (orderedRecords.isEmpty()) Card(Modifier.fillMaxWidth()) { Text(sehatiText("لا توجد حساسيات مسجلة لهذا الفرد."), Modifier.padding(20.dp)) }
         else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(orderedRecords, key = { it.id }) { record ->
                 val lifeThreatening = record.severity.isLifeThreateningAllergySeverity()
                 val severe = record.severity.isSevereAllergySeverity()
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = if (lifeThreatening) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        if (lifeThreatening) Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error); Text("تحذير: مهددة للحياة", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall) }
-                        else if (severe) Text("حساسية شديدة", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
-                        Text(record.substance.ifBlank { record.commercialName.ifBlank { record.activeIngredient.ifBlank { sehatiText("حساسية دون اسم محدد") } } }, style = MaterialTheme.typography.titleMedium)
-                        Text("المادة المسببة: ${record.substance.ifBlank { sehatiText("غير مسجلة") }}")
-                        if (record.commercialName.isNotBlank()) Text(sehatiText(sehatiText("الاسم التجاري: ${record.commercialName}")))
-                        if (record.activeIngredient.isNotBlank()) Text(sehatiText(sehatiText("المادة الفعالة: ${record.activeIngredient}")))
-                        Text("التصنيف: ${record.category.ifBlank { sehatiText("غير محدد") }}")
-                        Text("رد الفعل أو الأعراض: ${record.reaction.ifBlank { sehatiText("غير مسجل") }}")
-                        Text("درجة الخطورة: ${record.severity.ifBlank { sehatiText("غير محددة") }}", color = if (severe) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
-                        if (record.notes.isNotBlank()) Text(sehatiText(sehatiText("ملاحظات: ${record.notes}")))
-                        Row { TextButton(onClick = { editingId = record.id; showDialog = true }) { Text(sehatiText(sehatiText("تعديل"))) }; TextButton(onClick = { pendingDelete = record }) { Text("حذف السجل", color = MaterialTheme.colorScheme.error) } }
+                        if (lifeThreatening) Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error); Text(sehatiText("تحذير: مهددة للحياة"), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall) }
+                        else if (severe) Text(sehatiText("حساسية شديدة"), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
+                        Text(record.substance.ifBlank { record.commercialName.ifBlank { record.activeIngredient.ifBlank { sehatiText(sehatiText("حساسية دون اسم محدد")) } } }, style = MaterialTheme.typography.titleMedium)
+                        Text(sehatiText("المادة المسببة: ${record.substance.ifBlank { sehatiText(")غير مسجلة") }}")
+                        if (record.commercialName.isNotBlank()) Text(sehatiText(sehatiText(sehatiText("الاسم التجاري: ${record.commercialName}"))))
+                        if (record.activeIngredient.isNotBlank()) Text(sehatiText(sehatiText(sehatiText("المادة الفعالة: ${record.activeIngredient}"))))
+                        Text(sehatiText("التصنيف: ${record.category.ifBlank { sehatiText(")غير محدد") }}")
+                        Text(sehatiText("رد الفعل أو الأعراض: ${record.reaction.ifBlank { sehatiText(")غير مسجل") }}")
+                        Text(sehatiText("درجة الخطورة: ${record.severity.ifBlank { sehatiText(")غير محددة") }}", color = if (severe) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+                        if (record.notes.isNotBlank()) Text(sehatiText(sehatiText(sehatiText("ملاحظات: ${record.notes}"))))
+                        Row { TextButton(onClick = { editingId = record.id; showDialog = true }) { Text(sehatiText(sehatiText(sehatiText("تعديل")))) }; TextButton(onClick = { pendingDelete = record }) { Text(sehatiText("حذف السجل"), color = MaterialTheme.colorScheme.error) } }
                     }
                 }
             }
@@ -1280,7 +1280,7 @@ private fun AllergyScreen(
         AlertDialog(
             onDismissRequest = { if (!saving) pendingDelete = null },
             title = { Text(if (record.severity.isLifeThreateningAllergySeverity()) "حذف حساسية مهددة للحياة؟" else "حذف سجل الحساسية؟") },
-            text = { Column { Text("سيُحذف سجل ${record.substance.ifBlank { record.commercialName.ifBlank { sehatiText("الحساسية") } }} نهائيًا من ملف ${member.fullName}. لا يمكن التراجع عن الحذف."); if (operationError.isNotBlank()) Text(operationError, color = MaterialTheme.colorScheme.error) } },
+            text = { Column { Text(sehatiText("سيُحذف سجل ${record.substance.ifBlank { record.commercialName.ifBlank { sehatiText(")الحساسية") } }} نهائيًا من ملف ${member.fullName}. لا يمكن التراجع عن الحذف."); if (operationError.isNotBlank()) Text(operationError, color = MaterialTheme.colorScheme.error) } },
             confirmButton = { TextButton(enabled = !saving, onClick = {
                 scope.launch {
                     saving = true; operationError = ""
@@ -1290,7 +1290,7 @@ private fun AllergyScreen(
                     saving = false
                 }
             }) { Text(if (saving) "جارٍ الحذف..." else "حذف نهائي", color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(enabled = !saving, onClick = { pendingDelete = null }) { Text(sehatiText("إلغاء")) } }
+            dismissButton = { TextButton(enabled = !saving, onClick = { pendingDelete = null }) { Text(sehatiText(sehatiText("إلغاء"))) } }
         )
     }
     if (showDialog && (editingId == null || recordToEdit != null)) {
@@ -1333,7 +1333,7 @@ private fun AllergyDialog(memberId: Long, initial: AllergyRecord?, saving: Boole
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ExposedDropdownMenuBox(expanded = categoryMenuExpanded, onExpandedChange = { categoryMenuExpanded = it }) {
                     OutlinedTextField(value = category, onValueChange = {}, readOnly = true,
-                        label = { Text(sehatiText(sehatiText("تصنيف الحساسية"))) },
+                        label = { Text(sehatiText(sehatiText(sehatiText("تصنيف الحساسية")))) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryMenuExpanded) },
                         modifier = Modifier.fillMaxWidth().menuAnchor(), singleLine = true)
                     ExposedDropdownMenu(expanded = categoryMenuExpanded, onDismissRequest = { categoryMenuExpanded = false }) {
@@ -1345,23 +1345,23 @@ private fun AllergyDialog(memberId: Long, initial: AllergyRecord?, saving: Boole
                         }
                     }
                 }
-                if (category == "أخرى") OutlinedTextField(customCategory, { customCategory = it }, label = { Text(sehatiText(sehatiText("اكتبي التصنيف"))) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                OutlinedTextField(substance, { substance = it }, label = { Text(sehatiText(sehatiText("المادة المسببة / اسم الحساسية"))) },
+                if (category == "أخرى") OutlinedTextField(customCategory, { customCategory = it }, label = { Text(sehatiText(sehatiText(sehatiText("اكتبي التصنيف")))) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                OutlinedTextField(substance, { substance = it }, label = { Text(sehatiText(sehatiText(sehatiText("المادة المسببة / اسم الحساسية")))) },
                     modifier = Modifier.fillMaxWidth(), singleLine = true)
                 if (category.contains("دواء")) {
                     OutlinedTextField(commercialName, { commercialName = it },
-                        label = { Text(sehatiText(sehatiText("الاسم التجاري للدواء"))) },
+                        label = { Text(sehatiText(sehatiText(sehatiText("الاسم التجاري للدواء")))) },
                         modifier = Modifier.fillMaxWidth(), singleLine = true)
                     OutlinedTextField(activeIngredient, { activeIngredient = it },
-                        label = { Text(sehatiText(sehatiText("اسم المركب العلمي (المادة الفعالة)"))) },
+                        label = { Text(sehatiText(sehatiText(sehatiText("اسم المركب العلمي (المادة الفعالة)")))) },
                         modifier = Modifier.fillMaxWidth(), singleLine = true)
-                    Text("يمكن أن تختلف الأسماء التجارية بينما يبقى المركب العلمي نفسه.", style = MaterialTheme.typography.bodySmall)
+                    Text(sehatiText("يمكن أن تختلف الأسماء التجارية بينما يبقى المركب العلمي نفسه."), style = MaterialTheme.typography.bodySmall)
                 }
-                OutlinedTextField(reaction, { reaction = it }, label = { Text(sehatiText(sehatiText("الأعراض أو رد الفعل"))) },
+                OutlinedTextField(reaction, { reaction = it }, label = { Text(sehatiText(sehatiText(sehatiText("الأعراض أو رد الفعل")))) },
                     modifier = Modifier.fillMaxWidth(), minLines = 2)
                 ExposedDropdownMenuBox(expanded = severityMenuExpanded, onExpandedChange = { severityMenuExpanded = it }) {
                     OutlinedTextField(value = severity, onValueChange = {}, readOnly = true,
-                        label = { Text(sehatiText(sehatiText("شدة التفاعل"))) },
+                        label = { Text(sehatiText(sehatiText(sehatiText("شدة التفاعل")))) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = severityMenuExpanded) },
                         modifier = Modifier.fillMaxWidth().menuAnchor(), singleLine = true)
                     ExposedDropdownMenu(expanded = severityMenuExpanded, onDismissRequest = { severityMenuExpanded = false }) {
@@ -1377,13 +1377,13 @@ private fun AllergyDialog(memberId: Long, initial: AllergyRecord?, saving: Boole
                     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
                         Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                            Text("سيظهر هذا السجل بتحذير واضح في مقدمة سجل الحساسيات، وسيبقى ظاهراً في بطاقة الطوارئ.", color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall)
+                            Text(sehatiText("سيظهر هذا السجل بتحذير واضح في مقدمة سجل الحساسيات، وسيبقى ظاهراً في بطاقة الطوارئ."), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
-                if (severity == "أخرى") OutlinedTextField(customSeverity, { customSeverity = it }, label = { Text(sehatiText("اكتبي تصنيف الشدة")) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                if (severity == "أخرى") OutlinedTextField(customSeverity, { customSeverity = it }, label = { Text(sehatiText(sehatiText("اكتبي تصنيف الشدة"))) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                 if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(notes, { notes = it }, label = { Text(sehatiText("ملاحظات إضافية")) },
+                OutlinedTextField(notes, { notes = it }, label = { Text(sehatiText(sehatiText("ملاحظات إضافية"))) },
                     modifier = Modifier.fillMaxWidth(), minLines = 2)
             }
         },
@@ -1395,7 +1395,7 @@ private fun AllergyDialog(memberId: Long, initial: AllergyRecord?, saving: Boole
                     reaction = reaction.trim(), severity = if (severity == "أخرى") customSeverity.trim().ifBlank { "أخرى" } else severity.trim(), notes = notes.trim(), createdAt = initial?.createdAt ?: System.currentTimeMillis()))
             }) { Text(if (saving) "جارٍ الحفظ..." else "حفظ") }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(sehatiText("إلغاء")) } }
+        dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(sehatiText(sehatiText("إلغاء"))) } }
     )
 }
 
@@ -1404,10 +1404,10 @@ private fun AllergyDialog(memberId: Long, initial: AllergyRecord?, saving: Boole
 internal fun DatePickerField(label: String, date: String, onDateSelected: (String) -> Unit, modifier: Modifier = Modifier) {
     var showPicker by rememberSaveable { mutableStateOf(false) }
     OutlinedTextField(value = date.toDisplayDate(), onValueChange = {}, readOnly = true,
-        label = { Text(label) }, placeholder = { Text(sehatiText(sehatiText("اختر التاريخ"))) },
+        label = { Text(sehatiText(label)) }, placeholder = { Text(sehatiText(sehatiText(sehatiText("اختر التاريخ")))) },
         trailingIcon = {
             IconButton(onClick = { showPicker = true }) {
-                Icon(Icons.Outlined.CalendarMonth, contentDescription = "اختيار التاريخ")
+                Icon(Icons.Outlined.CalendarMonth, contentDescription = sehatiText("اختيار التاريخ"))
             }
         }, modifier = modifier)
     if (showPicker) {
@@ -1420,9 +1420,9 @@ internal fun DatePickerField(label: String, date: String, onDateSelected: (Strin
                         onDateSelected(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate().toString())
                     }
                     showPicker = false
-                }) { Text(sehatiText(sehatiText("اختيار"))) }
+                }) { Text(sehatiText(sehatiText(sehatiText("اختيار")))) }
             },
-            dismissButton = { TextButton(onClick = { showPicker = false }) { Text(sehatiText("إلغاء")) } }
+            dismissButton = { TextButton(onClick = { showPicker = false }) { Text(sehatiText(sehatiText("إلغاء"))) } }
         ) { DatePicker(state = state, showModeToggle = true) }
     }
 }
@@ -1452,13 +1452,13 @@ private fun LockScreen(store: AppLockStore, onUnlocked: () -> Unit, biometricAva
     var remainingLock by remember { mutableLongStateOf(store.remainingLockMillis()) }
     LaunchedEffect(Unit) { while (true) { remainingLock = store.remainingLockMillis(); delay(1_000) } }
     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("صحتي", style = MaterialTheme.typography.headlineLarge)
-        Text("التطبيق مقفل لحماية الملفات الطبية", style = MaterialTheme.typography.bodyMedium)
+        Text(sehatiText("صحتي"), style = MaterialTheme.typography.headlineLarge)
+        Text(sehatiText("التطبيق مقفل لحماية الملفات الطبية"), style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(20.dp))
         OutlinedTextField(value = pin, onValueChange = { if (it.length <= 6 && it.all(Char::isDigit)) pin = it.map { digit -> digit.digitToInt().digitToChar() }.joinToString(""); error = "" },
-            label = { Text(sehatiText(sehatiText("رمز PIN من 6 أرقام"))) }, singleLine = true, visualTransformation = PasswordVisualTransformation(),
+            label = { Text(sehatiText(sehatiText(sehatiText("رمز PIN من 6 أرقام")))) }, singleLine = true, visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-        if (remainingLock > 0L) Text("محاولات كثيرة. حاول بعد " + (remainingLock/1000) + " ثانية.", color = MaterialTheme.colorScheme.error)
+        if (remainingLock > 0L) Text(sehatiText("محاولات كثيرة. حاول بعد ") + (remainingLock/1000) + " ثانية.", color = MaterialTheme.colorScheme.error)
         if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
         Button(enabled = pin.length == 6 && remainingLock <= 0L, onClick = {
             val verified = runCatching { store.verifyPin(pin.toCharArray()) }
@@ -1468,8 +1468,8 @@ private fun LockScreen(store: AppLockStore, onUnlocked: () -> Unit, biometricAva
                 verified.isFailure -> error = "تعذر فتح مفتاح PIN. حاول مجددًا بعد فتح قفل الهاتف."
                 else -> error = "الرمز غير صحيح."
             }
-        }, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText("فتح التطبيق"))) }
-        if (biometricAvailable) TextButton(onClick = onBiometric) { Text(sehatiText(sehatiText("استخدام البصمة / قفل الجهاز"))) }
+        }, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText(sehatiText("فتح التطبيق")))) }
+        if (biometricAvailable) TextButton(onClick = onBiometric) { Text(sehatiText(sehatiText(sehatiText("استخدام البصمة / قفل الجهاز")))) }
     }
 }
 
@@ -1478,17 +1478,17 @@ private fun PinSetupDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var first by remember { mutableStateOf("") }
     var second by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(sehatiText(sehatiText("إعداد رمز PIN"))) }, text = {
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(sehatiText(sehatiText(sehatiText("إعداد رمز PIN")))) }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(sehatiText(sehatiText("اختر رمزًا من 6 أرقام وكرره للتأكيد.")))
-            OutlinedTextField(first, { if (it.length <= 6 && it.all(Char::isDigit)) first = it.map { digit -> digit.digitToInt().digitToChar() }.joinToString("") }, label = { Text(sehatiText(sehatiText("PIN الجديد"))) }, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-            OutlinedTextField(second, { if (it.length <= 6 && it.all(Char::isDigit)) second = it.map { digit -> digit.digitToInt().digitToChar() }.joinToString("") }, label = { Text(sehatiText(sehatiText("تأكيد PIN"))) }, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+            Text(sehatiText(sehatiText(sehatiText("اختر رمزًا من 6 أرقام وكرره للتأكيد."))))
+            OutlinedTextField(first, { if (it.length <= 6 && it.all(Char::isDigit)) first = it.map { digit -> digit.digitToInt().digitToChar() }.joinToString("") }, label = { Text(sehatiText(sehatiText(sehatiText("PIN الجديد")))) }, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+            OutlinedTextField(second, { if (it.length <= 6 && it.all(Char::isDigit)) second = it.map { digit -> digit.digitToInt().digitToChar() }.joinToString("") }, label = { Text(sehatiText(sehatiText(sehatiText("تأكيد PIN")))) }, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
             if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
         }
     }, confirmButton = { TextButton(onClick = {
         if (first.length != 6 || first != second) error = "تأكد من إدخال الرمز نفسه مرتين."
         else onSave(first)
-    }) { Text(sehatiText(sehatiText("حفظ"))) } }, dismissButton = { TextButton(onClick = onDismiss) { Text(sehatiText("إلغاء")) } })
+    }) { Text(sehatiText(sehatiText(sehatiText("حفظ")))) } }, dismissButton = { TextButton(onClick = onDismiss) { Text(sehatiText(sehatiText("إلغاء"))) } })
 }
 
 @Composable
@@ -1499,9 +1499,9 @@ private fun BackupPasswordDialog(
     AlertDialog(onDismissRequest = onDismiss, title = { Text(if (mode == "export") "تشفير النسخة الاحتياطية" else "فتح النسخة الاحتياطية") },
         text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(if (mode == "export") "أدخل كلمة مرور مستقلة لا تقل عن 10 أحرف. احتفظ بها؛ لا يمكن استعادة النسخة بدونها." else "أدخل كلمة المرور التي استُخدمت عند إنشاء النسخة.")
-            OutlinedTextField(value, onValue, label = { Text(sehatiText(sehatiText("كلمة مرور النسخة"))) }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
+            OutlinedTextField(value, onValue, label = { Text(sehatiText(sehatiText(sehatiText("كلمة مرور النسخة")))) }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
             if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.error)
         } },
-        confirmButton = { TextButton(enabled = value.length >= (if (mode == "export") 10 else 1), onClick = onSubmit) { Text(sehatiText(sehatiText("متابعة"))) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(sehatiText("إلغاء")) } })
+        confirmButton = { TextButton(enabled = value.length >= (if (mode == "export") 10 else 1), onClick = onSubmit) { Text(sehatiText(sehatiText(sehatiText("متابعة")))) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(sehatiText(sehatiText("إلغاء"))) } })
 }

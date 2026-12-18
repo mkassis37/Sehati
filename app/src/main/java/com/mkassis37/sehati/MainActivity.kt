@@ -122,7 +122,8 @@ class MainActivity : FragmentActivity() {
             var showSplash by remember { mutableStateOf(savedInstanceState == null) }
             SehatiTheme(appearance = appearance) {
                 CompositionLocalProvider(
-                    LocalLayoutDirection provides if (selectedLanguage == AppLanguage.ENGLISH) LayoutDirection.Ltr else LayoutDirection.Rtl
+                    LocalLayoutDirection provides if (selectedLanguage == AppLanguage.ENGLISH) LayoutDirection.Ltr else LayoutDirection.Rtl,
+                    LocalSehatiLanguage provides selectedLanguage
                 ) {
                     if (showSplash) {
                         SehatiSplashScreen()

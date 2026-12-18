@@ -15,7 +15,7 @@ import androidx.compose.ui.res.painterResource
 fun SehatiSplashScreen() {
     Image(
         painter = painterResource(R.drawable.sehati_splash),
-        contentDescription = "شاشة بداية صحتي",
+        contentDescription = sehatiText("شاشة بداية صحتي"),
         modifier = Modifier.fillMaxSize(),
         contentScale = ContentScale.Fit
     )

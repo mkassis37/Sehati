@@ -163,7 +163,7 @@ internal fun LabResultsScreen(member: FamilyMember, records: List<LabResult>, do
                     Text(sehatiText("المرجع: ") + (row.referenceLow?.toString() ?: "—") + " إلى " + (row.referenceHigh?.toString() ?: "—"),
                         style = MaterialTheme.typography.bodySmall)
                 }
-                if (row.notes.isNotBlank()) Text(row.notes, style = MaterialTheme.typography.bodySmall)
+                if (row.notes.isNotBlank()) Text(sehatiText(row.notes), style = MaterialTheme.typography.bodySmall)
                 documents.filter { it.relatedLabResultId == row.id }.forEach { document ->
                     TextButton(onClick = { openDocument(document) }) { Text(document.displayName) }
                 }

@@ -1122,7 +1122,7 @@ private fun MemberDetailsScreen(
                 DetailLine(
                     sehatiText("الأدوية الحالية"),
                     if (activeMedications.isEmpty()) sehatiText("لا توجد أدوية حالية")
-                    else activeMedications.take(3).joinToString("، ") { it.name } +
+                    else activeMedications.take(3).joinToString(if (selectedLanguage == AppLanguage.ENGLISH) ", " else "، ") { it.name } +
                         if (activeMedications.size > 3) " (+${activeMedications.size - 3})" else ""
                 )
                 DetailLine(sehatiText("آخر تحليل"), latestLab ?: sehatiText("لا توجد نتائج محفوظة"))
@@ -1236,7 +1236,7 @@ private fun MemberFormScreen(
             }
         }, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText(if (saving) "جارٍ الحفظ..." else "حفظ الملف"))) }
         TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText("إلغاء"))) }
-        if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
+        if (error.isNotBlank()) Text(sehatiText(error), color = MaterialTheme.colorScheme.error)
         Text(sehatiText("تُحفظ ملفات الأفراد محليًا في قاعدة بيانات مشفّرة."), style = MaterialTheme.typography.bodySmall)
     }
 }
@@ -1406,7 +1406,7 @@ private fun AllergyDialog(memberId: Long, initial: AllergyRecord?, saving: Boole
                     }
                 }
                 if (severity == "أخرى") OutlinedTextField(customSeverity, { customSeverity = it }, label = { Text(sehatiText(sehatiText("اكتبي تصنيف الشدة"))) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                if (error.isNotBlank()) Text(sehatiText(error), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(notes, { notes = it }, label = { Text(sehatiText(sehatiText("ملاحظات إضافية"))) },
                     modifier = Modifier.fillMaxWidth(), minLines = 2)
             }
@@ -1483,7 +1483,7 @@ private fun LockScreen(store: AppLockStore, onUnlocked: () -> Unit, biometricAva
             label = { Text(sehatiText(sehatiText(sehatiText("رمز PIN من 6 أرقام")))) }, singleLine = true, visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
         if (remainingLock > 0L) Text(sehatiText("محاولات كثيرة. حاول بعد ") + (remainingLock / 1000) + " " + sehatiText("ثانية."), color = MaterialTheme.colorScheme.error)
-        if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
+        if (error.isNotBlank()) Text(sehatiText(error), color = MaterialTheme.colorScheme.error)
         Button(enabled = pin.length == 6 && remainingLock <= 0L, onClick = {
             val verified = runCatching { store.verifyPin(pin.toCharArray()) }
             pin = ""
@@ -1507,7 +1507,7 @@ private fun PinSetupDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) {
             Text(sehatiText(sehatiText(sehatiText("اختر رمزًا من 6 أرقام وكرره للتأكيد."))))
             OutlinedTextField(first, { if (it.length <= 6 && it.all(Char::isDigit)) first = it.map { digit -> digit.digitToInt().digitToChar() }.joinToString("") }, label = { Text(sehatiText(sehatiText(sehatiText("PIN الجديد")))) }, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
             OutlinedTextField(second, { if (it.length <= 6 && it.all(Char::isDigit)) second = it.map { digit -> digit.digitToInt().digitToChar() }.joinToString("") }, label = { Text(sehatiText(sehatiText(sehatiText("تأكيد PIN")))) }, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-            if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
+            if (error.isNotBlank()) Text(sehatiText(error), color = MaterialTheme.colorScheme.error)
         }
     }, confirmButton = { TextButton(onClick = {
         if (first.length != 6 || first != second) error = "تأكد من إدخال الرمز نفسه مرتين."

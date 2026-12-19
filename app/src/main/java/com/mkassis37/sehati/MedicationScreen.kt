@@ -126,7 +126,7 @@ internal fun MedicationScreen(
 private fun DetailRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(sehatiText("$label:"), style = MaterialTheme.typography.labelMedium)
-        Text(value, style = MaterialTheme.typography.bodyMedium)
+        Text(sehatiText(value), style = MaterialTheme.typography.bodyMedium)
     }
 }
 

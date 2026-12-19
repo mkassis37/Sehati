@@ -1070,6 +1070,17 @@ private val englishUiText = mapOf(
     "تعذرت كتابة التقرير." to "Could not write the report.",
     "التقرير الطبي من صحتي" to "Medical report from Sehati",
     "إعداد المنبهات الدقيقة غير متاح على هذا الجهاز." to "Exact alarm scheduling is unavailable on this device."
+    "ملاحظات طبية" to "Medical notes",
+    "متوقف" to "Stopped",
+    "الحالات المزمنة" to "Chronic conditions",
+    "التاريخ العائلي" to "Family history",
+    "الوثائق والتحاليل" to "Documents and tests",
+    "قياس الطول والوزن" to "Height and weight measurement",
+    "تعديل العلاج" to "Edit treatment",
+    "مرفقات" to "Attachments",
+    "بايت" to "bytes",
+    "كيلوبايت" to "KB",
+    "ميغابايت" to "MB",
 )
 
 private val englishUiFragments = listOf(

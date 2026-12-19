@@ -1482,7 +1482,7 @@ private fun LockScreen(store: AppLockStore, onUnlocked: () -> Unit, biometricAva
         OutlinedTextField(value = pin, onValueChange = { if (it.length <= 6 && it.all(Char::isDigit)) pin = it.map { digit -> digit.digitToInt().digitToChar() }.joinToString(""); error = "" },
             label = { Text(sehatiText(sehatiText(sehatiText("رمز PIN من 6 أرقام")))) }, singleLine = true, visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-        if (remainingLock > 0L) Text(sehatiText("محاولات كثيرة. حاول بعد ") + (remainingLock/1000) + " ثانية.", color = MaterialTheme.colorScheme.error)
+        if (remainingLock > 0L) Text(sehatiText("محاولات كثيرة. حاول بعد ") + (remainingLock / 1000) + " " + sehatiText("ثانية."), color = MaterialTheme.colorScheme.error)
         if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
         Button(enabled = pin.length == 6 && remainingLock <= 0L, onClick = {
             val verified = runCatching { store.verifyPin(pin.toCharArray()) }

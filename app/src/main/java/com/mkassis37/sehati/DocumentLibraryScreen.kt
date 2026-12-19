@@ -65,11 +65,14 @@ internal fun DocumentLibraryScreen(
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(sehatiText(if (focused) "المرفقات المرتبطة" else "ملفات هذا الفرد"))
-                        Text(
-                            sehatiText(if (focused) "${visible.size} مرفق" else "${visible.size} من ${documents.size} ملف"),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        val english = LocalSehatiLanguage.current == com.mkassis37.sehati.data.AppLanguage.ENGLISH
+                        val countLabel = when {
+                            focused && english -> "${visible.size} attachment"
+                            focused -> "${visible.size} مرفق"
+                            english -> "${visible.size} of ${documents.size} files"
+                            else -> "${visible.size} من ${documents.size} ملف"
+                        }
+                        Text(countLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Text(sehatiText("${documents.size}"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                 }
@@ -151,7 +154,7 @@ internal fun DocumentLibraryScreen(
                     Text(document.displayName, style = MaterialTheme.typography.titleMedium)
                     val label = DocumentCategory.entries.firstOrNull { it.name == document.category }?.label ?: DocumentCategory.OTHER.label
                     Text(sehatiText("$label · ${documentDay(document).toDisplayDate()}"), style = MaterialTheme.typography.bodySmall)
-                    Text(sehatiText("${documentMimeLabel(document.mimeType)} · ${formatDocumentSize(document.sizeBytes)}"),
+                    Text(sehatiText("${documentMimeLabel(document.mimeType)} · ${formatDocumentSize(document.sizeBytes, LocalSehatiLanguage.current == com.mkassis37.sehati.data.AppLanguage.ENGLISH)}"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -236,12 +239,12 @@ private fun documentMimeLabel(mimeType: String): String = when (mimeType.lowerca
     else -> "مرفق"
 }
 
-private fun formatDocumentSize(bytes: Long): String {
-    if (bytes < 0L) return "الحجم غير معروف"
+private fun formatDocumentSize(bytes: Long, english: Boolean): String {
+    if (bytes < 0L) return if (english) "Unknown size" else "الحجم غير معروف"
     return when {
-        bytes < 1024L -> "$bytes بايت"
-        bytes < 1024L * 1024L -> "${String.format(java.util.Locale.US, "%.1f", bytes / 1024.0)} كيلوبايت"
-        else -> "${String.format(java.util.Locale.US, "%.1f", bytes / (1024.0 * 1024.0))} ميغابايت"
+        bytes < 1024L -> "$bytes ${if (english) "bytes" else "بايت"}"
+        bytes < 1024L * 1024L -> "${String.format(java.util.Locale.US, "%.1f", bytes / 1024.0)} ${if (english) "KB" else "كيلوبايت"}"
+        else -> "${String.format(java.util.Locale.US, "%.1f", bytes / (1024.0 * 1024.0))} ${if (english) "MB" else "ميغابايت"}"
     }
 }
 

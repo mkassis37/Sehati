@@ -333,7 +333,10 @@ private fun BackupSection(
                 ?: sehatiText("لم تُسجل نسخة ناجحة من هذا الجهاز بعد."),
             style = MaterialTheme.typography.titleSmall
         )
-        lastSizeBytes?.let { Text(sehatiText("حجم آخر نسخة: ${formatSize(it)}"), style = MaterialTheme.typography.bodySmall) }
+        lastSizeBytes?.let {
+            val english = LocalSehatiLanguage.current == AppLanguage.ENGLISH
+            Text(sehatiText("حجم آخر نسخة: ") + formatSize(it, english), style = MaterialTheme.typography.bodySmall)
+        }
         if (message.isNotBlank()) Text(sehatiText(message), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = onExport, modifier = Modifier.weight(1f)) { Text(sehatiText(sehatiText("إنشاء نسخة مشفرة"))) }
@@ -444,7 +447,7 @@ private fun formatTimestamp(timestampMillis: Long): String =
         .withZone(ZoneId.systemDefault())
         .format(Instant.ofEpochMilli(timestampMillis))
 
-private fun formatSize(bytes: Long): String = when {
-    bytes < 1024L -> "$bytes بايت"
+private fun formatSize(bytes: Long, english: Boolean): String = when {
+    bytes < 1024L -> "$bytes ${if (english) "bytes" else "بايت"}"
     else -> String.format(Locale.ROOT, "%.1f MiB", bytes / (1024.0 * 1024.0))
 }

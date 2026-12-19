@@ -279,7 +279,8 @@ private fun SehatiApp(
             } catch (_: Exception) { updateStatus = "تعذر فحص التحديثات. تحقق من الإنترنت وحاول مجددًا." }
         }
     }
-    val members by dao.observeMembers().collectAsState(initial = emptyList())
+    val membersState by dao.observeMembers().collectAsState(initial = null as List<FamilyMember>?)
+    val members = membersState.orEmpty()
     var searchText by rememberSaveable { mutableStateOf("") }
     var searchMemberId by rememberSaveable { mutableStateOf<Long?>(null) }
     var focusedRecordId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -305,7 +306,13 @@ private fun SehatiApp(
     // temporarily leaves the foreground (for example, to open a PDF picker).
     // FLAG_SECURE remains enabled, and the configured app lock still covers the UI
     // after its timeout; unlocking restores this same destination.
-    val selected = members.firstOrNull { it.id == selectedId }
+    val selected = membersState?.firstOrNull { it.id == selectedId }
+    LaunchedEffect(screen, selectedId, membersState) {
+        if (screen == Screen.DETAILS && membersState != null && selected == null) {
+            selectedId = null
+            screen = Screen.MEMBERS
+        }
+    }
     val allergyFlow = remember(selectedId) {
         selectedId?.let { dao.observeAllergies(it) } ?: flowOf(emptyList())
     }
@@ -374,7 +381,7 @@ private fun SehatiApp(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                android.widget.Toast.makeText(context, "تعذر حذف المرفق.", android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(context, sehatiText("تعذر حذف المرفق."), android.widget.Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -587,13 +594,17 @@ private fun SehatiApp(
                                 val message = if (cleanupFailed) "حُذف الملف وسجلاته، لكن تعذر تنظيف مرفق مشفر واحد على الأقل." else "تم حذف الملف الطبي وبياناته المرتبطة."
                                 android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
                             } catch (_: Exception) {
-                                android.widget.Toast.makeText(context, "تعذر حذف الملف الطبي. لم تُحذف سجلاته.", android.widget.Toast.LENGTH_LONG).show()
+                                android.widget.Toast.makeText(context, sehatiText("تعذر حذف الملف الطبي. لم تُحذف سجلاته."), android.widget.Toast.LENGTH_LONG).show()
                             }
                         }
                     }, modifier = Modifier.padding(padding))
             } else {
-                MembersScreen(members, { editingId = null; screen = Screen.FORM },
-                    { selectedId = it; screen = Screen.DETAILS }, Modifier.padding(padding))
+                Box(
+                    Modifier.fillMaxSize().padding(padding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
             }
 
             Screen.HEALTH_RECORDS -> if (selected != null) {
@@ -640,6 +651,8 @@ private fun SehatiApp(
                                     medicalNotes = notes, sex = sex, phone = phone, additionalInfo = additionalInfo,
                                     updatedAt = System.currentTimeMillis()
                                 ))
+                                editingId = null
+                                screen = Screen.MEMBERS
                             } else {
                                 dao.updateMember(editing.copy(
                                     fullName = name, dateOfBirth = dob, bloodGroup = blood,
@@ -647,8 +660,8 @@ private fun SehatiApp(
                                     updatedAt = System.currentTimeMillis()
                                 ))
                                 selectedId = editing.id
+                                screen = Screen.DETAILS
                             }
-                            screen = Screen.DETAILS
                         }, Modifier.padding(padding))
                 }
             }
@@ -854,7 +867,7 @@ private fun SehatiApp(
                 showPinSetup = false
                 settingsRefresh++
             } catch (_: Exception) {
-                android.widget.Toast.makeText(context, "تعذر حفظ رمز PIN عبر مفتاح الجهاز.", android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(context, sehatiText("تعذر حفظ رمز PIN عبر مفتاح الجهاز."), android.widget.Toast.LENGTH_LONG).show()
             } finally {
                 entered.fill('\u0000')
             }
@@ -995,9 +1008,11 @@ private fun MembersScreen(
                                     member.dateOfBirth.ageOnDate()?.let { "العمر: $it سنة" },
                                     member.bloodGroup.takeIf { it.isNotBlank() }?.let { "فصيلة الدم: $it" }
                                 ).joinToString(" • ")
-                                Text(subtitle.ifBlank { sehatiText(sehatiText("اضغط لعرض الملف الطبي")) }, style = MaterialTheme.typography.bodySmall)
+                                Text(sehatiText(subtitle).ifBlank { sehatiText("اضغط لعرض الملف الطبي") }, style = MaterialTheme.typography.bodySmall)
                             }
-                            Text(sehatiText(sehatiText(sehatiText("عرض"))))
+                            TextButton(onClick = { onOpen(member.id) }) {
+                                Text(sehatiText("عرض"))
+                            }
                         }
                     }
                 }
@@ -1041,7 +1056,7 @@ private fun MemberDetailsScreen(
                 DetailLine(sehatiText(sehatiText("الاسم الكامل")), member.fullName.ifBlank { sehatiText(sehatiText("غير مسجل")) })
                 DetailLine(sehatiText(sehatiText("تاريخ الميلاد")), member.dateOfBirth.toDisplayDate().ifBlank { sehatiText(sehatiText("غير مسجل")) })
                 DetailLine(sehatiText(sehatiText("العمر")), member.dateOfBirth.ageOnDate()?.let { sehatiText("$it سنة") } ?: sehatiText("غير محدد"))
-                DetailLine(sehatiText(sehatiText("الجنس")), member.sex.ifBlank { sehatiText(sehatiText("غير مسجل")) })
+                DetailLine(sehatiText("الجنس"), member.sex.takeIf { it.isNotBlank() }?.let(::sehatiText) ?: sehatiText("غير مسجل"))
                 DetailLine(sehatiText(sehatiText("فصيلة الدم")), member.bloodGroup.ifBlank { sehatiText(sehatiText("غير مسجلة")) })
                 DetailLine(sehatiText(sehatiText("رقم التواصل")), member.phone.ifBlank { sehatiText(sehatiText("غير مسجل")) })
                 DetailLine(sehatiText(sehatiText("معلومات إضافية")), member.additionalInfo.ifBlank { sehatiText(sehatiText("لا توجد معلومات إضافية")) })
@@ -1096,14 +1111,14 @@ private fun MemberDetailsScreen(
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(sehatiText("ملخص الفرد"), style = MaterialTheme.typography.titleLarge)
-                DetailLine(sehatiText(sehatiText("الموعد القادم")), upcomingAppointment ?: "لا يوجد موعد قادم")
+                DetailLine(sehatiText("الموعد القادم"), upcomingAppointment ?: sehatiText("لا يوجد موعد قادم"))
                 DetailLine(
-                    "الأدوية الحالية",
-                    if (activeMedications.isEmpty()) "لا توجد أدوية حالية"
+                    sehatiText("الأدوية الحالية"),
+                    if (activeMedications.isEmpty()) sehatiText("لا توجد أدوية حالية")
                     else activeMedications.take(3).joinToString("، ") { it.name } +
                         if (activeMedications.size > 3) " (+${activeMedications.size - 3})" else ""
                 )
-                DetailLine(sehatiText(sehatiText("آخر تحليل")), latestLab ?: "لا توجد نتائج محفوظة")
+                DetailLine(sehatiText("آخر تحليل"), latestLab ?: sehatiText("لا توجد نتائج محفوظة"))
                 Button(onClick = onAddLab, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText(sehatiText("إضافة تحليل")))) }
                 if (activeMedications.isNotEmpty()) {
                     val onlyMedication = activeMedications.singleOrNull()

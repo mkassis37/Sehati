@@ -265,7 +265,7 @@ private fun SecuritySection(
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(if (hasPin) "تغيير PIN" else "إعداد PIN", style = MaterialTheme.typography.titleSmall)
+                Text(sehatiText(if (hasPin) "تغيير PIN" else "إعداد PIN"), style = MaterialTheme.typography.titleSmall)
                 Text(sehatiText("رمز من 6 أرقام"), style = MaterialTheme.typography.bodySmall)
             }
             TextButton(onClick = onSetPin) { Text(sehatiText(if (hasPin) "تغيير" else "إعداد")) }
@@ -376,7 +376,7 @@ private fun SupportSection() {
                 runCatching {
                     context.startActivity(Intent(Intent.ACTION_VIEW, paymentUri))
                 }.onFailure {
-                    Toast.makeText(context, "تعذر فتح PayPal. تحقق من اتصال الإنترنت أو وجود متصفح.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, sehatiText("تعذر فتح PayPal. تحقق من اتصال الإنترنت أو وجود متصفح."), Toast.LENGTH_LONG).show()
                 }
             },
             modifier = Modifier.fillMaxWidth()

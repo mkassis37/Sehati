@@ -15,7 +15,7 @@ enum class AppLanguage(val languageTag: String, val displayName: String) {
 
     companion object {
         fun fromStoredValue(value: String?): AppLanguage =
-            entries.firstOrNull { it.name == value || it.languageTag == value } ?: ENGLISH
+            entries.firstOrNull { it.name == value || it.languageTag == value } ?: ARABIC
     }
 }
 
@@ -27,7 +27,7 @@ class LanguageSettingsStore(context: Context) {
 
     val language: Flow<AppLanguage> = dataStore.data
         .map { preferences -> AppLanguage.fromStoredValue(preferences[LANGUAGE_KEY]) }
-        .catch { emit(AppLanguage.ENGLISH) }
+        .catch { emit(AppLanguage.ARABIC) }
 
     suspend fun updateLanguage(language: AppLanguage) {
         dataStore.edit { preferences -> preferences[LANGUAGE_KEY] = language.name }

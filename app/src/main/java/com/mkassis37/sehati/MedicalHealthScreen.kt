@@ -245,7 +245,7 @@ private fun SummaryPanel(member: FamilyMember, conditions: List<ChronicCondition
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(sehatiText("تحذير مهم: حساسيات مهددة للحياة (${lifeThreatening.size})"), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleMedium)
                 lifeThreatening.forEach { allergy ->
-                    Text(allergy.substance.ifBlank { allergy.commercialName.ifBlank { allergy.activeIngredient.ifBlank { "حساسية دون اسم" } } }, style = MaterialTheme.typography.titleSmall)
+                    Text(allergy.substance.ifBlank { allergy.commercialName.ifBlank { allergy.activeIngredient.ifBlank { sehatiText("حساسية دون اسم") } } }, style = MaterialTheme.typography.titleSmall)
                     Text(sehatiText("المادة الفعالة: ") + allergy.activeIngredient.ifBlank { sehatiText("غير مسجلة") })
                     Text(sehatiText("رد الفعل: ") + allergy.reaction.ifBlank { sehatiText("غير مسجل") })
                     Text(sehatiText(sehatiText(sehatiText("التصنيف: ${allergy.category} · الشدة: ${allergy.severity}"))))
@@ -361,7 +361,7 @@ private fun EmergencyPanel(member: FamilyMember, allergies: List<AllergyRecord>,
                     Card(Modifier.fillMaxWidth(), colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = if (critical) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant)) {
                         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             if (critical) Text(sehatiText("⚠ تحذير: حساسية مهددة للحياة"), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall)
-                            Text(allergy.substance.ifBlank { allergy.commercialName.ifBlank { allergy.activeIngredient.ifBlank { "حساسية دون اسم" } } }, style = MaterialTheme.typography.titleMedium)
+                            Text(allergy.substance.ifBlank { allergy.commercialName.ifBlank { allergy.activeIngredient.ifBlank { sehatiText("حساسية دون اسم") } } }, style = MaterialTheme.typography.titleMedium)
                             if (allergy.commercialName.isNotBlank()) Text(sehatiText(sehatiText(sehatiText("الاسم التجاري: ${allergy.commercialName}"))))
                             if (allergy.activeIngredient.isNotBlank()) Text(sehatiText(sehatiText(sehatiText("المادة الفعالة: ${allergy.activeIngredient}"))))
                             Text(sehatiText("المسبب: ") + allergy.substance.ifBlank { sehatiText("غير مسجل") })

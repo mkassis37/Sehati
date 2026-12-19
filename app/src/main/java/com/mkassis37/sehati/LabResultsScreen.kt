@@ -90,7 +90,7 @@ internal fun LabResultsScreen(member: FamilyMember, records: List<LabResult>, do
                 if (selectedTest.isNotBlank() && units.size > 1) {
                     Text(sehatiText(sehatiText(sehatiText("الوحدة"))))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        units.forEach { unit -> FilterChip(selected = activeUnit == unit, onClick = { selectedUnit = unit }, label = { Text(unit.ifBlank { "بدون وحدة" }) }) }
+                        units.forEach { unit -> FilterChip(selected = activeUnit == unit, onClick = { selectedUnit = unit }, label = { Text(sehatiText(unit.ifBlank { "بدون وحدة" })) }) }
                     }
                     Text(sehatiText("يتم فصل المقارنة حسب الوحدة حتى لا نقارن قيماً غير متجانسة."), style = MaterialTheme.typography.bodySmall)
                 }
@@ -157,7 +157,7 @@ internal fun LabResultsScreen(member: FamilyMember, records: List<LabResult>, do
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(medicalTestDisplayName(row.testName, currentLanguage), style = MaterialTheme.typography.titleSmall)
                 Text(row.displayValue)
-                Text(row.performedAt.toDisplayDate() + " • " + row.laboratory.ifBlank { "المختبر غير محدد" },
+                Text(row.performedAt.toDisplayDate() + " • " + row.laboratory.ifBlank { sehatiText("المختبر غير محدد") },
                     style = MaterialTheme.typography.bodySmall)
                 if (row.value != null) {
                     Text(sehatiText("المرجع: ") + (row.referenceLow?.toString() ?: "—") + " إلى " + (row.referenceHigh?.toString() ?: "—"),

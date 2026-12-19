@@ -56,11 +56,11 @@ internal fun rememberAppointmentAttachments(
                         }
                     }
                     onAttached(memberId)
-                    Toast.makeText(context, "حُفظ المرفق المشفر.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, sehatiText("حُفظ المرفق المشفر."), Toast.LENGTH_SHORT).show()
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
-                    Toast.makeText(context, "تعذر إرفاق الملف بالموعد.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, sehatiText("تعذر إرفاق الملف بالموعد."), Toast.LENGTH_LONG).show()
                 }
             }
         } else if (memberId != null) {

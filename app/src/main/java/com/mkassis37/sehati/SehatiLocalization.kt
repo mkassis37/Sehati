@@ -1069,7 +1069,7 @@ private val englishUiText = mapOf(
     "تعذرت تهيئة الطباعة." to "Could not initialize printing.",
     "تعذرت كتابة التقرير." to "Could not write the report.",
     "التقرير الطبي من صحتي" to "Medical report from Sehati",
-    "إعداد المنبهات الدقيقة غير متاح على هذا الجهاز." to "Exact alarm scheduling is unavailable on this device."
+    "إعداد المنبهات الدقيقة غير متاح على هذا الجهاز." to "Exact alarm scheduling is unavailable on this device.",
     "ملاحظات طبية" to "Medical notes",
     "متوقف" to "Stopped",
     "الحالات المزمنة" to "Chronic conditions",

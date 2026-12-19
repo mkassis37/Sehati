@@ -1081,6 +1081,10 @@ private val englishUiText = mapOf(
     "بايت" to "bytes",
     "كيلوبايت" to "KB",
     "ميغابايت" to "MB",
+    "الجد من جهة الأب" to "Paternal grandfather",
+    "الجدة من جهة الأب" to "Paternal grandmother",
+    "الجد من جهة الأم" to "Maternal grandfather",
+    "الجدة من جهة الأم" to "Maternal grandmother",
 )
 
 private val englishUiFragments = listOf(
@@ -1187,6 +1191,15 @@ private val englishUiFragments = listOf(
     "يتوفر تحديث " to "Update available: ",
     "موعد · " to "Appointment · ",
     "مرفق: " to "Attachment: ",
+    "آخر قياس · " to "Latest measurement · ",
+    "الطول: " to "Height: ",
+    "الوزن: " to "Weight: ",
+    " سم" to " cm",
+    " كغ" to " kg",
+    " مستمر" to " Ongoing",
+    " إلى " to " to ",
+    "وقت النسخ · " to "Backup time · ",
+    "صحتي · " to "Sehati · ",
     "آخر نسخة ناجحة: " to "Last successful backup: ",
 )
 

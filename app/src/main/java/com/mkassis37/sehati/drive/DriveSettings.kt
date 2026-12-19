@@ -62,7 +62,7 @@ internal fun DriveSettings(
             } catch (_: DriveNeedsConsent) {
                 status = "يلزم تجديد موافقة Google."
             } catch (_: Exception) {
-                status = "تعذر إكمال طلب Drive. تحقق من الاتصال أو إعداد OAuth وكلمة مرور النسخة."
+                status = sehatiText("تعذر إكمال طلب Drive. تحقق من الاتصال أو إعداد OAuth وكلمة مرور النسخة.")
             } finally {
                 busy = false
                 refresh++
@@ -167,7 +167,7 @@ internal fun DriveSettings(
                                     try {
                                         val uploaded = drive.upload(drive.grant(state.first), pass, driveBackupName())
                                         prefs.recordStatus(
-                                            "تم رفع النسخة المشفرة والتحقق من وجودها في Drive (${uploaded.size} بايت).",
+                                            sehatiText("تم رفع النسخة المشفرة والتحقق من وجودها في Drive (${uploaded.size} بايت)."),
                                             success = true
                                         )
                                         status = prefs.status

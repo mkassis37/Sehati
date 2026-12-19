@@ -920,6 +920,20 @@ private val englishUiText = mapOf(
     "لم يتم فحص التحديثات بعد." to "Updates have not been checked yet.",
     "جارٍ فحص الإصدارات..." to "Checking for updates...",
     "تاريخ الملف" to "Document date",
+    "النسخ المحلي المشفر" to "Encrypted local backup",
+    "الإصدار والتحديث" to "Version and updates",
+    "لقطات الشاشة ومشاركة المعلومات" to "Screenshots and information sharing",
+    "حالة التشفير" to "Encryption status",
+    "اتجاه الواجهة" to "Interface direction",
+    "تنسيق التاريخ" to "Date format",
+    "المنطقة الزمنية" to "Time zone",
+    "لغة الجهاز" to "Device language",
+    "قاعدة البيانات" to "Database",
+    "مفتاح قاعدة البيانات" to "Database key",
+    "المرفقات الطبية" to "Medical attachments",
+    "SQLCipher مشفر" to "Encrypted with SQLCipher",
+    "محمي بواسطة Android Keystore" to "Protected by Android Keystore",
+    "AES-GCM بمفتاح Android Keystore" to "AES-GCM with an Android Keystore key",
 )
 
 private val englishUiFragments = listOf(

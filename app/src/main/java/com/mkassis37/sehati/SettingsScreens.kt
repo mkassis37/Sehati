@@ -236,7 +236,7 @@ private fun LanguageRegionSection(
         InfoRow("تنسيق التاريخ", if (selectedLanguage == AppLanguage.ENGLISH) "Day / Month / Year" else "يوم/شهر/سنة")
         InfoRow("المنطقة الزمنية", ZoneId.systemDefault().id)
         InfoRow("لغة الجهاز", Locale.getDefault().toLanguageTag())
-        Text(sehatiText("Your language choice is saved on this device and used throughout the app."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(sehatiText("يُحفظ اختيار اللغة على هذا الجهاز ويُستخدم في جميع أقسام التطبيق."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -274,7 +274,7 @@ private fun SecuritySection(
             Column(Modifier.weight(1f)) {
                 Text(sehatiText("البصمة أو قفل الجهاز"), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    if (biometricAvailable) "متاحة على هذا الجهاز" else "المصادقة غير متاحة على الجهاز حاليًا",
+                    sehatiText(if (biometricAvailable) "متاحة على هذا الجهاز" else "المصادقة غير متاحة على الجهاز حاليًا"),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -293,8 +293,8 @@ private fun SecuritySection(
             Column(Modifier.weight(1f)) {
                 Text(sehatiText("السماح بلقطات الشاشة"), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    if (allowScreenshots) "مسموح حاليًا؛ يمكنك تصوير الشاشة ومشاركة ما يظهر فيها."
-                    else "محمي حاليًا؛ فعّل الخيار عند الحاجة لإرسال صورة للطبيب.",
+                    sehatiText(if (allowScreenshots) "مسموح حاليًا؛ يمكنك تصوير الشاشة ومشاركة ما يظهر فيها."
+                    else "محمي حاليًا؛ فعّل الخيار عند الحاجة لإرسال صورة للطبيب."),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -325,7 +325,8 @@ private fun BackupSection(
         Text(sehatiText(sehatiText("تُنشأ النسخة بكلمة مرور مستقلة وتُحفظ في الموقع الذي تختاره. الاستعادة تعرض محتويات النسخة وتطلب تأكيد الاستبدال.")))
         HorizontalDivider()
         Text(
-            lastSuccessAt?.let { "آخر نسخة ناجحة: ${formatTimestamp(it)}" } ?: "لم تُسجل نسخة ناجحة من هذا الجهاز بعد.",
+            lastSuccessAt?.let { sehatiText("آخر نسخة ناجحة: " + formatTimestamp(it)) }
+                ?: sehatiText("لم تُسجل نسخة ناجحة من هذا الجهاز بعد."),
             style = MaterialTheme.typography.titleSmall
         )
         lastSizeBytes?.let { Text(sehatiText("حجم آخر نسخة: ${formatSize(it)}"), style = MaterialTheme.typography.bodySmall) }
@@ -357,7 +358,7 @@ private fun UpdatesSection(status: String, busy: Boolean, onCheck: () -> Unit) {
         InfoRow("اسم التطبيق", "صحتي")
         InfoRow("الإصدار", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
         InfoRow("القناة", if (BuildConfig.DEBUG) "تجريبية (Debug)" else "رسمية (Release)")
-        InfoRow("Commit", BuildConfig.SOURCE_COMMIT.ifBlank { "غير متاح لهذا البناء" })
+        InfoRow("معرّف التعديل", BuildConfig.SOURCE_COMMIT.ifBlank { "غير متاح لهذا البناء" })
         Text(sehatiText(status), style = MaterialTheme.typography.bodySmall)
         OutlinedButton(enabled = !busy, onClick = onCheck) { Text(sehatiText(if (busy) "جارٍ الفحص…" else "فحص التحديثات")) }
         Text(sehatiText("يتحقق المثبت من SHA-256 قبل فتح ملف التحديث. فحص الإصدارات متاح في بناء Release."), style = MaterialTheme.typography.bodySmall)

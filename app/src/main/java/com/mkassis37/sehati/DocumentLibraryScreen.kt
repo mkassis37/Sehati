@@ -66,7 +66,7 @@ internal fun DocumentLibraryScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(sehatiText(if (focused) "المرفقات المرتبطة" else "ملفات هذا الفرد"))
                         Text(
-                            if (focused) "${visible.size} مرفق" else "${visible.size} من ${documents.size} ملف",
+                            sehatiText(if (focused) "${visible.size} مرفق" else "${visible.size} من ${documents.size} ملف"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -164,7 +164,7 @@ internal fun DocumentLibraryScreen(
                         }
                     }?.label
                     Text(
-                        linkLabel ?: "غير مرتبط بسجل طبي",
+                        sehatiText(linkLabel ?: "غير مرتبط بسجل طبي"),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (linkLabel == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary
                     )

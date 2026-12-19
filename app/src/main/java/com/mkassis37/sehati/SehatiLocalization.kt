@@ -1085,6 +1085,16 @@ private val englishUiText = mapOf(
     "الجدة من جهة الأب" to "Paternal grandmother",
     "الجد من جهة الأم" to "Maternal grandfather",
     "الجدة من جهة الأم" to "Maternal grandmother",
+    "فحص التحديثات متاح في النسخة المثبتة من Release فقط." to "Update checks are available only in the installed Release build.",
+    "تعذّرت العملية. تأكد من كلمة المرور وسلامة الملف." to "The operation failed. Check the password and file integrity.",
+    "تأكد من إدخال الرمز نفسه مرتين." to "Enter the same code twice.",
+    "اقتراح مستخرج من تقرير المختبر. راجع النتيجة والوحدة والمجال والتاريخ مقابل التقرير الأصلي." to "Suggestion extracted from the laboratory report. Check the result, unit, range and date against the original report.",
+    "تحقق من اسم الفحص والنتيجة والتاريخ والمجال المرجعي." to "Check the test name, result, date and reference range.",
+    "تعذر العثور على نتيجة الفحص." to "Could not find the test result.",
+    "تعذر حفظ نتيجة الفحص." to "Could not save the test result.",
+    "تحققي من قيمة الطول بالسنتيمتر." to "Check the height value in centimeters.",
+    "تحققي من قيمة الوزن بالكيلوغرام." to "Check the weight value in kilograms.",
+    "تعذر فتح مفتاح PIN. حاول مجددًا بعد فتح قفل الهاتف." to "Could not unlock the PIN key. Unlock the phone and try again.",
 )
 
 private val englishUiFragments = listOf(
@@ -1201,6 +1211,9 @@ private val englishUiFragments = listOf(
     "وقت النسخ · " to "Backup time · ",
     "صحتي · " to "Sehati · ",
     "آخر نسخة ناجحة: " to "Last successful backup: ",
+    "علامة المختبر: " to "Lab marker: ",
+    "تم رفع النسخة المشفرة والتحقق من وجودها في Drive (" to "Uploaded and verified encrypted backup in Drive (",
+    " بايت)." to " bytes).",
 )
 
 internal fun medicalTestDisplayName(value: String, language: AppLanguage): String {

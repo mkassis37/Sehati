@@ -367,6 +367,7 @@ private fun UpdatesSection(status: String, busy: Boolean, onCheck: () -> Unit) {
 @Composable
 private fun SupportSection() {
     val context = LocalContext.current
+    val paypalErrorMessage = sehatiText("تعذر فتح PayPal. تحقق من اتصال الإنترنت أو وجود متصفح.")
     InfoCard("ادعم تطوير صحتي") {
         Text(sehatiText(sehatiText("إذا كان التطبيق مفيدًا لك ولعائلتك، يمكنك المساهمة اختياريًا في استمرار تطويره وتحسين ميزاته.")))
         Text(sehatiText("PayPal"), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
@@ -376,7 +377,7 @@ private fun SupportSection() {
                 runCatching {
                     context.startActivity(Intent(Intent.ACTION_VIEW, paymentUri))
                 }.onFailure {
-                    Toast.makeText(context, sehatiText("تعذر فتح PayPal. تحقق من اتصال الإنترنت أو وجود متصفح."), Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, paypalErrorMessage, Toast.LENGTH_LONG).show()
                 }
             },
             modifier = Modifier.fillMaxWidth()

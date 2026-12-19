@@ -31,6 +31,8 @@ internal fun rememberAppointmentAttachments(
     onAttached: (Long) -> Unit
 ): AppointmentAttachmentActions {
     val context = LocalContext.current
+    val savedToastMessage = sehatiText("حُفظ المرفق المشفر.")
+    val attachErrorToastMessage = sehatiText("تعذر إرفاق الملف بالموعد.")
     val scope = rememberCoroutineScope()
     var pendingAppointmentId by rememberSaveable { mutableStateOf<Long?>(null) }
     var pendingMemberId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -56,11 +58,11 @@ internal fun rememberAppointmentAttachments(
                         }
                     }
                     onAttached(memberId)
-                    Toast.makeText(context, sehatiText("حُفظ المرفق المشفر."), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, savedToastMessage, Toast.LENGTH_SHORT).show()
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
-                    Toast.makeText(context, sehatiText("تعذر إرفاق الملف بالموعد."), Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, attachErrorToastMessage, Toast.LENGTH_LONG).show()
                 }
             }
         } else if (memberId != null) {

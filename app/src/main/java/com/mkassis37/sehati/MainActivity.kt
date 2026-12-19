@@ -381,7 +381,7 @@ private fun SehatiApp(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                android.widget.Toast.makeText(context, sehatiText("تعذر حذف المرفق."), android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(context, sehatiTextForLanguage("تعذر حذف المرفق.", selectedLanguage), android.widget.Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -592,9 +592,9 @@ private fun SehatiApp(
                                     }.isFailure
                                 }.any { it }
                                 val message = if (cleanupFailed) "حُذف الملف وسجلاته، لكن تعذر تنظيف مرفق مشفر واحد على الأقل." else "تم حذف الملف الطبي وبياناته المرتبطة."
-                                android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
+                                android.widget.Toast.makeText(context, sehatiTextForLanguage(message, selectedLanguage), android.widget.Toast.LENGTH_LONG).show()
                             } catch (_: Exception) {
-                                android.widget.Toast.makeText(context, sehatiText("تعذر حذف الملف الطبي. لم تُحذف سجلاته."), android.widget.Toast.LENGTH_LONG).show()
+                                android.widget.Toast.makeText(context, sehatiTextForLanguage("تعذر حذف الملف الطبي. لم تُحذف سجلاته.", selectedLanguage), android.widget.Toast.LENGTH_LONG).show()
                             }
                         }
                     }, modifier = Modifier.padding(padding))
@@ -867,7 +867,7 @@ private fun SehatiApp(
                 showPinSetup = false
                 settingsRefresh++
             } catch (_: Exception) {
-                android.widget.Toast.makeText(context, sehatiText("تعذر حفظ رمز PIN عبر مفتاح الجهاز."), android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(context, sehatiTextForLanguage("تعذر حفظ رمز PIN عبر مفتاح الجهاز.", selectedLanguage), android.widget.Toast.LENGTH_LONG).show()
             } finally {
                 entered.fill('\u0000')
             }
@@ -1056,7 +1056,8 @@ private fun MemberDetailsScreen(
                 DetailLine(sehatiText(sehatiText("الاسم الكامل")), member.fullName.ifBlank { sehatiText(sehatiText("غير مسجل")) })
                 DetailLine(sehatiText(sehatiText("تاريخ الميلاد")), member.dateOfBirth.toDisplayDate().ifBlank { sehatiText(sehatiText("غير مسجل")) })
                 DetailLine(sehatiText(sehatiText("العمر")), member.dateOfBirth.ageOnDate()?.let { sehatiText("$it سنة") } ?: sehatiText("غير محدد"))
-                DetailLine(sehatiText("الجنس"), member.sex.takeIf { it.isNotBlank() }?.let(::sehatiText) ?: sehatiText("غير مسجل"))
+                val sexDisplay = if (member.sex.isNotBlank()) sehatiText(member.sex) else sehatiText("غير مسجل")
+                DetailLine(sehatiText("الجنس"), sexDisplay)
                 DetailLine(sehatiText(sehatiText("فصيلة الدم")), member.bloodGroup.ifBlank { sehatiText(sehatiText("غير مسجلة")) })
                 DetailLine(sehatiText(sehatiText("رقم التواصل")), member.phone.ifBlank { sehatiText(sehatiText("غير مسجل")) })
                 DetailLine(sehatiText(sehatiText("معلومات إضافية")), member.additionalInfo.ifBlank { sehatiText(sehatiText("لا توجد معلومات إضافية")) })

@@ -175,7 +175,7 @@ internal fun DriveSettings(
                                         )
                                         status = prefs.status
                                     } catch (error: Exception) {
-                                        prefs.recordStatus(sehatiTextForLanguage("فشلت محاولة رفع النسخة.", selectedLanguage))
+                                        prefs.recordStatus("فشلت محاولة رفع النسخة.")
                                         throw error
                                     }
                                 }

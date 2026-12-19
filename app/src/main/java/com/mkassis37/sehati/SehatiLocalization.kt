@@ -936,6 +936,7 @@ private val englishUiText = mapOf(
     "AES-GCM بمفتاح Android Keystore" to "AES-GCM with an Android Keystore key",
     "دقيقة" to "minute",
     "دقائق" to "minutes",
+    "الطوارئ" to "Emergency",
 )
 
 private val englishUiFragments = listOf(

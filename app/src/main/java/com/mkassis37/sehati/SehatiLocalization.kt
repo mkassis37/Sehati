@@ -934,6 +934,8 @@ private val englishUiText = mapOf(
     "SQLCipher مشفر" to "Encrypted with SQLCipher",
     "محمي بواسطة Android Keystore" to "Protected by Android Keystore",
     "AES-GCM بمفتاح Android Keystore" to "AES-GCM with an Android Keystore key",
+    "دقيقة" to "minute",
+    "دقائق" to "minutes",
 )
 
 private val englishUiFragments = listOf(

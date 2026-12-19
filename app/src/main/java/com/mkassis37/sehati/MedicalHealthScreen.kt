@@ -373,8 +373,8 @@ private fun EmergencyPanel(member: FamilyMember, allergies: List<AllergyRecord>,
                     }
                 }
             }
-            if (member.emergencyShowMedications) { Text(sehatiText("الأدوية الحالية"), style = MaterialTheme.typography.titleMedium); Text(medications.filter { it.isActive }.joinToString("\n") { "${it.name} ${it.strength} — ${it.dosage}" }.ifBlank { "لا توجد أدوية نشطة مسجلة" }) }
-            if (member.emergencyShowConditions) { Text(sehatiText("الحالات الصحية"), style = MaterialTheme.typography.titleMedium); Text(conditions.filter { it.status != "متوقف" }.joinToString("\n") { "${it.name} — ${it.status}" }.ifBlank { "لا توجد حالات مسجلة" }) }
+            if (member.emergencyShowMedications) { Text(sehatiText("الأدوية الحالية"), style = MaterialTheme.typography.titleMedium); Text(medications.filter { it.isActive }.joinToString("\n") { "${it.name} ${it.strength} — ${it.dosage}" }.ifBlank { sehatiText("لا توجد أدوية نشطة مسجلة") }) }
+            if (member.emergencyShowConditions) { Text(sehatiText("الحالات الصحية"), style = MaterialTheme.typography.titleMedium); Text(conditions.filter { it.status != "متوقف" }.joinToString("\n") { "${it.name} — ${it.status}" }.ifBlank { sehatiText("لا توجد حالات مسجلة") }) }
             if (member.emergencyShowNotes && member.medicalNotes.isNotBlank()) Text(sehatiText(sehatiText(sehatiText("ملاحظات مهمة: ${member.medicalNotes}"))))
             Text(sehatiText("جهة اتصال للطوارئ"), style = MaterialTheme.typography.titleMedium)
             Text(listOf(member.emergencyContactName.ifBlank { sehatiText("غير مسجل") }, member.emergencyContactPhone.ifBlank { sehatiText("لا يوجد رقم") }, member.emergencyContactRelation.ifBlank { sehatiText("صلة القرابة غير محددة") }).joinToString(" • "))

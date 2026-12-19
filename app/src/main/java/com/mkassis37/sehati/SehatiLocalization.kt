@@ -1188,7 +1188,6 @@ private val englishUiFragments = listOf(
     "موعد · " to "Appointment · ",
     "مرفق: " to "Attachment: ",
     "آخر نسخة ناجحة: " to "Last successful backup: ",
-    " من " to " of ",
 )
 
 internal fun medicalTestDisplayName(value: String, language: AppLanguage): String {

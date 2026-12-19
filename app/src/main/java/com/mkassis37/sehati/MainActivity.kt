@@ -1122,7 +1122,7 @@ private fun MemberDetailsScreen(
                 DetailLine(
                     sehatiText("الأدوية الحالية"),
                     if (activeMedications.isEmpty()) sehatiText("لا توجد أدوية حالية")
-                    else activeMedications.take(3).joinToString(if (selectedLanguage == AppLanguage.ENGLISH) ", " else "، ") { it.name } +
+                    else activeMedications.take(3).joinToString(if (LocalSehatiLanguage.current == AppLanguage.ENGLISH) ", " else "، ") { it.name } +
                         if (activeMedications.size > 3) " (+${activeMedications.size - 3})" else ""
                 )
                 DetailLine(sehatiText("آخر تحليل"), latestLab ?: sehatiText("لا توجد نتائج محفوظة"))

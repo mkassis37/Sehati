@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.mkassis37.sehati.BuildConfig
+import com.mkassis37.sehati.sehatiText
 import com.mkassis37.sehati.data.EncryptedBackup
 import java.time.Instant
 import java.time.LocalTime
@@ -28,9 +29,9 @@ internal fun DriveSettings(
     if (!BuildConfig.GOOGLE_DRIVE_ENABLED) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("نسخ Google Drive", style = MaterialTheme.typography.titleMedium)
-                Text("يتطلب هذا البناء إعداد OAuth وتفعيل Drive API لمعرّف تطبيق صحتي وبصمة توقيعه.")
-                Text("يمكنك إنشاء نسخة يدوية مشفرة من قسم النسخ الاحتياطي.")
+                Text(sehatiText("نسخ Google Drive"), style = MaterialTheme.typography.titleMedium)
+                Text(sehatiText("يتطلب هذا البناء إعداد OAuth وتفعيل Drive API لمعرّف تطبيق صحتي وبصمة توقيعه."))
+                Text(sehatiText("يمكنك إنشاء نسخة يدوية مشفرة من قسم النسخ الاحتياطي."))
             }
         }
         return
@@ -77,12 +78,12 @@ internal fun DriveSettings(
 
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text("النسخ المشفر في Google Drive", style = MaterialTheme.typography.titleMedium)
-            Text(state.first ?: "لا يوجد حساب مرتبط.")
+            Text(sehatiText("النسخ المشفر في Google Drive"), style = MaterialTheme.typography.titleMedium)
+            Text(state.first ?: sehatiText("لا يوجد حساب مرتبط."))
             OutlinedButton(enabled = !busy && !authorization.busy, onClick = { authorization.request(state.first) }) {
-                Text(if (state.first == null) "ربط حساب Google" else "تجديد الموافقة")
+                Text(sehatiText(if (state.first == null) "ربط حساب Google" else "تجديد الموافقة"))
             }
-            if (authorization.status.isNotBlank() && state.first == null) Text(authorization.status)
+            if (authorization.status.isNotBlank() && state.first == null) Text(sehatiText(authorization.status))
 
             if (state.first != null) {
                 OutlinedButton(enabled = !busy, onClick = {
@@ -91,12 +92,12 @@ internal fun DriveSettings(
                         cancelDriveBackup(context)
                         status = "فُصل الحساب من صحتي وأُوقفت الجدولة."
                     }
-                }) { Text("فصل الحساب") }
+                }) { Text(sehatiText("فصل الحساب")) }
                 OutlinedButton(enabled = !busy, onClick = { passwordMode = DrivePasswordMode.SCHEDULE }) {
-                    Text(if (prefs.hasPassword) "تغيير كلمة مرور النسخ التلقائي" else "تعيين كلمة مرور النسخ التلقائي")
+                    Text(sehatiText(if (prefs.hasPassword) "تغيير كلمة مرور النسخ التلقائي" else "تعيين كلمة مرور النسخ التلقائي"))
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("نسخ يومي مشفر", Modifier.weight(1f))
+                    Text(sehatiText("نسخ يومي مشفر"), Modifier.weight(1f))
                     Switch(checked = state.second, enabled = !busy && prefs.hasPassword, onCheckedChange = { enabled ->
                         work {
                             withContext(Dispatchers.IO) { prefs.updateAutomatic(enabled, state.third) }
@@ -104,18 +105,18 @@ internal fun DriveSettings(
                         }
                     })
                 }
-                OutlinedButton(enabled = !busy, onClick = { showTime = true }) { Text("وقت النسخ · ${state.third}") }
+                OutlinedButton(enabled = !busy, onClick = { showTime = true }) { Text(sehatiText("وقت النسخ · ${state.third}")) }
                 OutlinedButton(enabled = !busy, onClick = { passwordMode = DrivePasswordMode.UPLOAD }) {
-                    Text("رفع نسخة مشفرة الآن")
+                    Text(sehatiText("رفع نسخة مشفرة الآن"))
                 }
                 OutlinedButton(enabled = !busy, onClick = {
                     work { backups = drive.list(drive.grant(state.first)) }
-                }) { Text("عرض نسخ Drive للاستعادة") }
+                }) { Text(sehatiText("عرض نسخ Drive للاستعادة")) }
             }
-            Text("آخر محاولة: ${driveTime(prefs.lastAttempt)}")
-            Text("آخر نجاح: ${driveTime(prefs.lastSuccess)}")
-            if (prefs.status.isNotBlank() && prefs.status != status) Text(prefs.status)
-            if (status.isNotBlank()) Text(status)
+            Text(sehatiText("آخر محاولة: ") + sehatiText(driveTime(prefs.lastAttempt)))
+            Text(sehatiText("آخر نجاح: ") + sehatiText(driveTime(prefs.lastSuccess)))
+            if (prefs.status.isNotBlank() && prefs.status != status) Text(sehatiText(prefs.status))
+            if (status.isNotBlank()) Text(sehatiText(status))
             if (busy || authorization.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         }
     }
@@ -123,10 +124,10 @@ internal fun DriveSettings(
     backups?.let { list ->
         AlertDialog(
             onDismissRequest = { backups = null },
-            title = { Text("نسخ Drive المشفرة") },
+            title = { Text(sehatiText("نسخ Drive المشفرة")) },
             text = {
                 Column {
-                    if (list.isEmpty()) Text("لا توجد نسخ مشفرة في الحساب.")
+                    if (list.isEmpty()) Text(sehatiText("لا توجد نسخ مشفرة في الحساب."))
                     list.take(12).forEach { file ->
                         TextButton(onClick = {
                             restoreFile = file
@@ -136,20 +137,20 @@ internal fun DriveSettings(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { backups = null }) { Text("إغلاق") } }
+            confirmButton = { TextButton(onClick = { backups = null }) { Text(sehatiText("إغلاق")) } }
         )
     }
     passwordMode?.let { mode ->
         var password by remember(mode) { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { passwordMode = null },
-            title = { Text("كلمة مرور النسخة الاحتياطية") },
+            title = { Text(sehatiText("كلمة مرور النسخة الاحتياطية")) },
             text = {
                 Column {
-                    Text(if (mode == DrivePasswordMode.RESTORE) "أدخل كلمة مرور النسخة المختارة."
-                        else "استخدم 10 أحرف على الأقل واحتفظ بها لاستعادة النسخة.")
+                    Text(sehatiText(if (mode == DrivePasswordMode.RESTORE) "أدخل كلمة مرور النسخة المختارة."
+                        else "استخدم 10 أحرف على الأقل واحتفظ بها لاستعادة النسخة."))
                     OutlinedTextField(password, { password = it }, visualTransformation = PasswordVisualTransformation(),
-                        label = { Text("كلمة المرور") }, singleLine = true)
+                        label = { Text(sehatiText("كلمة المرور")) }, singleLine = true)
                 }
             },
             confirmButton = {
@@ -185,16 +186,16 @@ internal fun DriveSettings(
                             pass.fill('\u0000')
                         }
                     }
-                }) { Text("متابعة") }
+                }) { Text(sehatiText("متابعة")) }
             },
-            dismissButton = { TextButton(onClick = { passwordMode = null }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { passwordMode = null }) { Text(sehatiText("إلغاء")) } }
         )
     }
     if (showTime) {
         val time = rememberTimePickerState(state.third.hour, state.third.minute, true)
         AlertDialog(
             onDismissRequest = { showTime = false },
-            title = { Text("وقت النسخ المحلي") },
+            title = { Text(sehatiText("وقت النسخ المحلي")) },
             text = { TimeInput(time) },
             confirmButton = {
                 TextButton(onClick = {
@@ -203,9 +204,9 @@ internal fun DriveSettings(
                         withContext(Dispatchers.IO) { prefs.updateAutomatic(state.second, LocalTime.of(time.hour, time.minute)) }
                         if (state.second) scheduleDriveBackup(context, prefs)
                     }
-                }) { Text("حفظ") }
+                }) { Text(sehatiText("حفظ")) }
             },
-            dismissButton = { TextButton(onClick = { showTime = false }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { showTime = false }) { Text(sehatiText("إلغاء")) } }
         )
     }
 }

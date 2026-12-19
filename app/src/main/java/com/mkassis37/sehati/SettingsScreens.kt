@@ -280,7 +280,7 @@ private fun SecuritySection(
             }
             Switch(checked = biometricEnabled && biometricAvailable, enabled = biometricAvailable, onCheckedChange = onBiometric)
         }
-        Text(sehatiText(sehatiText("إعادة القفل بعد مغادرة التطبيق: $timeoutMinutes دقيقة")))
+        Text(sehatiText("إعادة القفل بعد مغادرة التطبيق: ") + timeoutMinutes + " " + sehatiText(if (timeoutMinutes == 1) "دقيقة" else "دقائق"))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(1, 5, 10, 30).forEach { minutes ->
                 FilterChip(selected = timeoutMinutes == minutes, onClick = { onTimeout(minutes) }, label = { Text(sehatiText(sehatiText("$minutes د"))) })
@@ -332,8 +332,8 @@ private fun BackupSection(
         lastSizeBytes?.let { Text(sehatiText("حجم آخر نسخة: ${formatSize(it)}"), style = MaterialTheme.typography.bodySmall) }
         if (message.isNotBlank()) Text(sehatiText(message), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onExport) { Text(sehatiText(sehatiText("إنشاء نسخة مشفرة"))) }
-            OutlinedButton(onClick = onImport) { Text(sehatiText(sehatiText("استعادة نسخة"))) }
+            Button(onClick = onExport, modifier = Modifier.weight(1f)) { Text(sehatiText(sehatiText("إنشاء نسخة مشفرة"))) }
+            OutlinedButton(onClick = onImport, modifier = Modifier.weight(1f)) { Text(sehatiText(sehatiText("استعادة نسخة"))) }
         }
     }
 }

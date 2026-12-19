@@ -9,6 +9,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.mkassis37.sehati.BuildConfig
 import com.mkassis37.sehati.sehatiText
+import com.mkassis37.sehati.sehatiTextForLanguage
+import com.mkassis37.sehati.LocalSehatiLanguage
 import com.mkassis37.sehati.data.EncryptedBackup
 import java.time.Instant
 import java.time.LocalTime
@@ -37,6 +39,7 @@ internal fun DriveSettings(
         return
     }
     val context = LocalContext.current
+    val selectedLanguage = LocalSehatiLanguage.current
     val scope = rememberCoroutineScope()
     val prefs = remember(context) { DrivePreferences(context) }
     val drive = remember(context, backup) { DriveBackupClient(context, backup) }
@@ -62,7 +65,7 @@ internal fun DriveSettings(
             } catch (_: DriveNeedsConsent) {
                 status = "يلزم تجديد موافقة Google."
             } catch (_: Exception) {
-                status = sehatiText("تعذر إكمال طلب Drive. تحقق من الاتصال أو إعداد OAuth وكلمة مرور النسخة.")
+                status = sehatiTextForLanguage("تعذر إكمال طلب Drive. تحقق من الاتصال أو إعداد OAuth وكلمة مرور النسخة.", selectedLanguage)
             } finally {
                 busy = false
                 refresh++
@@ -167,12 +170,12 @@ internal fun DriveSettings(
                                     try {
                                         val uploaded = drive.upload(drive.grant(state.first), pass, driveBackupName())
                                         prefs.recordStatus(
-                                            sehatiText("تم رفع النسخة المشفرة والتحقق من وجودها في Drive (${uploaded.size} بايت)."),
+                                            sehatiTextForLanguage("تم رفع النسخة المشفرة والتحقق من وجودها في Drive (${uploaded.size} بايت).", selectedLanguage),
                                             success = true
                                         )
                                         status = prefs.status
                                     } catch (error: Exception) {
-                                        prefs.recordStatus("فشلت محاولة رفع النسخة.")
+                                        prefs.recordStatus(sehatiTextForLanguage("فشلت محاولة رفع النسخة.", selectedLanguage))
                                         throw error
                                     }
                                 }

@@ -306,16 +306,13 @@ private fun SehatiApp(
     // temporarily leaves the foreground (for example, to open a PDF picker).
     // FLAG_SECURE remains enabled, and the configured app lock still covers the UI
     // after its timeout; unlocking restores this same destination.
-    val selected = membersState?.firstOrNull { it.id == selectedId }
-    // Resolve a restored details destination after the family list has loaded.
-    // Key on the load state, not the whole Room list, so unrelated database
-    // updates do not restart this effect.
-    LaunchedEffect(screen, selectedId, membersState != null) {
-        if (screen == Screen.DETAILS && membersState != null && selected == null) {
-            selectedId = null
-            screen = Screen.MEMBERS
-        }
+    // Load the selected member directly by ID. Do not make the profile screen
+    // depend on the complete family-list Flow emitting first; that can leave
+    // the profile stuck on its loading indicator even when the member exists.
+    val selectedMemberFlow = remember(selectedId) {
+        selectedId?.let { dao.observeMember(it) } ?: flowOf(null)
     }
+    val selected by selectedMemberFlow.collectAsState(initial = null)
     val allergyFlow = remember(selectedId) {
         selectedId?.let { dao.observeAllergies(it) } ?: flowOf(emptyList())
     }

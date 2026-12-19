@@ -184,7 +184,7 @@ private fun PaletteChoice(palette: SehatiPalette, selected: Boolean, onClick: ()
                     .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
             )
             Spacer(Modifier.width(6.dp))
-            Text(palette.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+            Text(sehatiText(palette.title), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
             RadioButton(selected = selected, onClick = onClick)
         }
     }

@@ -283,7 +283,11 @@ private fun SecuritySection(
         Text(sehatiText("إعادة القفل بعد مغادرة التطبيق: ") + timeoutMinutes + " " + sehatiText(if (timeoutMinutes == 1) "دقيقة" else "دقائق"))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(1, 5, 10, 30).forEach { minutes ->
-                FilterChip(selected = timeoutMinutes == minutes, onClick = { onTimeout(minutes) }, label = { Text(sehatiText(sehatiText("$minutes د"))) })
+                FilterChip(
+                    selected = timeoutMinutes == minutes,
+                    onClick = { onTimeout(minutes) },
+                    label = { Text(if (LocalSehatiLanguage.current == AppLanguage.ENGLISH) "$minutes min" else "$minutes د") }
+                )
             }
         }
     }

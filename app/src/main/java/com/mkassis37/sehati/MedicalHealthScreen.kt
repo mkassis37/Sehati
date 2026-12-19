@@ -282,9 +282,9 @@ private fun <T> RecordListPanel(title: String, empty: String, rows: List<T>, tit
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(rows) { row ->
                 Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(titleOf(row), style = MaterialTheme.typography.titleMedium)
+                    Text(sehatiText(titleOf(row)), style = MaterialTheme.typography.titleMedium)
                     val detail = detailOf(row)
-                    if (detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.bodyMedium)
+                    if (detail.isNotBlank()) Text(sehatiText(detail), style = MaterialTheme.typography.bodyMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton(onClick = { edit(row) }) { Text(sehatiText(sehatiText(sehatiText("تعديل")))) }
                         TextButton(onClick = { pendingDelete = row }) { Text(sehatiText("حذف"), color = MaterialTheme.colorScheme.error) }
@@ -373,11 +373,23 @@ private fun EmergencyPanel(member: FamilyMember, allergies: List<AllergyRecord>,
                     }
                 }
             }
-            if (member.emergencyShowMedications) { Text(sehatiText("الأدوية الحالية"), style = MaterialTheme.typography.titleMedium); Text(medications.filter { it.isActive }.joinToString("\n") { "${it.name} ${it.strength} — ${it.dosage}" }.ifBlank { sehatiText("لا توجد أدوية نشطة مسجلة") }) }
-            if (member.emergencyShowConditions) { Text(sehatiText("الحالات الصحية"), style = MaterialTheme.typography.titleMedium); Text(conditions.filter { it.status != "متوقف" }.joinToString("\n") { "${it.name} — ${it.status}" }.ifBlank { sehatiText("لا توجد حالات مسجلة") }) }
+            if (member.emergencyShowMedications) {
+                Text(sehatiText("الأدوية الحالية"), style = MaterialTheme.typography.titleMedium)
+                val medicationText = medications.filter { it.isActive }
+                    .joinToString("\n") { "${it.name} ${it.strength} — ${it.dosage}" }
+                    .ifBlank { "لا توجد أدوية نشطة مسجلة" }
+                Text(sehatiText(medicationText))
+            }
+            if (member.emergencyShowConditions) {
+                Text(sehatiText("الحالات الصحية"), style = MaterialTheme.typography.titleMedium)
+                val conditionText = conditions.filter { it.status != "متوقف" }
+                    .joinToString("\n") { "${it.name} — ${it.status}" }
+                    .ifBlank { "لا توجد حالات مسجلة" }
+                Text(sehatiText(conditionText))
+            }
             if (member.emergencyShowNotes && member.medicalNotes.isNotBlank()) Text(sehatiText(sehatiText(sehatiText("ملاحظات مهمة: ${member.medicalNotes}"))))
             Text(sehatiText("جهة اتصال للطوارئ"), style = MaterialTheme.typography.titleMedium)
-            Text(listOf(member.emergencyContactName.ifBlank { sehatiText("غير مسجل") }, member.emergencyContactPhone.ifBlank { sehatiText("لا يوجد رقم") }, member.emergencyContactRelation.ifBlank { sehatiText("صلة القرابة غير محددة") }).joinToString(" • "))
+            Text(sehatiText(listOf(member.emergencyContactName.ifBlank { "غير مسجل" }, member.emergencyContactPhone.ifBlank { "لا يوجد رقم" }, member.emergencyContactRelation.ifBlank { "صلة القرابة غير محددة" }).joinToString(" • ")))
         } }
         Button(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text(sehatiText(sehatiText(sehatiText("تعديل البطاقة ومعلومات العرض")))) }
     }

@@ -289,7 +289,6 @@ private fun SehatiApp(
     var quickAddLab by rememberSaveable { mutableStateOf(false) }
     var quickDoseId by rememberSaveable { mutableStateOf<Long?>(null) }
     var selectedId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var pendingMemberOpenId by rememberSaveable { mutableStateOf<Long?>(null) }
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var healthInitialTab by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(lockStore.isEnabled(), lockStore.timeoutMinutes(), appInForeground, locked) {
@@ -308,16 +307,11 @@ private fun SehatiApp(
     // FLAG_SECURE remains enabled, and the configured app lock still covers the UI
     // after its timeout; unlocking restores this same destination.
     val selected = membersState?.firstOrNull { it.id == selectedId }
-    LaunchedEffect(pendingMemberOpenId, membersState) {
-        val pendingId = pendingMemberOpenId ?: return@LaunchedEffect
-        if (membersState?.any { it.id == pendingId } == true) {
-            selectedId = pendingId
-            pendingMemberOpenId = null
-            screen = Screen.DETAILS
-        }
-    }
-    LaunchedEffect(screen, selectedId, membersState, pendingMemberOpenId) {
-        if (screen == Screen.DETAILS && pendingMemberOpenId == null && membersState != null && selected == null) {
+    // Resolve a restored details destination after the family list has loaded.
+    // Key on the load state, not the whole Room list, so unrelated database
+    // updates do not restart this effect.
+    LaunchedEffect(screen, selectedId, membersState != null) {
+        if (screen == Screen.DETAILS && membersState != null && selected == null) {
             selectedId = null
             screen = Screen.MEMBERS
         }
@@ -457,7 +451,11 @@ private fun SehatiApp(
             focusFromTimeline = false
         } else screen = when (screen) {
             Screen.FORM -> if (editingId == null) Screen.MEMBERS else Screen.DETAILS
-            Screen.DETAILS -> Screen.MEMBERS
+            Screen.DETAILS -> {
+                // Stop observing this member's detail tables while the family list is visible.
+                selectedId = null
+                Screen.MEMBERS
+            }
             Screen.ALLERGIES, Screen.LAB_RESULTS, Screen.HEALTH_RECORDS -> Screen.DETAILS
             Screen.MEDICATIONS -> if (medicationOpenedFromSettings) {
                 medicationOpenedFromSettings = false
@@ -655,17 +653,14 @@ private fun SehatiApp(
                         onCancel = { screen = if (editingId == null) Screen.MEMBERS else Screen.DETAILS },
                         onSave = { name, dob, blood, notes, sex, phone, additionalInfo ->
                             if (editing == null) {
-                                val newMemberId = dao.addMember(FamilyMember(
+                                dao.addMember(FamilyMember(
                                     fullName = name, dateOfBirth = dob, bloodGroup = blood,
                                     medicalNotes = notes, sex = sex, phone = phone, additionalInfo = additionalInfo,
                                     updatedAt = System.currentTimeMillis()
                                 ))
-                                selectedId = newMemberId
-                                pendingMemberOpenId = newMemberId
+                                selectedId = null
                                 editingId = null
-                                // Keep the details route active while Room publishes the new member.
-                                // The pending-member effect opens the profile as soon as it is observable.
-                                screen = Screen.DETAILS
+                                screen = Screen.MEMBERS
                             } else {
                                 dao.updateMember(editing.copy(
                                     fullName = name, dateOfBirth = dob, bloodGroup = blood,
@@ -1161,8 +1156,8 @@ private fun MemberDetailsScreen(
 @Composable
 private fun DetailLine(label: String, value: String) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-        Text(value, style = MaterialTheme.typography.bodyLarge)
+        Text(sehatiText(label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+        Text(sehatiText(value), style = MaterialTheme.typography.bodyLarge)
     }
 }
 

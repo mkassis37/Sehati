@@ -289,6 +289,7 @@ private fun SehatiApp(
     var quickAddLab by rememberSaveable { mutableStateOf(false) }
     var quickDoseId by rememberSaveable { mutableStateOf<Long?>(null) }
     var selectedId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var pendingMemberOpenId by rememberSaveable { mutableStateOf<Long?>(null) }
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var healthInitialTab by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(lockStore.isEnabled(), lockStore.timeoutMinutes(), appInForeground, locked) {
@@ -307,8 +308,16 @@ private fun SehatiApp(
     // FLAG_SECURE remains enabled, and the configured app lock still covers the UI
     // after its timeout; unlocking restores this same destination.
     val selected = membersState?.firstOrNull { it.id == selectedId }
-    LaunchedEffect(screen, selectedId, membersState) {
-        if (screen == Screen.DETAILS && membersState != null && selected == null) {
+    LaunchedEffect(pendingMemberOpenId, membersState) {
+        val pendingId = pendingMemberOpenId ?: return@LaunchedEffect
+        if (membersState?.any { it.id == pendingId } == true) {
+            selectedId = pendingId
+            pendingMemberOpenId = null
+            screen = Screen.DETAILS
+        }
+    }
+    LaunchedEffect(screen, selectedId, membersState, pendingMemberOpenId) {
+        if (screen == Screen.DETAILS && pendingMemberOpenId == null && membersState != null && selected == null) {
             selectedId = null
             screen = Screen.MEMBERS
         }
@@ -646,13 +655,17 @@ private fun SehatiApp(
                         onCancel = { screen = if (editingId == null) Screen.MEMBERS else Screen.DETAILS },
                         onSave = { name, dob, blood, notes, sex, phone, additionalInfo ->
                             if (editing == null) {
-                                selectedId = dao.addMember(FamilyMember(
+                                val newMemberId = dao.addMember(FamilyMember(
                                     fullName = name, dateOfBirth = dob, bloodGroup = blood,
                                     medicalNotes = notes, sex = sex, phone = phone, additionalInfo = additionalInfo,
                                     updatedAt = System.currentTimeMillis()
                                 ))
+                                selectedId = newMemberId
+                                pendingMemberOpenId = newMemberId
                                 editingId = null
-                                screen = Screen.MEMBERS
+                                // Keep the details route active while Room publishes the new member.
+                                // The pending-member effect opens the profile as soon as it is observable.
+                                screen = Screen.DETAILS
                             } else {
                                 dao.updateMember(editing.copy(
                                     fullName = name, dateOfBirth = dob, bloodGroup = blood,
@@ -1010,9 +1023,7 @@ private fun MembersScreen(
                                 ).joinToString(" • ")
                                 Text(sehatiText(subtitle).ifBlank { sehatiText("اضغط لعرض الملف الطبي") }, style = MaterialTheme.typography.bodySmall)
                             }
-                            TextButton(onClick = { onOpen(member.id) }) {
-                                Text(sehatiText("عرض"))
-                            }
+                            Text(sehatiText("عرض"), color = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }

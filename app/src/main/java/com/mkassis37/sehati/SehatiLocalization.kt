@@ -937,6 +937,15 @@ private val englishUiText = mapOf(
     "دقيقة" to "minute",
     "دقائق" to "minutes",
     "الطوارئ" to "Emergency",
+    "اللغة والمنطقة" to "Language and region",
+    "ادعم تطوير صحتي" to "Support Sehati development",
+    "حول صحتي" to "About Sehati",
+    "التطبيق" to "App",
+    "سياسة الخصوصية" to "Privacy policy",
+    "الدعم" to "Support",
+    "لا توجد صفحة منشورة ضمن التطبيق حاليًا" to "No privacy policy page is currently published in the app.",
+    "لا توجد قناة دعم مدمجة حاليًا" to "No built-in support channel is currently available.",
+    "صحتي — إدارة الملفات الصحية العائلية" to "Sehati — family medical record management",
 )
 
 private val englishUiFragments = listOf(

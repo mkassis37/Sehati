@@ -262,7 +262,7 @@ class LabReportParserTest {
         assertEquals(3, rows.size)
         assertEquals("x 10^12/L", rows.single { it.testName == "Red blood cell count" }.unit)
         assertEquals(15.2, rows.single { it.testName == "Hemoglobin" }.value!!, 0.0001)
-        assertEquals("IU/L", rows.single { it.testName == "ALT" }.unit)
+        assertEquals("IU/L", rows.single { it.testName == "Alanine aminotransferase" }.unit)
     }
 
     @Test

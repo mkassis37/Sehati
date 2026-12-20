@@ -319,7 +319,7 @@ private fun SehatiApp(
     val selectedLoadState = selectedMemberFlow.collectAsState(initial = false to null).value
     val selected = selectedLoadState.second
     LaunchedEffect(screen, selectedId, selectedLoadState.first, selected?.id) {
-        if (screen == Screen.DETAILS && selectedId != null && selectedLoadState.first && selected == null) {
+        if (screen == Screen.DETAILS && selectedLoadState.first && selected == null) {
             selectedId = null
             screen = Screen.MEMBERS
         }

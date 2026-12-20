@@ -1129,9 +1129,7 @@ private val englishUiTextExtras = mapOf(
     "تعذر العثور على العلاج." to "The medication could not be found.",
     "تعذر حفظ حالة الجرعة." to "Unable to save the dose status.",
     "تعذر تهيئة الكاميرا على هذا الجهاز." to "Unable to initialize the camera on this device.",
-    "تعذر تشغيل محرك معالجة الصور المدمج." to "Unable to start the built-in image processing engine.",
     "تعذر تحديث جدول التنبيهات." to "Unable to update the reminder schedule.",
-    "إعداد المنبهات الدقيقة غير متاح على هذا الجهاز." to "Exact alarm scheduling is not available on this device.",
 )
 
 private val englishUiFragments = listOf(

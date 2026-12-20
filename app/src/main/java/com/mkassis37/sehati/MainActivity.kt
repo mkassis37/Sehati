@@ -308,20 +308,21 @@ private fun SehatiApp(
     // temporarily leaves the foreground (for example, to open a PDF picker).
     // FLAG_SECURE remains enabled, and the configured app lock still covers the UI
     // after its timeout; unlocking restores this same destination.
-    // Load the selected member directly by ID. Do not make the profile screen
-    // depend on the complete family-list Flow emitting first; that can leave
-    // the profile stuck on its loading indicator even when the member exists.
-    val selectedMemberFlow: Flow<Pair<Boolean, FamilyMember?>> = remember(selectedId) {
-        selectedId?.let { id ->
-            dao.observeMember(id).map { member -> true to member }
-        } ?: flowOf(true to null)
-    }
-    val selectedLoadState = selectedMemberFlow.collectAsState(initial = false to null).value
-    val selected = selectedLoadState.second
-    LaunchedEffect(screen, selectedId, selectedLoadState.first, selected?.id) {
-        if (screen == Screen.DETAILS && selectedLoadState.first && selected == null) {
+    // The family list is already observed and loaded before a member can be
+    // tapped. Resolve the selected profile from that same snapshot instead of
+    // starting a second Room Flow whose initial state can race the navigation.
+    val selected = membersState?.firstOrNull { it.id == selectedId }
+    LaunchedEffect(screen, selectedId, membersState, selected?.id) {
+        if (screen == Screen.DETAILS && membersState != null && selectedId != null && selected == null) {
+            // The selected row is genuinely absent from the loaded family list.
+            // Return safely instead of leaving the profile on an endless spinner.
             selectedId = null
             screen = Screen.MEMBERS
+            android.widget.Toast.makeText(
+                context,
+                sehatiTextForLanguage("تعذر العثور على ملف الفرد. لم يتم حذف أي بيانات.", selectedLanguage),
+                android.widget.Toast.LENGTH_LONG
+            ).show()
         }
     }
     val allergyFlow = remember(selectedId) {

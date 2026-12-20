@@ -22,6 +22,7 @@ data class LabReportCandidate(
 object LabReportParser {
     private val arabicTestNames = mapOf(
         "الهيموجلوبين" to "Hemoglobin", "الهيموغلوبين" to "Hemoglobin",
+        "الهيماتوكريت" to "Hematocrit", "حجم الخلايا المرصوصة" to "Hematocrit",
         "صورة الدم الكاملة" to "Complete Blood Count (CBC)", "تعداد الدم الكامل" to "Complete Blood Count (CBC)",
         "كريات الدم البيضاء" to "White Blood Cell Count (WBC)", "خلايا الدم البيضاء" to "White Blood Cell Count (WBC)",
         "كريات الدم الحمراء" to "Red Blood Cell Count (RBC)", "خلايا الدم الحمراء" to "Red Blood Cell Count (RBC)",

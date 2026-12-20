@@ -17,12 +17,16 @@ import androidx.room.withTransaction
 import com.mkassis37.sehati.MainActivity
 import com.mkassis37.sehati.R
 import com.mkassis37.sehati.data.SehatiDatabase
+import com.mkassis37.sehati.data.AppLanguage
+import com.mkassis37.sehati.data.LanguageSettingsStore
+import com.mkassis37.sehati.sehatiTextForLanguage
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -53,6 +57,7 @@ internal class MedicalReminders(context: Context, private val database: SehatiDa
                     ReminderKind.entries.forEach { alarms.cancel(alarmIntent(it)) }
                     return@withLock
                 }
+                val language = LanguageSettingsStore(app).language.first()
                 val now = Instant.now()
                 val zone = ZoneId.systemDefault()
                 val (medications, appointments, doses) = database.withTransaction {
@@ -64,7 +69,12 @@ internal class MedicalReminders(context: Context, private val database: SehatiDa
                     val expected = Instant.ofEpochMilli(expectedAt)
                     if (expected <= now && Duration.between(expected, now).toMinutes() <= 90 &&
                         nextReminder(deliveredKind, expected, zone, medications, appointments, doses) == expected) {
-                        post(deliveredKind, deliveredKind.body, deliveredKind.ordinal + 100)
+                        post(
+                            deliveredKind,
+                            sehatiTextForLanguage(deliveredKind.body, language),
+                            deliveredKind.ordinal + 100,
+                            language
+                        )
                     }
                 }
                 ReminderKind.entries.forEach { kind ->
@@ -78,8 +88,14 @@ internal class MedicalReminders(context: Context, private val database: SehatiDa
             }
         }
 
-    fun testNotification() {
-        post(ReminderKind.DOSE, "هذا إشعار تجريبي من صحتي.", 199)
+    suspend fun testNotification() {
+        val language = LanguageSettingsStore(app).language.first()
+        post(
+            ReminderKind.DOSE,
+            sehatiTextForLanguage("هذا إشعار تجريبي من صحتي.", language),
+            199,
+            language
+        )
     }
 
     private fun schedule(kind: ReminderKind, timestamp: Long) {
@@ -102,18 +118,19 @@ internal class MedicalReminders(context: Context, private val database: SehatiDa
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 
-    private fun post(kind: ReminderKind, message: String, id: Int) {
+    private fun post(kind: ReminderKind, message: String, id: Int, language: AppLanguage) {
         if (!notificationsAllowed) return
         val channel = "sehati-reminders-${kind.name.lowercase()}"
         val manager = app.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel(channel, kind.title, NotificationManager.IMPORTANCE_DEFAULT))
+        val localizedTitle = sehatiTextForLanguage(kind.title, language)
+        manager.createNotificationChannel(NotificationChannel(channel, localizedTitle, NotificationManager.IMPORTANCE_DEFAULT))
         val openApp = PendingIntent.getActivity(
             app, 0, Intent(app, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(app, channel)
             .setSmallIcon(R.drawable.ic_medical_reminder)
-            .setContentTitle("صحتي")
+             .setContentTitle(if (language == AppLanguage.ENGLISH) "Sehati" else "صحتي")
             .setContentText(message)
             .setContentIntent(openApp)
             .setAutoCancel(true)

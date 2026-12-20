@@ -1097,6 +1097,19 @@ private val englishUiText = mapOf(
     "تعذر فتح مفتاح PIN. حاول مجددًا بعد فتح قفل الهاتف." to "Could not unlock the PIN key. Unlock the phone and try again.",
 )
 
+private val englishUiTextExtras = mapOf(
+    "تعذر تشغيل الكاميرا. تحققي من صلاحية الكاميرا ثم حاولي مجددًا." to "Unable to start the camera. Check camera permission and try again.",
+    "يلزم السماح لصحتي باستخدام الكاميرا لالتقاط الصورة الطبية." to "Allow Sehati to use the camera to take a medical photo.",
+    "ملف المسح غير صالح أو حجمه أكبر من 25 MB." to "The scanned file is invalid or larger than 25 MB.",
+    "تعذر فتح منتقي الملفات." to "Unable to open the file picker.",
+    "تعذر طلب صلاحية الكاميرا. تحققي من إعدادات التطبيق." to "Unable to request camera permission. Check the app settings.",
+    "تعذر فتح ماسح المستندات المدمج." to "Unable to open the built-in document scanner.",
+    "لا يوجد تطبيق مثبت لفتح هذا الملف. يلزم قارئ PDF أو عارض صور مناسب." to "No installed app can open this file. Install a PDF reader or image viewer.",
+    "تعذر معاينة الملف." to "Unable to preview the file.",
+    "مستند ممسوح" to "Scanned document",
+    "صورة طبية" to "Medical image",
+)
+
 private val englishUiFragments = listOf(
     "تعذر " to "Unable to ",
     "تعذّر " to "Unable to ",
@@ -1233,6 +1246,7 @@ internal fun medicalTestDisplayName(value: String, language: AppLanguage): Strin
 internal fun sehatiTextForLanguage(arabic: String, language: AppLanguage): String {
     if (language != AppLanguage.ENGLISH) return arabic
     englishUiText[arabic]?.let { return it }
+    englishUiTextExtras[arabic]?.let { return it }
     return englishUiFragments.fold(arabic) { value, (source, target) ->
         value.replace(source, target)
     }

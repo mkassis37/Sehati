@@ -105,6 +105,7 @@ import com.mkassis37.sehati.data.AppLanguage
 import com.mkassis37.sehati.data.LanguageSettingsStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.opencv.android.OpenCVLoader
 import org.opencv.android.Utils
@@ -661,9 +662,16 @@ internal class DocumentScannerActivity : ComponentActivity() {
     }
 
     private fun finishWithError(message: String) {
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
-        setResult(RESULT_CANCELED)
-        finish()
+        lifecycleScope.launch {
+            val language = LanguageSettingsStore(applicationContext).language.first()
+            Toast.makeText(
+                this@DocumentScannerActivity,
+                sehatiTextForLanguage(message, language),
+                Toast.LENGTH_LONG
+            ).show()
+            setResult(RESULT_CANCELED)
+            finish()
+        }
     }
 
     private data class ScannedPage(

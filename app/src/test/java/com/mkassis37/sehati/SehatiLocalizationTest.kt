@@ -33,7 +33,7 @@ class SehatiLocalizationTest {
             sehatiTextForLanguage("تعذر تحديث جدول التنبيهات.", AppLanguage.ENGLISH)
         )
         assertEquals(
-            "Exact alarm scheduling is not available on this device.",
+            "Exact alarm scheduling is unavailable on this device.",
             sehatiTextForLanguage("إعداد المنبهات الدقيقة غير متاح على هذا الجهاز.", AppLanguage.ENGLISH)
         )
     }

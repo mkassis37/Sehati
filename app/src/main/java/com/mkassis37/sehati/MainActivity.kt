@@ -118,7 +118,7 @@ class MainActivity : FragmentActivity() {
             val appearanceStore = remember { AppearanceSettingsStore(applicationContext) }
             val appearance by appearanceStore.settings.collectAsState(initial = AppearanceSettings())
             val languageStore = remember { LanguageSettingsStore(applicationContext) }
-            val selectedLanguage by languageStore.language.collectAsState(initial = AppLanguage.ENGLISH)
+            val selectedLanguage by languageStore.language.collectAsState(initial = AppLanguage.ARABIC)
             var allowScreenshots by rememberSaveable { mutableStateOf(screenshotsInitiallyAllowed) }
             val appearanceScope = rememberCoroutineScope()
             var showSplash by remember { mutableStateOf(savedInstanceState == null) }

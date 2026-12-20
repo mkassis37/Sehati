@@ -195,7 +195,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
 
         setContent {
             val languageStore = remember { LanguageSettingsStore(applicationContext) }
-            val selectedLanguage by languageStore.language.collectAsState(initial = AppLanguage.ENGLISH)
+            val selectedLanguage by languageStore.language.collectAsState(initial = AppLanguage.ARABIC)
             CompositionLocalProvider(
                 LocalSehatiLanguage provides selectedLanguage,
                 LocalLayoutDirection provides if (selectedLanguage == AppLanguage.ENGLISH) LayoutDirection.Ltr else LayoutDirection.Rtl

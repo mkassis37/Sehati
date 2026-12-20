@@ -50,6 +50,8 @@ internal fun rememberDocumentLibrary(
 ): DocumentLibraryActions {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val selectedLanguage = LocalSehatiLanguage.current
+    fun localized(message: String): String = sehatiTextForLanguage(message, selectedLanguage)
     var owner by rememberSaveable { mutableStateOf<Long?>(null) }
     var uri by rememberSaveable { mutableStateOf<Uri?>(null) }
     var cameraPath by rememberSaveable { mutableStateOf<String?>(null) }
@@ -111,7 +113,7 @@ internal fun rememberDocumentLibrary(
             camera.launch(FileProvider.getUriForFile(context, context.packageName + ".fileprovider", photo))
         } catch (_: Exception) {
             clear()
-            Toast.makeText(context, "تعذر تشغيل الكاميرا. تحققي من صلاحية الكاميرا ثم حاولي مجددًا.", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, localized("تعذر تشغيل الكاميرا. تحققي من صلاحية الكاميرا ثم حاولي مجددًا."), Toast.LENGTH_LONG).show()
         }
     }
     val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -120,7 +122,7 @@ internal fun rememberDocumentLibrary(
             launchOrdinaryCamera()
         } else {
             clear()
-            Toast.makeText(context, "يلزم السماح لصحتي باستخدام الكاميرا لالتقاط الصورة الطبية.", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, localized("يلزم السماح لصحتي باستخدام الكاميرا لالتقاط الصورة الطبية."), Toast.LENGTH_LONG).show()
         }
     }
     val scannerLauncher = rememberLauncherForActivityResult(
@@ -143,7 +145,7 @@ internal fun rememberDocumentLibrary(
             ) {
                 scannedFile?.delete()
                 clear()
-                Toast.makeText(context, "ملف المسح غير صالح أو حجمه أكبر من 25 MB.", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, localized("ملف المسح غير صالح أو حجمه أكبر من 25 MB."), Toast.LENGTH_LONG).show()
             } else {
                 cameraPath = scannedFile.name
                 uri = FileProvider.getUriForFile(
@@ -166,7 +168,7 @@ internal fun rememberDocumentLibrary(
                     picker.launch(arrayOf("application/pdf", "image/jpeg", "image/png", "image/webp"))
                 } catch (_: Exception) {
                     clear()
-                    Toast.makeText(context, "تعذر فتح منتقي الملفات.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, localized("تعذر فتح منتقي الملفات."), Toast.LENGTH_SHORT).show()
                 }
             }
         },
@@ -180,7 +182,7 @@ internal fun rememberDocumentLibrary(
                         cameraPermission.launch(Manifest.permission.CAMERA)
                     } catch (_: Exception) {
                         clear()
-                        Toast.makeText(context, "تعذر طلب صلاحية الكاميرا. تحققي من إعدادات التطبيق.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, localized("تعذر طلب صلاحية الكاميرا. تحققي من إعدادات التطبيق."), Toast.LENGTH_LONG).show()
                     }
                 }
             }
@@ -192,7 +194,7 @@ internal fun rememberDocumentLibrary(
                     scannerLauncher.launch(Intent(context, DocumentScannerActivity::class.java))
                 } catch (_: Exception) {
                     clear()
-                    Toast.makeText(context, "تعذر فتح ماسح المستندات المدمج.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, localized("تعذر فتح ماسح المستندات المدمج."), Toast.LENGTH_LONG).show()
                 }
             }
         },
@@ -202,10 +204,10 @@ internal fun rememberDocumentLibrary(
             withContext(Dispatchers.IO + NonCancellable) {
                 val stagedName = cameraPath
                 val sourceName = when {
-                    stagedName?.startsWith("sehati-scan-") == true -> "مستند ممسوح"
-                    stagedName?.startsWith("sehati-camera-") == true -> "صورة طبية"
+                    stagedName?.startsWith("sehati-scan-") == true -> localized("مستند ممسوح")
+                    stagedName?.startsWith("sehati-camera-") == true -> localized("صورة طبية")
                     else -> context.contentResolver.query(pending.uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-                        ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: "مرفق طبي"
+                        ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: localized("مرفق طبي")
                 }
                 val extension = when (pending.uri.lastPathSegment?.substringAfterLast('.', "")?.lowercase()) {
                     "jpg", "jpeg" -> ".jpg"
@@ -254,12 +256,12 @@ internal fun rememberDocumentLibrary(
                     clearOpenedPreview()
                     Toast.makeText(
                         context,
-                        "لا يوجد تطبيق مثبت لفتح هذا الملف. يلزم قارئ PDF أو عارض صور مناسب.",
+                        localized("لا يوجد تطبيق مثبت لفتح هذا الملف. يلزم قارئ PDF أو عارض صور مناسب."),
                         Toast.LENGTH_LONG
                     ).show()
                 } catch (_: Exception) {
                     clearOpenedPreview()
-                    Toast.makeText(context, "تعذر معاينة الملف.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, localized("تعذر معاينة الملف."), Toast.LENGTH_SHORT).show()
                 } finally {
                     pendingFile?.delete()
                     openingDocumentId = null

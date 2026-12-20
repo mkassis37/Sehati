@@ -1129,6 +1129,7 @@ private val englishUiTextExtras = mapOf(
     "تعذر العثور على العلاج." to "The medication could not be found.",
     "تعذر حفظ حالة الجرعة." to "Unable to save the dose status.",
     "تعذر تهيئة الكاميرا على هذا الجهاز." to "Unable to initialize the camera on this device.",
+    "تعذر تشغيل محرك معالجة الصور المدمج." to "Unable to start the built-in image processing engine.",
 )
 
 private val englishUiFragments = listOf(

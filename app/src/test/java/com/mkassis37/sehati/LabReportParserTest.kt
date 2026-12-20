@@ -422,4 +422,16 @@ class LabReportParserTest {
         assertEquals(45.0, hdl.referenceLow!!, 0.0001)
     }
 
+    @Test
+    fun parsesArabicHemoglobinHematocritAndPackedCellVolumeAliases() {
+        val rows = LabReportParser.parse(
+            "الهيموغلوبين\\n13.2\\ng/dL\\n" +
+            "الهيماتوكريت\\n0.41\\nL/L\\n" +
+            "حجم الخلايا المرصوصة\\n41\\n%\\n"
+        )
+        assertTrue(rows.any { it.testName == "Hemoglobin" && it.value == 13.2 && it.unit == "g/dL" })
+        assertTrue(rows.any { it.testName == "Hematocrit" && it.value == 0.41 && it.unit == "L/L" })
+        assertTrue(rows.any { it.testName == "Hematocrit" && it.value == 41.0 && it.unit == "%" })
+    }
+
 }

@@ -22,7 +22,7 @@ class SehatiLocalizationTest {
             )
         )
         assertEquals(
-            "Unable to start the built-in image processing engine.",
+            "The built-in image processing engine could not be started.",
             sehatiTextForLanguage(
                 "تعذر تشغيل محرك معالجة الصور المدمج.",
                 AppLanguage.ENGLISH

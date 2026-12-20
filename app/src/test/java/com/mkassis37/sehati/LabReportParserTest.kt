@@ -424,15 +424,15 @@ class LabReportParserTest {
 
     @Test
     fun parsesArabicHemoglobinAndHematocritNamesIndependently() {
-        val hemoglobin = LabReportParser.parse("الهيموغلوبين\\n13.2\\ng/dL")
+        val hemoglobin = LabReportParser.parse("الهيموغلوبين\n13.2\ng/dL")
         assertTrue("Hemoglobin row was not parsed: $hemoglobin",
             hemoglobin.any { it.testName == "Hemoglobin" && it.value == 13.2 && it.unit == "g/dL" })
 
-        val hematocrit = LabReportParser.parse("الهيماتوكريت\\n0.41\\nL/L")
+        val hematocrit = LabReportParser.parse("الهيماتوكريت\n0.41\nL/L")
         assertTrue("Hematocrit row was not parsed: $hematocrit",
             hematocrit.any { it.testName == "Hematocrit" && it.value == 0.41 && it.unit == "L/L" })
 
-        val packedCellVolume = LabReportParser.parse("حجم الخلايا المرصوصة\\n41\\n%")
+        val packedCellVolume = LabReportParser.parse("حجم الخلايا المرصوصة\n41\n%")
         assertTrue("Packed cell volume row was not parsed: $packedCellVolume",
             packedCellVolume.any { it.testName == "Hematocrit" && it.value == 41.0 && it.unit == "%" })
     }

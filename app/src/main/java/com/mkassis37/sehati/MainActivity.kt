@@ -312,7 +312,7 @@ private fun SehatiApp(
     val selectedMemberFlow = remember(selectedId) {
         selectedId?.let { dao.observeMember(it) } ?: flowOf(null)
     }
-    val selected by selectedMemberFlow.collectAsState(initial = null)
+    val selected = selectedMemberFlow.collectAsState(initial = null).value
     val allergyFlow = remember(selectedId) {
         selectedId?.let { dao.observeAllergies(it) } ?: flowOf(emptyList())
     }

@@ -83,7 +83,9 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.Period
 import java.time.ZoneOffset
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import com.mkassis37.sehati.update.ReleaseUpdater
@@ -309,10 +311,19 @@ private fun SehatiApp(
     // Load the selected member directly by ID. Do not make the profile screen
     // depend on the complete family-list Flow emitting first; that can leave
     // the profile stuck on its loading indicator even when the member exists.
-    val selectedMemberFlow = remember(selectedId) {
-        selectedId?.let { dao.observeMember(it) } ?: flowOf(null)
+    val selectedMemberFlow: Flow<Pair<Boolean, FamilyMember?>> = remember(selectedId) {
+        selectedId?.let { id ->
+            dao.observeMember(id).map { member -> true to member }
+        } ?: flowOf(true to null)
     }
-    val selected = selectedMemberFlow.collectAsState(initial = null).value
+    val selectedLoadState = selectedMemberFlow.collectAsState(initial = false to null).value
+    val selected = selectedLoadState.second
+    LaunchedEffect(screen, selectedId, selectedLoadState.first, selected?.id) {
+        if (screen == Screen.DETAILS && selectedId != null && selectedLoadState.first && selected == null) {
+            selectedId = null
+            screen = Screen.MEMBERS
+        }
+    }
     val allergyFlow = remember(selectedId) {
         selectedId?.let { dao.observeAllergies(it) } ?: flowOf(emptyList())
     }

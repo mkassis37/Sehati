@@ -105,7 +105,11 @@ internal fun ReminderSettings(reminders: MedicalReminders) {
                     }
                 }) { Text(sehatiText(sehatiText("إعداد المنبهات الدقيقة"))) }
             }
-            OutlinedButton(enabled = notificationsAllowed, onClick = reminders::testNotification) {
+            OutlinedButton(enabled = notificationsAllowed, onClick = {
+                scope.launch {
+                    reminders.testNotification()
+                }
+            }) {
                 Text(sehatiText(sehatiText("إرسال إشعار تجريبي")))
             }
             if (message.isNotBlank()) Text(sehatiText(sehatiText(message)), color = MaterialTheme.colorScheme.error)

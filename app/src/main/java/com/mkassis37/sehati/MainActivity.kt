@@ -806,7 +806,8 @@ private fun SehatiApp(
                 MedicalReportScreen(
                     person = selected.fullName,
                     records = reportRecords(selected, allergies, labResults, medications, appointments,
-                        medicalDocuments, conditions, procedures, historyEvents, familyHistory, measurements),
+                        medicalDocuments, conditions, procedures, historyEvents, familyHistory, measurements,
+                        english = selectedLanguage == AppLanguage.ENGLISH),
                     actions = reportActions,
                     modifier = Modifier.padding(padding)
                 )

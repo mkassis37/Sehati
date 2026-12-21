@@ -68,6 +68,44 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
+
+private fun medicalChoiceLabel(value: String, context: android.content.Context): String = when (value) {
+    "نشط" -> context.getString(R.string.mh_status_active)
+    "متوقف" -> context.getString(R.string.mh_status_stopped)
+    "تحت المتابعة" -> context.getString(R.string.mh_status_followup)
+    "مرض سابق" -> context.getString(R.string.mh_previous_illness)
+    "إصابة مهمة" -> context.getString(R.string.mh_important_injury)
+    "دخول مستشفى" -> context.getString(R.string.mh_hospitalization)
+    "إجراء طبي سابق" -> context.getString(R.string.mh_previous_procedure)
+    "الأب" -> context.getString(R.string.mh_father)
+    "الأم" -> context.getString(R.string.mh_mother)
+    "الأخ" -> context.getString(R.string.mh_brother)
+    "الأخت" -> context.getString(R.string.mh_sister)
+    "الأخ غير الشقيق" -> context.getString(R.string.mh_half_brother)
+    "الأخت غير الشقيقة" -> context.getString(R.string.mh_half_sister)
+    "الجد من جهة الأب" -> context.getString(R.string.mh_paternal_grandfather)
+    "الجدة من جهة الأب" -> context.getString(R.string.mh_paternal_grandmother)
+    "الجد من جهة الأم" -> context.getString(R.string.mh_maternal_grandfather)
+    "الجدة من جهة الأم" -> context.getString(R.string.mh_maternal_grandmother)
+    "العم" -> context.getString(R.string.mh_uncle_paternal)
+    "العمة" -> context.getString(R.string.mh_aunt_paternal)
+    "الخال" -> context.getString(R.string.mh_uncle_maternal)
+    "الخالة" -> context.getString(R.string.mh_aunt_maternal)
+    "ابن العم" -> context.getString(R.string.mh_cousin_paternal_male)
+    "ابنة العم" -> context.getString(R.string.mh_cousin_paternal_female)
+    "ابن الخال" -> context.getString(R.string.mh_cousin_maternal_male)
+    "ابنة الخال" -> context.getString(R.string.mh_cousin_maternal_female)
+    "الابن" -> context.getString(R.string.mh_son)
+    "الابنة" -> context.getString(R.string.mh_daughter)
+    "الحفيد" -> context.getString(R.string.mh_grandson)
+    "الحفيدة" -> context.getString(R.string.mh_granddaughter)
+    "قريب آخر" -> context.getString(R.string.mh_other_relative)
+    else -> value
+}
+
+private fun medicalHistoryCategoryLabel(value: String, context: android.content.Context): String =
+    medicalChoiceLabel(value, context)
+
 private data class MedicalTimelineItem(val date: String, val title: String, val summary: String, val kind: String, val recordId: Long)
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -119,14 +157,14 @@ internal fun MedicalHealthScreen(
         when (tab) {
             0 -> SummaryPanel(member, conditions, allergies, measurements, onEditEmergency = { emergencyEditor = true }, onGo = { tab = it })
             1 -> RecordListPanel(stringResource(R.string.mh_conditions_title), stringResource(R.string.mh_conditions_empty), conditions,
-                titleOf = { it.name }, detailOf = { "${it.status} • ${it.diagnosedOn.toDisplayDate().ifBlank { context.getString(R.string.mh_date_unspecified) }}\n${context.getString(R.string.mh_treatment_label, it.treatment.ifBlank { context.getString(R.string.common_not_registered) })}\n${context.getString(R.string.mh_doctor_label, it.diagnosingDoctor.ifBlank { context.getString(R.string.common_not_registered) })}\n${it.notes}" },
+                titleOf = { it.name }, detailOf = { "${medicalChoiceLabel(it.status, context)} • ${it.diagnosedOn.toDisplayDate().ifBlank { context.getString(R.string.mh_date_unspecified) }}\n${context.getString(R.string.mh_treatment_label, it.treatment.ifBlank { context.getString(R.string.common_not_registered) })}\n${context.getString(R.string.mh_doctor_label, it.diagnosingDoctor.ifBlank { context.getString(R.string.common_not_registered) })}\n${it.notes}" },
                 add = { editor = EditorState("condition", null) }, edit = { editor = EditorState("condition", it.id) }, delete = { row -> scope.launch { onDeleteCondition(row.id) } })
             2 -> ProcedurePanel(procedures, documents, onAdd = { editor = EditorState("procedure", null) },
                 onEdit = { editor = EditorState("procedure", it.id) }, onDelete = { row -> scope.launch { onDeleteProcedure(row.id) } },
                 onAttach = { attachProcedureId = it; attachmentPicker.launch(arrayOf("application/pdf", "image/jpeg", "image/png", "image/webp")) },
                 onOpenDocument = onOpenDocument, onDeleteDocument = onDeleteDocument)
             3 -> RecordListPanel(stringResource(R.string.mh_history_title), stringResource(R.string.mh_history_empty), history,
-                titleOf = { "${context.getString(R.string.mh_event_type)}: ${it.title}" }, detailOf = { "${it.eventDate.toDisplayDate().ifBlank { context.getString(R.string.mh_date_unspecified) }}\n${it.notes}" },
+                titleOf = { "${medicalHistoryCategoryLabel(it.category, context)}: ${it.title}" }, detailOf = { "${it.eventDate.toDisplayDate().ifBlank { context.getString(R.string.mh_date_unspecified) }}\n${it.notes}" },
                 add = { editor = EditorState("history", null) }, edit = { editor = EditorState("history", it.id) }, delete = { row -> scope.launch { onDeleteHistory(row.id) } })
             4 -> {
                 Column(Modifier.fillMaxSize()) {

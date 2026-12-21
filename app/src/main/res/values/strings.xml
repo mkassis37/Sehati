@@ -384,4 +384,7 @@
     <string name="main_backup_password_existing">أدخل كلمة المرور التي استُخدمت عند إنشاء النسخة.</string>
     <string name="main_backup_password_label">كلمة مرور النسخة</string>
     <string name="common_continue">متابعة</string>
+    <string name="common_save">حفظ</string>
+    <string name="main_allergy_record">الحساسية</string>
+    <string name="common_other">أخرى</string>
 </resources>

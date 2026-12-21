@@ -383,4 +383,7 @@
     <string name="main_backup_password_existing">Enter the password used to create this backup.</string>
     <string name="main_backup_password_label">Backup Password</string>
     <string name="common_continue">Continue</string>
+    <string name="common_save">Save</string>
+    <string name="main_allergy_record">allergy record</string>
+    <string name="common_other">Other</string>
 </resources>

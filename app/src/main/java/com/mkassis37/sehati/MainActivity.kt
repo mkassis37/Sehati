@@ -315,6 +315,8 @@ private fun SehatiApp(
     var quickAddLab by rememberSaveable { mutableStateOf(false) }
     var quickDoseId by rememberSaveable { mutableStateOf<Long?>(null) }
     var selectedId by rememberSaveable { mutableStateOf<Long?>(null) }
+    // Preserve the tapped row so profile entry never waits for a second Room emission.
+    var selectedMemberSnapshot by remember { mutableStateOf<FamilyMember?>(null) }
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var healthInitialTab by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(lockStore.isEnabled(), lockStore.timeoutMinutes(), appInForeground, locked) {
@@ -335,12 +337,15 @@ private fun SehatiApp(
     // The family list is already observed and loaded before a member can be
     // tapped. Resolve the selected profile from that same snapshot instead of
     // starting a second Room Flow whose initial state can race the navigation.
-    val selected = membersState?.firstOrNull { it.id == selectedId }
-    LaunchedEffect(screen, selectedId, membersLoadState, selected?.id) {
-        if (screen == Screen.DETAILS && membersLoadState is FamilyMembersLoadState.Loaded && selectedId != null && selected == null) {
+    val selectedFromLoadedList = membersState?.firstOrNull { it.id == selectedId }
+    val selected = selectedFromLoadedList ?: selectedMemberSnapshot?.takeIf { it.id == selectedId }
+    LaunchedEffect(screen, selectedId, membersLoadState, selectedFromLoadedList?.id, selectedMemberSnapshot?.id) {
+        if (screen == Screen.DETAILS && membersLoadState is FamilyMembersLoadState.Loaded && selectedId != null && selectedFromLoadedList == null && selectedMemberSnapshot?.id != selectedId) {
             // The selected row is genuinely absent from the loaded family list.
             // Return safely instead of leaving the profile on an endless spinner.
             selectedId = null
+            selectedMemberSnapshot = null
+            selectedMemberSnapshot = null
             screen = Screen.MEMBERS
             android.widget.Toast.makeText(
                 context,
@@ -487,6 +492,7 @@ private fun SehatiApp(
             Screen.DETAILS -> {
                 // Stop observing this member's detail tables while the family list is visible.
                 selectedId = null
+                selectedMemberSnapshot = null
                 Screen.MEMBERS
             }
             Screen.ALLERGIES, Screen.LAB_RESULTS, Screen.HEALTH_RECORDS -> Screen.DETAILS
@@ -590,8 +596,9 @@ private fun SehatiApp(
                 is FamilyMembersLoadState.Loaded -> MembersScreen(members, {
                     editingId = null
                     screen = Screen.FORM
-                }, {
-                    selectedId = it
+                }, { member ->
+                    selectedMemberSnapshot = member
+                    selectedId = member.id
                     screen = Screen.DETAILS
                 }, Modifier.padding(padding))
             }
@@ -604,6 +611,7 @@ private fun SehatiApp(
                 onChooseMember = { searchMemberId = it },
                 search = dao::searchMedicalRecords,
                 open = { result ->
+                    selectedMemberSnapshot = membersState?.firstOrNull { it.id == result.memberId }
                     selectedId = result.memberId
                     openRecord(result.kind, result.recordId, fromTimeline = false)
                 },
@@ -637,6 +645,7 @@ private fun SehatiApp(
                             try {
                                 val removedDocuments = db.deleteMemberAndRecords(selected.id)
                                 selectedId = null
+                                selectedMemberSnapshot = null
                                 screen = Screen.MEMBERS
                                 val cleanupFailed = removedDocuments.map { document ->
                                     runCatching {
@@ -706,6 +715,7 @@ private fun SehatiApp(
                                     updatedAt = System.currentTimeMillis()
                                 ))
                                 selectedId = null
+                                selectedMemberSnapshot = null
                                 editingId = null
                                 screen = Screen.MEMBERS
                             } else {
@@ -1002,6 +1012,7 @@ private fun SehatiApp(
                         try {
                             backup.restore(preview)
                             selectedId = null
+                            selectedMemberSnapshot = null
                             editingId = null
                             backupMessage = "تمت استعادة النسخة الاحتياطية."
                         } catch (cancelled: CancellationException) {
@@ -1069,7 +1080,7 @@ private fun FamilyMembersStatusScreen(
 private fun MembersScreen(
     members: List<FamilyMember>,
     onAdd: () -> Unit,
-    onOpen: (Long) -> Unit,
+    onOpen: (FamilyMember) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1091,7 +1102,7 @@ private fun MembersScreen(
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(members, key = { it.id }) { member ->
-                    Card(Modifier.fillMaxWidth().clickable { onOpen(member.id) }) {
+                    Card(Modifier.fillMaxWidth().clickable { onOpen(member) }) {
                         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Icon(Icons.Outlined.Person, null, tint = MaterialTheme.colorScheme.primary)

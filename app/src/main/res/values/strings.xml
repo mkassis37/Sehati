@@ -910,4 +910,24 @@
     <string name="report_label_no_details">لا توجد تفاصيل إضافية.</string>
     <string name="report_label_cm">سم</string>
     <string name="report_label_kg">كغ</string>
+    <string name="reminder_error_schedule">تعذر تحديث جدول التنبيهات.</string>
+    <string name="reminder_title">الإشعارات والتنبيهات</string>
+    <string name="reminder_allowed">إذن الإشعارات متاح.</string>
+    <string name="reminder_permission_needed">فعّل إذن الإشعارات ليتمكن صحتي من إرسال التنبيهات.</string>
+    <string name="reminder_request_permission">طلب إذن الإشعارات</string>
+    <string name="reminder_android_settings">إعدادات الإشعارات والنغمات في Android</string>
+    <string name="reminder_schedule_note">يُجدول تذكير الموعد قبل 30 دقيقة، وتذكير انتهاء العلاج الساعة 7 صباحًا في اليوم السابق أو يوم البدء للعلاج القصير.</string>
+    <string name="reminder_exact_available">التنبيه الدقيق متاح.</string>
+    <string name="reminder_approximate_warning">التنبيه التقريبي قد يتأخر بسبب إعدادات Android.</string>
+    <string name="reminder_exact_unavailable">إعداد المنبهات الدقيقة غير متاح على هذا الجهاز.</string>
+    <string name="reminder_exact_settings">إعداد المنبهات الدقيقة</string>
+    <string name="reminder_test">إرسال إشعار تجريبي</string>
+    <string name="reminder_kind_dose_title">تذكير الأدوية</string>
+    <string name="reminder_kind_dose_body">افتح صحتي لمراجعة جرعات الأدوية.</string>
+    <string name="reminder_kind_appointment_title">تذكير المواعيد</string>
+    <string name="reminder_kind_appointment_body">افتح صحتي لمراجعة توقيت موعدك الطبي.</string>
+    <string name="reminder_kind_end_title">تذكير انتهاء العلاج</string>
+    <string name="reminder_kind_end_body">افتح صحتي لمراجعة العلاج القريب من الانتهاء.</string>
+    <string name="reminder_test_body">هذا إشعار تجريبي من صحتي.</string>
+    <string name="notification_app_name">صحتي</string>
 </resources>

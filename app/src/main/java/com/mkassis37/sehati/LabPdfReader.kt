@@ -68,7 +68,7 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
     var pageIndex by remember { mutableIntStateOf(0) }
     var extractedText by remember { mutableStateOf("") }
     var candidates by remember { mutableStateOf<List<LabReportCandidate>>(emptyList()) }
-    var status by remember { mutableStateOf("اختر صورة أو تقرير PDF من الهاتف.") }
+    var status by remember { mutableStateOf(context.getString(R.string.lab_pdf_pick_prompt)) }
     var busy by remember { mutableStateOf(false) }
     var savingPdf by remember { mutableStateOf(false) }
     var pdfSaved by remember { mutableStateOf(false) }
@@ -83,7 +83,7 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
             extractedText = ""
             candidates = emptyList()
             pdfSaved = false
-            status = "تم اختيار التقرير. جارٍ فحص صفحاته..."
+            status = context.getString(R.string.lab_pdf_selected_processing)
         }
     }
 
@@ -101,14 +101,14 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
                     }
                 }
                 val descriptor = context.contentResolver.openFileDescriptor(uri, "r")
-                    ?: error("لم يتمكن أندرويد من فتح الملف. جرّبي حفظ PDF على الجهاز أولًا.")
+                    ?: error(context.getString(R.string.lab_pdf_open_failed))
                 descriptor.use { parcel ->
                     require(parcel.statSize in 1..MAX_LAB_PDF_BYTES) {
-                        "اختر ملف PDF محليًا لا يتجاوز 25 ميغابايت."
+                        context.getString(R.string.lab_pdf_size_limit)
                     }
                     PdfRenderer(parcel).use { renderer ->
                         val pages = renderer.pageCount
-                        require(pages in 1..MAX_LAB_PDF_PAGES) { "يدعم الاستيراد من صفحة واحدة إلى 40 صفحة." }
+                        require(pages in 1..MAX_LAB_PDF_PAGES) { context.getString(R.string.lab_pdf_page_limit) }
                         PDFBoxResourceLoader.init(context.applicationContext)
                         val pageTexts = context.contentResolver.openInputStream(uri)?.use { input ->
                             runCatching {
@@ -133,7 +133,7 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
                             for (index in 0 until pages) {
                                 ensureActive()
                                 val pageText = pageTexts.getOrElse(index) { "" }
-                                text.append("\n\n--- الصفحة ${index + 1} ---\n").append(pageText)
+                                text.append(context.getString(R.string.lab_pdf_page_separator, index + 1)).append(pageText)
                                 renderer.openPage(index).use { page ->
                                     val bitmap = page.renderLabPage()
                                     try {
@@ -166,12 +166,12 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
             candidates = LabReportParser.parse(extractedText)
             onExtractedText(extractedText)
             status = if (extractedText.isBlank())
-                "تم فتح الملف، لكن لم يظهر نص قابل للقراءة. تحققي من وضوح الصفحات أو أدخلي النتائج يدويًا."
-            else "تمت معاينة الصفحة الأولى وقراءة النص من $pageCount صفحة."
+                context.getString(R.string.lab_pdf_empty_text)
+            else context.getString(R.string.lab_pdf_read_complete, pageCount)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            status = "تعذرت قراءة هذا الملف: ${error.message ?: "صيغة غير مدعومة"}. جرّبي تنزيله إلى الهاتف ثم اختياره مجددًا."
+            status = context.getString(R.string.lab_pdf_read_error, error.message ?: context.getString(R.string.lab_pdf_unsupported))
         } finally {
             busy = false
         }
@@ -183,7 +183,7 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
         try {
             val bitmap = withContext(Dispatchers.IO) {
                 if (isImage) return@withContext readLabImage(context.contentResolver, uri)
-                val descriptor = context.contentResolver.openFileDescriptor(uri, "r") ?: error("تعذر فتح الملف")
+                val descriptor = context.contentResolver.openFileDescriptor(uri, "r") ?: error(context.getString(R.string.lab_pdf_open_page_failed))
                 descriptor.use { parcel ->
                     PdfRenderer(parcel).use { renderer ->
                         renderer.openPage(pageIndex).use { page ->
@@ -196,30 +196,30 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
             pageBitmap = bitmap
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (_: Exception) { status = "تعذر عرض الصفحة ${pageIndex + 1}." }
+        } catch (_: Exception) { status = context.getString(R.string.lab_pdf_render_page_failed, pageIndex + 1) }
     }
     Card(Modifier.fillMaxWidth()) {
         Column(
             Modifier.fillMaxWidth().heightIn(max = 720.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("قراءة تقرير المختبر", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.lab_pdf_title), style = MaterialTheme.typography.titleMedium)
             Text(
-                "تتم المعالجة على الجهاز دون إرسال التقرير إلى خادم خارجي. تتم قراءة كل الصفحات، وتبقى النتائج بحاجة إلى مراجعتك قبل إضافتها للملف الطبي.",
+                stringResource(R.string.lab_pdf_privacy),
                 style = MaterialTheme.typography.bodySmall
             )
-            Button(onClick = { picker.launch(arrayOf("application/pdf", "image/jpeg", "image/png", "image/webp")) }) { Text("اختيار صورة أو PDF") }
+            Button(onClick = { picker.launch(arrayOf("application/pdf", "image/jpeg", "image/png", "image/webp")) }) { Text(stringResource(R.string.lab_pdf_choose_file)) }
             if (selectedUri != null) {
                 Button(enabled = !busy && !savingPdf && !pdfSaved, onClick = {
                     val uri = selectedUri ?: return@Button
                     scope.launch {
                         savingPdf = true
-                        try { onSavePdf(uri); pdfSaved = true; status = "تم حفظ نسخة مشفرة من التقرير ضمن الملف الطبي." }
+                        try { onSavePdf(uri); pdfSaved = true; status = context.getString(R.string.lab_pdf_saved_encrypted) }
                         catch (cancelled: CancellationException) { throw cancelled }
-                        catch (error: Exception) { status = "تعذر حفظ التقرير: ${error.message ?: "خطأ غير معروف"}" }
+                        catch (error: Exception) { status = context.getString(R.string.lab_pdf_save_error, error.message ?: context.getString(R.string.lab_pdf_unknown_error)) }
                         finally { savingPdf = false }
                     }
-                }) { Text(if (pdfSaved) "تم حفظ التقرير" else if (savingPdf) "جارٍ حفظ التقرير..." else "حفظ الملف الأصلي") }
+                }) { Text(if (pdfSaved) stringResource(R.string.lab_pdf_saved) else if (savingPdf) stringResource(R.string.lab_pdf_saving) else stringResource(R.string.lab_pdf_save_original)) }
             }
             if (selectedUri != null) {
                 Button(enabled = !busy && !savingPdf, onClick = {
@@ -230,43 +230,43 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
                         .putExtra(Intent.EXTRA_STREAM, uri)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     runCatching {
-                        context.startActivity(Intent.createChooser(send, "مشاركة تقرير المختبر"))
+                        context.startActivity(Intent.createChooser(send, context.getString(R.string.lab_pdf_share_title)))
                     }.onFailure {
-                        status = "تعذرت مشاركة الملف. احفظيه أولًا ثم حاولي مشاركته من الملفات."
+                        status = context.getString(R.string.lab_pdf_share_error)
                     }
-                }) { Text("مشاركة التقرير الأصلي") }
+                }) { Text(stringResource(R.string.lab_pdf_share_original)) }
             }
             Text(status, style = MaterialTheme.typography.bodySmall)
             if (busy) CircularProgressIndicator()
             pageBitmap?.let { bitmap ->
-                Text("معاينة الصفحة ${pageIndex + 1} من $pageCount", style = MaterialTheme.typography.titleSmall)
-                Image(bitmap.asImageBitmap(), contentDescription = "معاينة صفحة من تقرير المختبر", modifier = Modifier.fillMaxWidth())
+                Text(stringResource(R.string.lab_pdf_page_preview, pageIndex + 1, pageCount), style = MaterialTheme.typography.titleSmall)
+                Image(bitmap.asImageBitmap(), contentDescription = stringResource(R.string.lab_pdf_page_content_description), modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(enabled = pageIndex > 0, onClick = { pageIndex-- }) { Text("الصفحة السابقة") }
-                    Button(enabled = pageIndex < pageCount - 1, onClick = { pageIndex++ }) { Text("الصفحة التالية") }
+                    Button(enabled = pageIndex > 0, onClick = { pageIndex-- }) { Text(stringResource(R.string.lab_pdf_previous_page)) }
+                    Button(enabled = pageIndex < pageCount - 1, onClick = { pageIndex++ }) { Text(stringResource(R.string.lab_pdf_next_page)) }
                 }
             }
             if (candidates.isNotEmpty()) {
-                Text("نتائج مرشحة للمراجعة (${candidates.size})", style = MaterialTheme.typography.titleSmall)
-                Text("هذه اقتراحات آلية أولية وليست نتائج معتمدة. افتحي كل نتيجة وراجعيها مع التقرير قبل الحفظ.",
+                Text(stringResource(R.string.lab_pdf_candidates, candidates.size), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.lab_pdf_candidates_note),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 candidates.forEach { candidate ->
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(candidate.testName, style = MaterialTheme.typography.titleSmall)
                             Text(listOfNotNull(candidate.qualitativeValue ?: candidate.value?.toString(), candidate.unit.takeIf { it.isNotBlank() }).joinToString(" "))
-                            Text("المرجع المقروء: " + (candidate.referenceLow?.toString() ?: "—") + " إلى " + (candidate.referenceHigh?.toString() ?: "—"), style = MaterialTheme.typography.bodySmall)
-                            Text("النص الأصلي: " + candidate.sourceLine, style = MaterialTheme.typography.bodySmall)
-                            Button(onClick = { selectedUri?.let { onCandidateSelected(candidate, it) } }) { Text("مراجعة وإدخال هذه النتيجة") }
+                            Text(stringResource(R.string.lab_pdf_reference_read) + ": " + (candidate.referenceLow?.toString() ?: "—") + " " + stringResource(R.string.lab_reference_compare_to) + " " + (candidate.referenceHigh?.toString() ?: "—"), style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.lab_pdf_original_text) + ": " + candidate.sourceLine, style = MaterialTheme.typography.bodySmall)
+                            Button(onClick = { selectedUri?.let { onCandidateSelected(candidate, it) } }) { Text(stringResource(R.string.lab_pdf_review_add)) }
                         }
                     }
                 }
             }
             if (extractedText.isNotBlank()) {
-                Text("النص المستخرج من جميع الصفحات", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.lab_pdf_extracted_text), style = MaterialTheme.typography.titleSmall)
                 Text(extractedText, style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    "تنبيه: قد يخطئ OCR في قراءة العربية والإنجليزية والأرقام والفواصل والوحدات. طابقي كل قيمة مع صورة التقرير قبل حفظها.",
+                    stringResource(R.string.lab_pdf_ocr_note),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -277,17 +277,17 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
 
 private fun readLabImage(resolver: android.content.ContentResolver, uri: Uri): Bitmap {
     resolver.openFileDescriptor(uri, "r")?.use {
-        require(it.statSize in 1..MAX_LAB_PDF_BYTES) { "اختر صورة محلية لا تتجاوز 25 ميغابايت." }
-    } ?: error("تعذر فتح الصورة.")
+        require(it.statSize in 1..MAX_LAB_PDF_BYTES) { context.getString(R.string.lab_image_size_limit) }
+    } ?: error(context.getString(R.string.lab_image_open_failed))
     val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
-    require(options.outWidth > 0 && options.outHeight > 0) { "تعذر قراءة أبعاد الصورة." }
+    require(options.outWidth > 0 && options.outHeight > 0) { context.getString(R.string.lab_image_dimensions_failed) }
     val edge = maxOf(options.outWidth, options.outHeight)
     options.inSampleSize = 1
     while (edge / options.inSampleSize > 2400) options.inSampleSize *= 2
     options.inJustDecodeBounds = false
     return resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
-        ?: error("تعذر فك ترميز الصورة.")
+        ?: error(context.getString(R.string.lab_image_decode_failed))
 }
 
 internal suspend fun recognizeLabImage(context: android.content.Context, bitmap: Bitmap): String {
@@ -336,7 +336,7 @@ internal fun createArabicTesseract(context: android.content.Context): TessBaseAP
     return TessBaseAPI().also { api ->
         if (!api.init(root.absolutePath, "ara")) {
             api.recycle()
-            throw IllegalStateException("تعذر تهيئة نموذج اللغة العربية")
+            throw IllegalStateException(context.getString(R.string.lab_ocr_arabic_model_failed))
         }
         api.setPageSegMode(TessBaseAPI.PageSegMode.PSM_AUTO)
     }

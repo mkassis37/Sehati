@@ -166,6 +166,15 @@ private fun medicationOptionLabel(value: String): String = when (value) {
     "تحميلة واحدة" -> stringResource(R.string.med_amount_one_suppository)
     "تحميلتان" -> stringResource(R.string.med_amount_two_suppositories)
     "لصقة واحدة" -> stringResource(R.string.med_amount_one_patch)
+    "2.5 مل" -> stringResource(R.string.med_amount_2_5_ml)
+    "5 مل" -> stringResource(R.string.med_amount_5_ml)
+    "7.5 مل" -> stringResource(R.string.med_amount_7_5_ml)
+    "10 مل" -> stringResource(R.string.med_amount_10_ml)
+    "15 مل" -> stringResource(R.string.med_amount_15_ml)
+    "20 مل" -> stringResource(R.string.med_amount_20_ml)
+    "0.5 مل" -> stringResource(R.string.med_amount_0_5_ml)
+    "1 مل" -> stringResource(R.string.med_amount_1_ml)
+    "2 مل" -> stringResource(R.string.med_amount_2_ml)
     else -> value
 }
 

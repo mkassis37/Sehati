@@ -387,4 +387,15 @@
     <string name="common_save">حفظ</string>
     <string name="main_allergy_record">الحساسية</string>
     <string name="common_other">أخرى</string>
+    <string name="settings_date_format_ar">يوم/شهر/سنة</string>
+    <string name="appearance_title">المظهر والألوان</string>
+    <string name="appearance_description">اختاري نظام الألوان ووضع العرض. يسري التغيير مباشرة ويُحفظ على هذا الجهاز.</string>
+    <string name="appearance_colors">الألوان</string>
+    <string name="appearance_display_mode">وضع العرض</string>
+    <string name="appearance_selected">المحدد: %1$s • %2$s</string>
+    <string name="appearance_reset">استعادة المظهر الافتراضي</string>
+    <string name="support_paragraph">إذا كان التطبيق مفيدًا لك ولعائلتك، يمكنك المساهمة اختياريًا في استمرار تطويره وتحسين ميزاته.</string>
+    <string name="support_paypal">ادعمنا عبر PayPal</string>
+    <string name="support_paypal_note">المساهمة اختيارية وتتم على موقع PayPal. لا يجمع صحتي أي بيانات دفع ولا يخزن معلومات البطاقة أو الحساب.</string>
+    <string name="settings_version_label">الإصدار</string>
 </resources>

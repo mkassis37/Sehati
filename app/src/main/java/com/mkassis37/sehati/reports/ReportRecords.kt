@@ -1,6 +1,7 @@
 package com.mkassis37.sehati.reports
 
 import com.mkassis37.sehati.data.*
+import com.mkassis37.sehati.LAB_TEST_CATALOG
 
 private fun reportValue(value: String, english: Boolean): String {
     if (!english) return value

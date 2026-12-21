@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mkassis37.sehati.data.AppointmentStatus
 import com.mkassis37.sehati.data.FamilyMember
@@ -48,13 +49,21 @@ import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-private enum class CalendarView(val label: String) {
-    MONTH("شهري"), WEEK("أسبوعي"), DAY("يومي"), HISTORY("الزيارات السابقة")
+private enum class CalendarView(val labelRes: Int) {
+    MONTH(R.string.appt_view_month), WEEK(R.string.appt_view_week), DAY(R.string.appt_view_day), HISTORY(R.string.appt_view_history)
 }
 
-private val arabicLocale = Locale.forLanguageTag("ar-JO")
-private val monthTitle = DateTimeFormatter.ofPattern("MMMM uuuu", arabicLocale)
-private val dayTitle = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(arabicLocale)
+@Composable
+private fun appointmentStatusLabel(status: AppointmentStatus): String = stringResource(
+    when (status) {
+        AppointmentStatus.UPCOMING -> R.string.appt_status_upcoming
+        AppointmentStatus.COMPLETED -> R.string.appt_status_completed
+        AppointmentStatus.CANCELLED -> R.string.appt_status_cancelled
+    }
+)
+
+private val monthTitle = DateTimeFormatter.ofPattern("MMMM uuuu", Locale.getDefault())
+private val dayTitle = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault())
 
 @Composable
 internal fun AppointmentScreen(
@@ -79,7 +88,7 @@ internal fun AppointmentScreen(
     var deletingNow by remember(member.id) { mutableStateOf(false) }
     var error by remember(member.id) { mutableStateOf("") }
     val day = LocalDate.parse(selectedDay)
-    val weekStart = day.with(WeekFields.of(arabicLocale).dayOfWeek(), 1)
+    val weekStart = day.with(WeekFields.of(Locale.getDefault()).dayOfWeek(), 1)
     val monthStart = day.withDayOfMonth(1)
     val monthGridStart = monthStart.with(WeekFields.of(arabicLocale).dayOfWeek(), 1)
     val groups = appointments.groupBy { it.date }
@@ -104,28 +113,28 @@ internal fun AppointmentScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { Text("مواعيد ${member.fullName}", style = MaterialTheme.typography.titleLarge) }
+        item { Text(stringResource(R.string.appt_title, member.fullName), style = MaterialTheme.typography.titleLarge) }
         if (focusedId == null) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CalendarView.entries.take(3).forEach { option ->
-                        FilterChip(view == option, { view = option }, label = { Text(option.label) })
+                        FilterChip(view == option, { view = option }, label = { Text(stringResource(option.labelRes)) })
                     }
                 }
                 FilterChip(
                     view == CalendarView.HISTORY,
                     { view = if (view == CalendarView.HISTORY) CalendarView.MONTH else CalendarView.HISTORY },
-                    label = { Text(CalendarView.HISTORY.label) }
+                    label = { Text(stringResource(CalendarView.HISTORY.labelRes)) }
                 )
             }
             if (view != CalendarView.HISTORY) {
                 item {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { move(-1) }) { Text("السابق") }
+                        TextButton(onClick = { move(-1) }) { Text(stringResource(R.string.common_previous)) }
                         Text(day.format(monthTitle), style = MaterialTheme.typography.titleMedium)
-                        TextButton(onClick = { move(1) }) { Text("التالي") }
+                        TextButton(onClick = { move(1) }) { Text(stringResource(R.string.common_next)) }
                     }
-                    DatePickerField("الانتقال إلى تاريخ", selectedDay, { selectedDay = it }, Modifier.fillMaxWidth())
+                    DatePickerField(stringResource(R.string.appt_go_to_date), selectedDay, { selectedDay = it }, Modifier.fillMaxWidth())
                 }
             }
             if (view == CalendarView.MONTH || view == CalendarView.WEEK) {
@@ -156,15 +165,15 @@ internal fun AppointmentScreen(
             }
             item {
                 if (view != CalendarView.HISTORY) {
-                    Text(if (view == CalendarView.WEEK) "مواعيد الأسبوع" else day.format(dayTitle))
+                    Text(if (view == CalendarView.WEEK) stringResource(R.string.appt_week_schedule) else day.format(dayTitle))
                 }
                 Button(onClick = { editingId = null; showEditor = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text("إضافة موعد")
+                    Text(stringResource(R.string.appt_add))
                 }
             }
         }
         if (error.isNotEmpty()) item { Text(error, color = MaterialTheme.colorScheme.error) }
-        if (visible.isEmpty()) item { Text("لا توجد مواعيد في هذا العرض.") }
+        if (visible.isEmpty()) item { Text(stringResource(R.string.appt_none_view)) }
         items(visible, key = { it.id }) { record ->
             AppointmentCard(
                 record,
@@ -184,8 +193,8 @@ internal fun AppointmentScreen(
     deleting?.let { record ->
         AlertDialog(
             onDismissRequest = { if (!deletingNow) deleting = null },
-            title = { Text("حذف الموعد؟") },
-            text = { Text("سيُحذف موعد ${record.doctor} وتفاصيل الزيارة. تبقى المرفقات في ملف الفرد.") },
+            title = { Text(stringResource(R.string.appt_delete_confirm_title)) },
+            text = { Text(stringResource(R.string.appt_delete_confirm_body, record.doctor)) },
             confirmButton = {
                 TextButton(enabled = !deletingNow, onClick = {
                     scope.launch {
@@ -194,20 +203,20 @@ internal fun AppointmentScreen(
                             if (onDelete(record)) {
                                 error = ""
                             } else {
-                                error = "تعذر العثور على الموعد."
+                                error = context.getString(R.string.appt_not_found)
                             }
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (_: Exception) {
-                            error = "تعذر حذف الموعد."
+                            error = context.getString(R.string.appt_delete_failed)
                         } finally {
                             deleting = null
                             deletingNow = false
                         }
                     }
-                }) { Text("حذف") }
+                }) { Text(stringResource(R.string.common_delete)) }
             },
-            dismissButton = { TextButton(enabled = !deletingNow, onClick = { deleting = null }) { Text("إلغاء") } }
+            dismissButton = { TextButton(enabled = !deletingNow, onClick = { deleting = null }) { Text(stringResource(R.string.common_cancel)) } }
         )
     }
 }
@@ -237,11 +246,11 @@ private fun AppointmentCard(
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(record.doctor, style = MaterialTheme.typography.titleMedium)
-            Text("${record.date.toDisplayDate()} • ${record.time} • ${AppointmentStatus.entries.firstOrNull { it.name == record.status }?.label.orEmpty()}")
+            Text("${record.date.toDisplayDate()} • ${record.time} • ${AppointmentStatus.entries.firstOrNull { it.name == record.status }?.let { appointmentStatusLabel(it) }.orEmpty()}")
             listOf(
-                "التخصص" to record.specialty, "المركز" to record.facility, "سبب الزيارة" to record.reason,
-                "ملاحظات" to record.notes, "نتيجة الزيارة" to record.outcome,
-                "التشخيص" to record.diagnosis, "التوصيات" to record.recommendations
+                stringResource(R.string.appt_specialty) to record.specialty, stringResource(R.string.appt_facility) to record.facility, stringResource(R.string.appt_reason) to record.reason,
+                stringResource(R.string.appt_notes) to record.notes, stringResource(R.string.appt_outcome) to record.outcome,
+                stringResource(R.string.appt_diagnosis) to record.diagnosis, stringResource(R.string.appt_recommendations) to record.recommendations
             ).forEach { (label, value) ->
                 if (value.isNotBlank()) Text("$label · $value")
             }
@@ -251,9 +260,9 @@ private fun AppointmentCard(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = onAttach) { Text("إرفاق ملف") }
-                TextButton(onClick = onEdit) { Text("تعديل") }
-                TextButton(onClick = onDelete) { Text("حذف", color = MaterialTheme.colorScheme.error) }
+                TextButton(onClick = onAttach) { Text(stringResource(R.string.appt_attach_file)) }
+                TextButton(onClick = onEdit) { Text(stringResource(R.string.common_edit)) }
+                TextButton(onClick = onDelete) { Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) }
             }
         }
     }
@@ -286,25 +295,25 @@ private fun AppointmentEditor(
     var error by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text(if (record == null) "إضافة موعد" else "تعديل الموعد والزيارة") },
+        title = { Text(if (record == null) stringResource(R.string.appt_add) else stringResource(R.string.appt_edit_title)) },
         text = {
             Column(Modifier.heightIn(max = 530.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(doctor, { doctor = it }, label = { Text("اسم الطبيب") }, singleLine = true)
-                OutlinedTextField(specialty, { specialty = it }, label = { Text("التخصص") }, singleLine = true)
-                OutlinedTextField(facility, { facility = it }, label = { Text("المركز الطبي") }, singleLine = true)
-                DatePickerField("التاريخ", date, { date = it }, Modifier.fillMaxWidth())
-                OutlinedButton(onClick = { showTime = true }, modifier = Modifier.fillMaxWidth()) { Text("الوقت · $time") }
-                OutlinedTextField(reason, { reason = it }, label = { Text("سبب الزيارة") })
-                OutlinedTextField(notes, { notes = it }, label = { Text("ملاحظات") })
+                OutlinedTextField(doctor, { doctor = it }, label = { Text(stringResource(R.string.appt_doctor_name)) }, singleLine = true)
+                OutlinedTextField(specialty, { specialty = it }, label = { Text(stringResource(R.string.appt_specialty)) }, singleLine = true)
+                OutlinedTextField(facility, { facility = it }, label = { Text(stringResource(R.string.appt_medical_center)) }, singleLine = true)
+                DatePickerField(stringResource(R.string.common_date), date, { date = it }, Modifier.fillMaxWidth())
+                OutlinedButton(onClick = { showTime = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.appt_time, time)) }
+                OutlinedTextField(reason, { reason = it }, label = { Text(stringResource(R.string.appt_reason)) })
+                OutlinedTextField(notes, { notes = it }, label = { Text(stringResource(R.string.appt_notes)) })
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     AppointmentStatus.entries.forEach { option ->
-                        FilterChip(status == option, { status = option }, label = { Text(option.label) })
+                        FilterChip(status == option, { status = option }, label = { Text(appointmentStatusLabel(option)) })
                     }
                 }
                 if (status == AppointmentStatus.COMPLETED) {
-                    OutlinedTextField(outcome, { outcome = it }, label = { Text("نتيجة الزيارة") })
-                    OutlinedTextField(diagnosis, { diagnosis = it }, label = { Text("التشخيص كما سجله الطبيب") })
-                    OutlinedTextField(recommendations, { recommendations = it }, label = { Text("التوصيات") })
+                    OutlinedTextField(outcome, { outcome = it }, label = { Text(stringResource(R.string.appt_outcome)) })
+                    OutlinedTextField(diagnosis, { diagnosis = it }, label = { Text(stringResource(R.string.appt_diagnosis_as_recorded)) })
+                    OutlinedTextField(recommendations, { recommendations = it }, label = { Text(stringResource(R.string.appt_recommendations)) })
                 }
                 if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
             }
@@ -312,7 +321,7 @@ private fun AppointmentEditor(
         confirmButton = {
             TextButton(enabled = !busy, onClick = {
                 if (doctor.isBlank()) {
-                    error = "أدخل اسم الطبيب."
+                    error = context.getString(R.string.appt_enter_doctor)
                     return@TextButton
                 }
                 val edited = MedicalAppointment(
@@ -325,16 +334,16 @@ private fun AppointmentEditor(
                 scope.launch {
                     busy = true
                     try {
-                        if (onSave(edited)) onDismiss() else error = "تعذر العثور على الموعد."
+                        if (onSave(edited)) onDismiss() else error = context.getString(R.string.appt_not_found)
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
-                        error = "تعذر حفظ الموعد."
+                        error = context.getString(R.string.appt_save_failed)
                     } finally {
                         busy = false
                     }
                 }
-            }) { Text("حفظ") }
+            }) { Text(stringResource(R.string.common_save)) }
         },
         dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text("إلغاء") } }
     )
@@ -343,15 +352,15 @@ private fun AppointmentEditor(
         val state = rememberTimePickerState(initialTime.hour, initialTime.minute, android.text.format.DateFormat.is24HourFormat(context))
         AlertDialog(
             onDismissRequest = { showTime = false },
-            title = { Text("وقت الموعد") },
+            title = { Text(stringResource(R.string.appt_time_title)) },
             text = { TimeInput(state) },
             confirmButton = {
                 TextButton(onClick = {
                     time = LocalTime.of(state.hour, state.minute).toString()
                     showTime = false
-                }) { Text("اختيار") }
+                }) { Text(stringResource(R.string.common_select)) }
             },
-            dismissButton = { TextButton(onClick = { showTime = false }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { showTime = false }) { Text(stringResource(R.string.common_cancel)) } }
         )
     }
 }

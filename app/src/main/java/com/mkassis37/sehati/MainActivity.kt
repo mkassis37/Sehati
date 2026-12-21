@@ -470,8 +470,8 @@ private fun SehatiApp(
                             }
                         })
                     val promptInfo = BiometricPrompt.PromptInfo.Builder()
-                        .setTitle("فتح صحتي")
-                        .setSubtitle("تحقق من هويتك للمتابعة")
+                        .setTitle(getString(R.string.main_open_app))
+                        .setSubtitle(getString(R.string.main_verify_identity))
                         .setAllowedAuthenticators(authenticators)
                     if (Build.VERSION.SDK_INT < 30) promptInfo.setNegativeButtonText(stringResource(R.string.main_use_pin))
                     prompt.authenticate(promptInfo.build())
@@ -602,7 +602,7 @@ private fun SehatiApp(
                     onAddProcedure = { dao.addProcedure(it); Unit }, onUpdateProcedure = { dao.updateProcedure(it) },
                     onDeleteProcedure = { db.deleteProcedureAndUnlinkAttachments(it, selected.id) },
                     onAttachProcedure = { procedureId, uri ->
-                        saveMemberDocument(uri, selected.id, "مرفق العملية", DocumentCategory.PROCEDURE, procedureId)
+                        saveMemberDocument(uri, selected.id, context.getString(R.string.main_procedure_attachment), DocumentCategory.PROCEDURE, procedureId)
                     },
                     onAddHistory = { dao.addHistoryEvent(it); Unit }, onUpdateHistory = { dao.updateHistoryEvent(it) },
                     onDeleteHistory = { dao.deleteHistoryEvent(it, selected.id) },
@@ -620,7 +620,7 @@ private fun SehatiApp(
             Screen.FORM -> {
                 val editing = members.firstOrNull { it.id == editingId }
                 if (editingId != null && editing == null) {
-                    Text("بيانات الفرد غير متاحة.", Modifier.padding(padding).padding(16.dp))
+                    Text(stringResource(R.string.main_member_unavailable), Modifier.padding(padding).padding(16.dp))
                 } else {
                     MemberFormScreen(editing,
                         onCancel = { screen = if (editingId == null) Screen.MEMBERS else Screen.DETAILS },
@@ -669,7 +669,7 @@ private fun SehatiApp(
                         }
                     },
                     deleteResult = { db.deleteLabResultAndUnlinkAttachments(it, selected.id) },
-                    saveDocument = { uri -> saveMemberDocument(uri, selected.id, "تقرير طبي.pdf", DocumentCategory.LAB) },
+                    saveDocument = { uri -> saveMemberDocument(uri, selected.id, context.getString(R.string.main_medical_report_pdf), DocumentCategory.LAB) },
                     openDocument = documentLibrary.open,
                     deleteDocument = ::deleteMemberDocument,
                     modifier = Modifier.padding(padding)
@@ -758,10 +758,10 @@ private fun SehatiApp(
                         } else {
                             scope.launch {
                                 updateBusy = true
-                                updateStatus = "جارٍ فحص الإصدارات..."
+                                updateStatus = context.getString(R.string.main_update_checking)
                                 try {
                                     availableRelease = releaseUpdater.checkForUpdate(BuildConfig.VERSION_CODE)
-                                    updateStatus = if (availableRelease == null) "أنت تستخدم أحدث إصدار." else "يتوفر تحديث ${availableRelease?.versionName}."
+                                    updateStatus = if (availableRelease == null) context.getString(R.string.main_update_latest) else context.getString(R.string.main_update_available, availableRelease?.versionName.orEmpty())
                                 } catch (_: Exception) { updateStatus = context.getString(R.string.main_update_failed_retry) }
                                 finally { updateBusy = false }
                             }
@@ -834,7 +834,7 @@ private fun SehatiApp(
                     catch (_: Exception) { updateStatus = context.getString(R.string.main_update_download_failed) }
                     finally { updateBusy = false }
                 }
-            }) { Text(if (updateBusy) "جارٍ العمل..." else "تنزيل وتثبيت") } },
+            }) { Text(if (updateBusy) stringResource(R.string.main_working) else stringResource(R.string.main_download_install)) } },
             dismissButton = { TextButton(onClick = { availableRelease = null }) { Text(stringResource(R.string.main_later)) } }
         )
     }
@@ -849,7 +849,7 @@ private fun SehatiApp(
                 showPinSetup = false
                 settingsRefresh++
             } catch (_: Exception) {
-                android.widget.Toast.makeText(context, "تعذر حفظ رمز PIN عبر مفتاح الجهاز.", android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(context, context.getString(R.string.main_pin_save_failed), android.widget.Toast.LENGTH_LONG).show()
             } finally {
                 entered.fill('\u0000')
             }
@@ -942,7 +942,7 @@ private fun SehatiApp(
                         }
                     }
                 }
-            }) { Text(if (restoringBackup) "جارٍ الاستعادة…" else "استعادة واستبدال البيانات") } },
+            }) { Text(if (restoringBackup) stringResource(R.string.main_backup_restoring) else stringResource(R.string.main_backup_restore_replace)) } },
             dismissButton = { TextButton(enabled = !restoringBackup, onClick = { discardCurrentBackupPreview() }) { Text(stringResource(R.string.common_cancel)) } }
         )
     }
@@ -990,9 +990,9 @@ private fun MembersScreen(
                                     member.dateOfBirth.ageOnDate()?.let { stringResource(R.string.main_age_years, it) },
                                     member.bloodGroup.takeIf { it.isNotBlank() }?.let { stringResource(R.string.main_blood_group_value, it) }
                                 ).joinToString(" • ")
-                                Text(subtitle.ifBlank { "اضغط لعرض الملف الطبي" }, style = MaterialTheme.typography.bodySmall)
+                                Text(subtitle.ifBlank { stringResource(R.string.main_open_profile_hint) }, style = MaterialTheme.typography.bodySmall)
                             }
-                            Text("عرض")
+                            Text(stringResource(R.string.common_view))
                         }
                     }
                 }
@@ -1106,7 +1106,7 @@ private fun MemberDetailsScreen(
                         onClick = { if (onlyMedication == null) onMedications() else onRecordDose(onlyMedication.id) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(if (onlyMedication == null) "فتح سجل الجرعات" else "تسجيل جرعة · ${onlyMedication.name}")
+                        Text(if (onlyMedication == null) stringResource(R.string.main_open_dose_history) else stringResource(R.string.main_log_dose, onlyMedication.name))
                     }
                 }
             }
@@ -1206,7 +1206,7 @@ private fun MemberFormScreen(
                 saving = true
                 error = ""
                 try { onSave(name.trim(), dob, blood.trim(), notes.trim(), sex.trim(), phone.trim(), additionalInfo.trim()) }
-                catch (_: Exception) { error = "تعذّر حفظ البيانات. بقيت المعلومات المدخلة كما هي." }
+                catch (_: Exception) { error = context.getString(R.string.main_save_data_failed) }
                 finally { saving = false }
             }
         }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) stringResource(R.string.common_saving_long) else stringResource(R.string.main_save_profile)) }
@@ -1286,7 +1286,7 @@ private fun AllergyScreen(
                     saving = true; operationError = ""
                     runCatching { deleteAllergy(record.id) }
                         .onSuccess { pendingDelete = null }
-                        .onFailure { operationError = "تعذر حذف سجل الحساسية. لم يُغلق التنبيه؛ حاولي مرة أخرى." }
+                        .onFailure { operationError = context.getString(R.string.main_delete_allergy_failed) }
                     saving = false
                 }
             }) { Text(if (saving) stringResource(R.string.main_deleting) else stringResource(R.string.common_delete_permanently), color = MaterialTheme.colorScheme.error) } },
@@ -1301,7 +1301,7 @@ private fun AllergyScreen(
                     saving = true; operationError = ""
                     runCatching { if (recordToEdit == null) addAllergy(record) else updateAllergy(record) }
                         .onSuccess { showDialog = false; editingId = null }
-                        .onFailure { operationError = "تعذر حفظ سجل الحساسية. بقي النموذج مفتوحًا؛ حاولي مرة أخرى." }
+                        .onFailure { operationError = context.getString(R.string.main_save_allergy_failed) }
                     saving = false
                 }
             }

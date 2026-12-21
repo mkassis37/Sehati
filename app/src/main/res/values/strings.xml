@@ -990,4 +990,19 @@
     <string name="scan_full_image">كامل الصورة</string>
     <string name="scan_rotate">تدوير</string>
     <string name="scan_camera_setup_failed">تعذر تهيئة الكاميرا على هذا الجهاز.</string>
+    <string name="appointment_attachment_default">مرفق طبي</string>
+    <string name="appointment_attachment_saved">حُفظ المرفق المشفر.</string>
+    <string name="appointment_attachment_failed">تعذر إرفاق الملف بالموعد.</string>
+    <string name="doc_camera_start_failed">تعذر تشغيل الكاميرا. تحققي من صلاحية الكاميرا ثم حاولي مجددًا.</string>
+    <string name="doc_camera_permission_required">يلزم السماح لصحتي باستخدام الكاميرا لالتقاط الصورة الطبية.</string>
+    <string name="doc_scan_file_invalid">ملف المسح غير صالح أو حجمه أكبر من 25 MB.</string>
+    <string name="doc_picker_failed">تعذر فتح منتقي الملفات.</string>
+    <string name="doc_camera_permission_failed">تعذر طلب صلاحية الكاميرا. تحققي من إعدادات التطبيق.</string>
+    <string name="doc_scanner_open_failed">تعذر فتح ماسح المستندات المدمج.</string>
+    <string name="doc_scanned_name">مستند ممسوح</string>
+    <string name="doc_photo_name">صورة طبية</string>
+    <string name="doc_attachment_name">مرفق طبي</string>
+    <string name="doc_no_viewer">لا يوجد تطبيق مثبت لفتح هذا الملف. يلزم قارئ PDF أو عارض صور مناسب.</string>
+    <string name="doc_preview_failed">تعذر معاينة الملف.</string>
+    <string name="scan_splash_description">شاشة بداية صحتي</string>
 </resources>

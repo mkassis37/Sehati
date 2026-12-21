@@ -1,4 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">صحتي | Sehati</string>
+
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_home_title">إعدادات صحتي</string>
+    <string name="settings_home_prompt">اختر قسماً لإدارة إعداداته.</string>
+    <string name="settings_appearance">المظهر والتصميم</string>
+    <string name="settings_appearance_desc">الألوان ووضع العرض</string>
+    <string name="settings_language">اللغة والمنطقة</string>
+    <string name="settings_language_desc">لغة التطبيق وتنسيق التاريخ والوقت</string>
+    <string name="settings_security">الأمان والتشفير</string>
+    <string name="settings_security_desc">قفل التطبيق وحماية الملفات</string>
+    <string name="settings_backup">النسخ الاحتياطي والاستعادة</string>
+    <string name="settings_backup_desc">إنشاء نسخة مشفرة واستعادتها</string>
+    <string name="settings_drive">Google Drive</string>
+    <string name="settings_drive_desc">حالة النسخ السحابي</string>
+    <string name="settings_notifications">الإشعارات والتنبيهات</string>
+    <string name="settings_notifications_desc">التنبيهات والأذونات</string>
+    <string name="settings_medications">الأدوية والعلاجات</string>
+    <string name="settings_medications_desc">سجل أدوية الفرد</string>
+    <string name="settings_updates">التحديثات والإصدار</string>
+    <string name="settings_updates_desc">الإصدار الحالي وفحص التحديثات</string>
+    <string name="settings_about">معلومات التطبيق</string>
+    <string name="settings_about_desc">النسخة والدعم والخصوصية</string>
+    <string name="settings_support">الدعم المالي</string>
+    <string name="settings_support_desc">المساهمة اختيارياً في استمرار التطوير</string>
+    <string name="settings_diagnostics">التطوير والتشخيص</string>
+    <string name="settings_diagnostics_desc">حالة الخدمات التقنية</string>
+    <string name="language_region_title">لغة التطبيق</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_english">English</string>
+    <string name="language_date_format">تنسيق التاريخ</string>
+    <string name="language_time_zone">المنطقة الزمنية</string>
+    <string name="language_device">لغة الجهاز</string>
+    <string name="language_selection_note">سيتم تطبيق اللغة المختارة على جميع شاشات التطبيق.</string>
 </resources>

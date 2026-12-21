@@ -337,7 +337,7 @@ private fun <T> RecordListPanel(title: String, empty: String, rows: List<T>, tit
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.titleLarge)
-            Button(onClick = add) { Text("إضافة") }
+            Button(onClick = add) { Text(stringResource(R.string.common_add)) }
         }
         if (rows.isEmpty()) Text(empty, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(12.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -347,18 +347,18 @@ private fun <T> RecordListPanel(title: String, empty: String, rows: List<T>, tit
                     val detail = detailOf(row)
                     if (detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.bodyMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { edit(row) }) { Text("تعديل") }
-                        TextButton(onClick = { pendingDelete = row }) { Text("حذف", color = MaterialTheme.colorScheme.error) }
+                        TextButton(onClick = { edit(row) }) { Text(stringResource(R.string.common_edit)) }
+                        TextButton(onClick = { pendingDelete = row }) { Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) }
                     }
                 } }
             }
         }
     }
     pendingDelete?.let { row -> AlertDialog(
-        onDismissRequest = { pendingDelete = null }, title = { Text("تأكيد الحذف") },
-        text = { Text("سيُحذف هذا السجل نهائيًا من الملف الطبي.") },
-        confirmButton = { TextButton(onClick = { delete(row); pendingDelete = null }) { Text("حذف") } },
-        dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("إلغاء") } }
+        onDismissRequest = { pendingDelete = null }, title = { Text(stringResource(R.string.mh_confirm_delete)) },
+        text = { Text(stringResource(R.string.mh_delete_record_warning)) },
+        confirmButton = { TextButton(onClick = { delete(row); pendingDelete = null }) { Text(stringResource(R.string.common_delete)) } },
+        dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text(stringResource(R.string.common_cancel)) } }
     ) }
 }
 
@@ -453,7 +453,7 @@ private fun MeasurementTrendChart(title: String, points: List<Pair<String, Doubl
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall)
             if (ordered.isEmpty()) {
-                Text("أضيفي قياسين مؤرخين على الأقل لعرض المنحنى.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.mh_chart_add_two), style = MaterialTheme.typography.bodySmall)
             } else {
                 val lineColor = MaterialTheme.colorScheme.primary
                 val gridColor = MaterialTheme.colorScheme.outlineVariant
@@ -485,9 +485,9 @@ private fun MeasurementTrendChart(title: String, points: List<Pair<String, Doubl
                 }
                 val first = ordered.first()
                 val last = ordered.last()
-                Text("الأقدم: ${first.second} $unit • ${first.first}", style = MaterialTheme.typography.bodySmall)
-                Text("الأحدث: ${last.second} $unit • ${last.first}", style = MaterialTheme.typography.bodySmall)
-                if (ordered.size == 1) Text("يلزم قياس آخر لإظهار اتجاه التغير.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.mh_chart_oldest, first.second.toString(), unit, first.first.toString()), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.mh_chart_latest, last.second.toString(), unit, last.first.toString()), style = MaterialTheme.typography.bodySmall)
+                if (ordered.size == 1) Text(stringResource(R.string.mh_chart_need_more), style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -496,34 +496,34 @@ private fun MeasurementTrendChart(title: String, points: List<Pair<String, Doubl
 @Composable
 private fun TimelinePanel(items: List<MedicalTimelineItem>, onOpen: (String, Long) -> Unit) {
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("السجل الزمني الصحي", style = MaterialTheme.typography.headlineSmall)
-        Text("الأحداث معروضة من سجلاتها الأصلية؛ لا تُنشأ نسخة إضافية منها.", style = MaterialTheme.typography.bodySmall)
-        if (items.isEmpty()) Text("ستظهر هنا الأحداث الصحية عند إضافتها.", modifier = Modifier.padding(12.dp))
+        Text(stringResource(R.string.mh_timeline_title), style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.mh_timeline_original), style = MaterialTheme.typography.bodySmall)
+        if (items.isEmpty()) Text(stringResource(R.string.mh_timeline_empty), modifier = Modifier.padding(12.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(items) { item -> Card(Modifier.fillMaxWidth().clickable { onOpen(item.kind, item.recordId) }) {
                 Column(Modifier.padding(14.dp)) {
                     Text(item.title, style = MaterialTheme.typography.titleMedium)
-                    Text(item.date.toDisplayDate().ifBlank { "التاريخ غير محدد" })
+                    Text(item.date.toDisplayDate().ifBlank { stringResource(R.string.mh_date_unspecified) })
                     if (item.summary.isNotBlank()) Text(item.summary)
-                    Text("اضغطي لفتح القسم", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.mh_open_section), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 }
             } }
         }
     }
 }
 
-private fun buildTimeline(conditions: List<ChronicCondition>, procedures: List<MedicalProcedure>, history: List<MedicalHistoryEvent>, familyHistory: List<FamilyDiseaseHistory>, allergies: List<AllergyRecord>, medications: List<MedicationRecord>, labResults: List<com.mkassis37.sehati.data.LabResult>, documents: List<MedicalDocument>, measurements: List<BodyMeasurement>, appointments: List<MedicalAppointment>) = buildList {
-    conditions.forEach { add(MedicalTimelineItem(it.diagnosedOn, "حالة صحية: ${it.name}", it.status, "CONDITION", it.id)) }
-    procedures.forEach { add(MedicalTimelineItem(it.performedOn, "إجراء طبي: ${it.name}", it.facility, "PROCEDURE", it.id)) }
-    history.forEach { add(MedicalTimelineItem(it.eventDate, "${it.category}: ${it.title}", it.notes, "HISTORY", it.id)) }
-    familyHistory.forEach { add(MedicalTimelineItem("", "تاريخ عائلي — ليس تشخيصًا: ${it.disease}", "${it.relative} • ${it.notes}", "FAMILY_HISTORY", it.id)) }
-    allergies.forEach { add(MedicalTimelineItem(Instant.ofEpochMilli(it.createdAt).atZone(ZoneId.systemDefault()).toLocalDate().toString(), "حساسية: ${it.substance.ifBlank { it.commercialName }}", it.severity, "ALLERGY", it.id)) }
-    medications.forEach { add(MedicalTimelineItem(it.startDate, "دواء: ${it.name}", if (it.isActive) "نشط" else "متوقف", "MEDICATION", it.id)) }
-    medications.filter { !it.isActive && it.endDate.isNotBlank() }.forEach { add(MedicalTimelineItem(it.endDate, "إيقاف دواء: ${it.name}", it.endDate, "MEDICATION", it.id)) }
-    labResults.forEach { add(MedicalTimelineItem(it.performedAt, "فحص: ${it.testName}", it.displayValue, "LAB", it.id)) }
-    documents.forEach { add(MedicalTimelineItem(Instant.ofEpochMilli(it.addedAt).atZone(ZoneId.systemDefault()).toLocalDate().toString(), "مرفق: ${it.displayName}", "الوثائق والتحاليل", "DOCUMENT", it.id)) }
-    appointments.forEach { add(MedicalTimelineItem(it.date, "موعد: ${it.doctor}", listOf(it.time, it.facility, it.reason).filter(String::isNotBlank).joinToString(" • "), "VISIT", it.id)) }
-    measurements.forEach { add(MedicalTimelineItem(it.measuredOn, "قياس جسدي", listOfNotNull(it.heightCm?.let { h -> "$h سم" }, it.weightKg?.let { w -> "$w كغ" }).joinToString(" • "), "MEASUREMENT", it.id)) }
+private fun buildTimeline(conditions: List<ChronicCondition>, procedures: List<MedicalProcedure>, history: List<MedicalHistoryEvent>, familyHistory: List<FamilyDiseaseHistory>, allergies: List<AllergyRecord>, medications: List<MedicationRecord>, labResults: List<com.mkassis37.sehati.data.LabResult>, documents: List<MedicalDocument>, measurements: List<BodyMeasurement>, appointments: List<MedicalAppointment>, context: android.content.Context) = buildList {
+    conditions.forEach { add(MedicalTimelineItem(it.diagnosedOn, context.getString(R.string.mh_timeline_condition, it.name), medicalChoiceLabel(it.status, context), "CONDITION", it.id)) }
+    procedures.forEach { add(MedicalTimelineItem(it.performedOn, context.getString(R.string.mh_timeline_procedure, it.name), it.facility, "PROCEDURE", it.id)) }
+    history.forEach { add(MedicalTimelineItem(it.eventDate, "${medicalHistoryCategoryLabel(it.category, context)}: ${it.title}", it.notes, "HISTORY", it.id)) }
+    familyHistory.forEach { add(MedicalTimelineItem("", context.getString(R.string.mh_timeline_family, it.disease), "${medicalChoiceLabel(it.relative, context)} • ${it.notes}", "FAMILY_HISTORY", it.id)) }
+    allergies.forEach { add(MedicalTimelineItem(Instant.ofEpochMilli(it.createdAt).atZone(ZoneId.systemDefault()).toLocalDate().toString(), context.getString(R.string.mh_timeline_allergy, it.substance.ifBlank { it.commercialName }), healthAllergySeverityLabel(it.severity), "ALLERGY", it.id)) }
+    medications.forEach { add(MedicalTimelineItem(it.startDate, context.getString(R.string.mh_timeline_medication, it.name), context.getString(if (it.isActive) R.string.mh_status_active else R.string.mh_status_stopped), "MEDICATION", it.id)) }
+    medications.filter { !it.isActive && it.endDate.isNotBlank() }.forEach { add(MedicalTimelineItem(it.endDate, context.getString(R.string.mh_timeline_stop_med, it.name), it.endDate, "MEDICATION", it.id)) }
+    labResults.forEach { add(MedicalTimelineItem(it.performedAt, context.getString(R.string.mh_timeline_lab, it.testName), it.displayValue, "LAB", it.id)) }
+    documents.forEach { add(MedicalTimelineItem(Instant.ofEpochMilli(it.addedAt).atZone(ZoneId.systemDefault()).toLocalDate().toString(), context.getString(R.string.mh_timeline_attachment, it.displayName), context.getString(R.string.mh_documents_labs), "DOCUMENT", it.id)) }
+    appointments.forEach { add(MedicalTimelineItem(it.date, context.getString(R.string.mh_timeline_visit, it.doctor), listOf(it.time, it.facility, it.reason).filter(String::isNotBlank).joinToString(" • "), "VISIT", it.id)) }
+    measurements.forEach { add(MedicalTimelineItem(it.measuredOn, context.getString(R.string.mh_timeline_measurement), listOfNotNull(it.heightCm?.let { h -> context.getString(R.string.mh_height_value, h.toString()) }, it.weightKg?.let { w -> context.getString(R.string.mh_weight_value, w.toString()) }).joinToString(" • "), "MEASUREMENT", it.id)) }
 }.sortedByDescending { it.date }
 
 private data class EditorState(val kind: String, val id: Long?)

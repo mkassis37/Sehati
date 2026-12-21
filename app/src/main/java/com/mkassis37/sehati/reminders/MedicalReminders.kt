@@ -64,7 +64,7 @@ internal class MedicalReminders(context: Context, private val database: SehatiDa
                     val expected = Instant.ofEpochMilli(expectedAt)
                     if (expected <= now && Duration.between(expected, now).toMinutes() <= 90 &&
                         nextReminder(deliveredKind, expected, zone, medications, appointments, doses) == expected) {
-                        post(deliveredKind, deliveredKind.body, deliveredKind.ordinal + 100)
+                        post(deliveredKind, app.getString(deliveredKind.bodyRes), deliveredKind.ordinal + 100)
                     }
                 }
                 ReminderKind.entries.forEach { kind ->
@@ -79,7 +79,7 @@ internal class MedicalReminders(context: Context, private val database: SehatiDa
         }
 
     fun testNotification() {
-        post(ReminderKind.DOSE, "هذا إشعار تجريبي من صحتي.", 199)
+        post(ReminderKind.DOSE, app.getString(R.string.reminder_test_body), 199)
     }
 
     private fun schedule(kind: ReminderKind, timestamp: Long) {
@@ -106,14 +106,14 @@ internal class MedicalReminders(context: Context, private val database: SehatiDa
         if (!notificationsAllowed) return
         val channel = "sehati-reminders-${kind.name.lowercase()}"
         val manager = app.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel(channel, kind.title, NotificationManager.IMPORTANCE_DEFAULT))
+        manager.createNotificationChannel(NotificationChannel(channel, app.getString(kind.titleRes), NotificationManager.IMPORTANCE_DEFAULT))
         val openApp = PendingIntent.getActivity(
             app, 0, Intent(app, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(app, channel)
             .setSmallIcon(R.drawable.ic_medical_reminder)
-            .setContentTitle("صحتي")
+            .setContentTitle(app.getString(R.string.notification_app_name))
             .setContentText(message)
             .setContentIntent(openApp)
             .setAutoCancel(true)

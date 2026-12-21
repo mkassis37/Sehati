@@ -11,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.mkassis37.sehati.data.FamilyMember
@@ -192,6 +193,12 @@ private fun LabResultEditor(
     onSave: suspend (LabResult, Uri?) -> Boolean
 ) {
     val scope = rememberCoroutineScope()
+    val englishMode = LocalConfiguration.current.locales[0]?.language == "en"
+    val testSuggestions = remember(englishMode) {
+        LAB_TEST_CATALOG.map { if (englishMode) it.englishName else it.arabicName }
+    }
+    val noUnitLabel = if (englishMode) "No unit" else "بدون وحدة"
+    val customUnitLabel = if (englishMode) "Custom unit" else "وحدة مخصصة"
     var name by rememberSaveable(existing?.id, candidate?.testName) {
         mutableStateOf(existing?.testName ?: candidate?.testName.orEmpty())
     }
@@ -233,13 +240,13 @@ private fun LabResultEditor(
                 label = { Text("اسم الفحص") }, placeholder = { Text("اكتبي الاسم أو اختاري فحصًا شائعًا") },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = testNameMenuExpanded) },
                 modifier = Modifier.fillMaxWidth().menuAnchor(), singleLine = true)
-            val matchingTests = LAB_TEST_NAME_SUGGESTIONS.filter { it.contains(name.trim(), ignoreCase = true) }
+            val matchingTests = testSuggestions.filter { it.contains(name.trim(), ignoreCase = true) }
             ExposedDropdownMenu(expanded = testNameMenuExpanded, onDismissRequest = { testNameMenuExpanded = false }) {
-                (if (name.isBlank()) LAB_TEST_NAME_SUGGESTIONS else matchingTests).forEach { option ->
+                (if (name.isBlank()) testSuggestions else matchingTests).forEach { option ->
                     DropdownMenuItem(text = { Text(option) }, onClick = { name = option; testNameMenuExpanded = false })
                 }
                 if (name.isNotBlank() && matchingTests.none { it.equals(name.trim(), ignoreCase = true) }) {
-                    DropdownMenuItem(text = { Text("استخدام الاسم المكتوب: ${name.trim()}") }, onClick = { testNameMenuExpanded = false })
+                    DropdownMenuItem(text = { Text(if (englishMode) "Use entered name: ${name.trim()}" else "استخدام الاسم المكتوب: ${name.trim()}") }, onClick = { testNameMenuExpanded = false })
                 }
             }
         }
@@ -251,17 +258,17 @@ private fun LabResultEditor(
             modifier = Modifier.fillMaxWidth(), singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = if (qualitative) KeyboardType.Text else KeyboardType.Decimal))
         ExposedDropdownMenuBox(expanded = unitMenuExpanded, onExpandedChange = { unitMenuExpanded = it }) {
-            OutlinedTextField(value = if (customUnit) "وحدة مخصصة" else unit, onValueChange = {}, readOnly = true,
-                label = { Text("وحدة النتيجة (اختياري)") }, placeholder = { Text("اختاري الوحدة") },
+            OutlinedTextField(value = if (customUnit) customUnitLabel else if (unit.isBlank()) noUnitLabel else unit, onValueChange = {}, readOnly = true,
+                label = { Text("وحدة النتيجة (اختياري)") }, placeholder = { Text(if (englishMode) "Select a unit" else "اختاري الوحدة") },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = unitMenuExpanded) },
                 modifier = Modifier.fillMaxWidth().menuAnchor(), singleLine = true)
             ExposedDropdownMenu(expanded = unitMenuExpanded, onDismissRequest = { unitMenuExpanded = false }) {
-                (LAB_RESULT_UNITS + "أخرى / كتابة وحدة مخصصة").forEach { choice ->
-                    DropdownMenuItem(text = { Text(choice) }, onClick = {
+                (LAB_RESULT_UNITS + customUnitLabel).forEach { choice ->
+                    DropdownMenuItem(text = { Text(if (choice.isBlank()) noUnitLabel else choice) }, onClick = {
                         val wasCustom = customUnit
-                        customUnit = choice.startsWith("أخرى")
+                        customUnit = choice == customUnitLabel
                         if (customUnit && !wasCustom) unit = ""
-                        if (!customUnit) unit = if (choice == "بدون وحدة") "" else choice
+                        if (!customUnit) unit = choice
                         unitMenuExpanded = false
                     })
                 }
@@ -314,40 +321,3 @@ private fun LabResultEditor(
     }, dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text("إلغاء") } })
 }
 
-private val LAB_RESULT_UNITS = listOf(
-    "بدون وحدة", "mg/dL", "mmol/L", "µmol/L", "ng/mL", "pg/mL", "g/dL", "g/L", "mg/L",
-    "mEq/L", "mmol/mol", "%", "U/L", "IU/L", "mIU/L", "µIU/mL", "ng/dL", "µg/dL", "µg/L",
-    "fL", "pg", "10³/µL", "10⁶/µL", "cells/µL", "mm/h", "mL/min/1.73m²", "copies/mL", "ثانية", "دقيقة"
-)
-private val LAB_TEST_NAME_SUGGESTIONS = listOf(
-    "تعداد الدم الكامل (CBC)", "الهيموغلوبين (Hemoglobin)", "الهيماتوكريت (Hematocrit)",
-    "كريات الدم البيضاء (WBC)", "كريات الدم الحمراء (RBC)", "الصفائح الدموية (Platelets)",
-    "العدلات (Neutrophils)", "الخلايا اللمفاوية (Lymphocytes)", "الخلايا الحمضية (Eosinophils)",
-    "سكر صائم (Fasting glucose)", "سكر عشوائي (Random glucose)", "سكر بعد الطعام (Post-meal glucose)",
-    "الهيموغلوبين السكري (HbA1c)", "الكرياتينين (Creatinine)", "اليوريا (Urea)", "نيتروجين اليوريا (BUN)",
-    "معدل الترشيح الكبيبي (eGFR)", "حمض اليوريك (Uric acid)", "إنزيم ALT", "إنزيم AST", "الفوسفاتاز القلوي (ALP)",
-    "جاما جلوتاميل ترانسفيراز (GGT)", "البيليروبين الكلي (Total bilirubin)", "البيليروبين المباشر (Direct bilirubin)",
-    "الألبومين (Albumin)", "الكوليسترول الكلي (Total cholesterol)", "الكوليسترول الضار (LDL)",
-    "الكوليسترول النافع (HDL)", "الدهون الثلاثية (Triglycerides)", "الصوديوم (Sodium)", "البوتاسيوم (Potassium)",
-    "الكلوريد (Chloride)", "الكالسيوم (Calcium)", "المغنيسيوم (Magnesium)", "الفوسفات (Phosphate)",
-    "هرمون الغدة الدرقية المحفز (TSH)", "الثيروكسين الحر (Free T4)", "ثلاثي يودوثيرونين الحر (Free T3)",
-    "فيتامين د (Vitamin D)", "فيتامين ب12 (Vitamin B12)", "حمض الفوليك (Folate)", "الفيريتين (Ferritin)",
-    "الحديد (Iron)", "البروتين المتفاعل C (CRP)", "سرعة ترسيب الدم (ESR)", "تحليل البول الكامل (Urinalysis)",
-    "مزرعة البول (Urine culture)", "مزرعة الدم (Blood culture)", "اختبار الحمل (hCG)", "زمن البروثرومبين (PT/INR)",
-    "زمن الثرومبوبلاستين الجزئي (aPTT)", "الأميليز (Amylase)", "الليباز (Lipase)", "مستضد البروستاتا (PSA)",
-    "الخلايا الوحيدة (Monocytes)", "الخلايا القاعدية (Basophils)", "الشبكيات (Reticulocytes)", "لطاخة الدم (Blood smear)",
-    "الغازات في الدم (Blood gas)", "البيكربونات (Bicarbonate)", "ثاني أكسيد الكربون (CO2)", "الأسمولالية (Osmolality)",
-    "اللاكتات (Lactate)", "بروتين كلي (Total protein)", "غلوبولين (Globulin)", "نسبة ألبومين/غلوبولين (A/G ratio)",
-    "نازعة هيدروجين اللاكتات (LDH)", "كرياتين كيناز (CK)", "تروبونين (Troponin)", "الببتيد الدماغي المدر للصوديوم (BNP)",
-    "الأمونيا (Ammonia)", "النحاس (Copper)", "الزنك (Zinc)", "فيتامين أ (Vitamin A)", "فيتامين هـ (Vitamin E)",
-    "مستوى حمض الفالبرويك (Valproate level)", "مستوى الليثيوم (Lithium level)", "مستوى الديجوكسين (Digoxin level)",
-    "مستضد التهاب الكبد B (HBsAg)", "أجسام مضادة لالتهاب الكبد C (Anti-HCV)", "فحص HIV", "فحص كوفيد-19 (COVID-19)",
-    "فحص الإنفلونزا (Influenza)", "فحص جرثومة المعدة (H. pylori)", "أجسام مضادة للسيلياك (tTG-IgA)",
-    "الأجسام المضادة للنواة (ANA)", "العامل الروماتويدي (Rheumatoid factor)", "أجسام مضادة CCP",
-    "هرمون جار الدرقية (PTH)", "الكالسيتونين (Calcitonin)", "هرمون النمو (Growth hormone)", "البرولاكتين (Prolactin)",
-    "التستوستيرون (Testosterone)", "الإستروجين (Estradiol)", "البروجسترون (Progesterone)",
-    "الهرمون اللوتيني (LH)", "الهرمون المنبه للجريب (FSH)", "تحليل البراز (Stool analysis)", "الدم الخفي في البراز (FOBT)",
-    "زرع البلغم (Sputum culture)", "مزرعة الحلق (Throat culture)", "مزرعة الجروح (Wound culture)",
-    "الكثافة النوعية للبول (Urine specific gravity)", "الزلال في البول (Urine albumin)",
-    "نسبة الألبومين/الكرياتينين في البول (UACR)", "تحليل آخر"
-)

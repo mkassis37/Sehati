@@ -1,5 +1,6 @@
 package com.mkassis37.sehati
 
+import android.content.Context
 import android.os.Bundle
 import android.os.Build
 import android.view.WindowManager
@@ -88,13 +89,18 @@ import com.mkassis37.sehati.update.ReleaseUpdater
 import com.mkassis37.sehati.update.SehatiRelease
 
 class MainActivity : FragmentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(SehatiLocaleManager.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        val appLayoutDirection = if (SehatiLocaleManager.isEnglish(this)) LayoutDirection.Ltr else LayoutDirection.Rtl
         super.onCreate(savedInstanceState)
         val db = runCatching { SehatiDatabase.getInstance(applicationContext) }.getOrNull()
         if (db == null) {
             setContent {
                 SehatiTheme {
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    CompositionLocalProvider(LocalLayoutDirection provides appLayoutDirection) {
                         Column(Modifier.fillMaxSize().padding(24.dp),
                             verticalArrangement = Arrangement.Center) {
                             Text("تعذر فتح البيانات المشفرة", style = MaterialTheme.typography.headlineSmall)
@@ -117,7 +123,7 @@ class MainActivity : FragmentActivity() {
             val appearanceScope = rememberCoroutineScope()
             var showSplash by remember { mutableStateOf(savedInstanceState == null) }
             SehatiTheme(appearance = appearance) {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                CompositionLocalProvider(LocalLayoutDirection provides appLayoutDirection) {
                     if (showSplash) {
                         SehatiSplashScreen()
                         LaunchedEffect(Unit) {
@@ -699,6 +705,13 @@ private fun SehatiApp(
             } else {
                 SettingsSectionScreen(
                     section = settingsSection!!,
+                    currentLanguage = SehatiLocaleManager.currentLanguage(this),
+                    onLanguageSelected = { language ->
+                        if (language != SehatiLocaleManager.currentLanguage(this)) {
+                            SehatiLocaleManager.setLanguage(this, language)
+                            recreate()
+                        }
+                    },
                     refreshToken = settingsRefresh,
                     appearance = appearance,
                     reminders = reminders,

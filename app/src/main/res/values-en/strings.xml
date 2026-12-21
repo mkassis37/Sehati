@@ -326,7 +326,6 @@
     <string name="main_reaction">Reaction or symptoms: %1$s</string>
     <string name="main_severity">Severity: %1$s</string>
     <string name="main_notes_value">Notes: %1$s</string>
-    <string name="common_edit">Edit</string>
     <string name="common_delete_record">Delete Record</string>
     <string name="main_delete_life_threatening">Delete life-threatening allergy?</string>
     <string name="main_delete_allergy_title">Delete allergy record?</string>
@@ -397,12 +396,8 @@
     <string name="support_paypal">Support us on PayPal</string>
     <string name="support_paypal_note">Contributions are optional and handled on PayPal. Sehati does not collect payment data or store card or account details.</string>
     <string name="settings_version_label">Version</string>
-    <string name="appearance_title">Appearance and Colors</string>
-    <string name="appearance_description">Choose a color palette and display mode. Changes apply immediately and are saved on this device.</string>
-    <string name="appearance_colors">Colors</string>
     <string name="appearance_mode">Display Mode</string>
     <string name="appearance_palette_selected">Selected: %1$s • %2$s</string>
-    <string name="appearance_reset">Restore Default Appearance</string>
     <string name="palette_medical_teal">Medical Teal</string>
     <string name="palette_calm_blue">Calm Blue</string>
     <string name="palette_natural_green">Natural Green</string>
@@ -434,9 +429,6 @@
     <string name="main_register_dose">Record Dose · %1$s</string>
     <string name="common_separator">; </string>
     <string name="common_unspecified_label">Unspecified</string>
-    <string name="common_cancel">Cancel</string>
-    <string name="common_saving">Saving…</string>
-    <string name="common_save">Save</string>
     <string name="common_date_select">Select date</string>
     <string name="common_health_notes">Medical history and notes</string>
 </resources>

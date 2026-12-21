@@ -594,4 +594,19 @@
     <string name="search_min_chars">أدخل حرفين على الأقل.</string>
     <string name="search_empty">لم يعثر البحث على سجلات مطابقة.</string>
     <string name="search_narrow">ضيّق البحث لعرض نتائج أكثر تحديدًا.</string>
+    <string name="dose_dialog_title">سجل جرعات %1$s</string>
+    <string name="dose_date">تاريخ الجرعات</string>
+    <string name="dose_none_today">لا توجد جرعات مجدولة أو مسجلة لهذا اليوم.</string>
+    <string name="dose_unrecorded">غير مسجلة</string>
+    <string name="dose_taken">أُخذت</string>
+    <string name="dose_missed">فاتت</string>
+    <string name="dose_snooze_10">تأجيل 10 دقائق</string>
+    <string name="dose_save_missing_med">تعذر العثور على العلاج.</string>
+    <string name="dose_save_failed">تعذر حفظ حالة الجرعة.</string>
+    <string name="dose_recent_title">آخر الجرعات المسجلة</string>
+    <string name="dose_none_recorded">لا توجد جرعات مسجلة بعد.</string>
+    <string name="common_done">تم</string>
+    <string name="dose_status_taken">مأخوذة</string>
+    <string name="dose_status_missed">فائتة</string>
+    <string name="dose_status_snoozed">مؤجلة</string>
 </resources>

@@ -362,40 +362,41 @@ private fun <T> RecordListPanel(title: String, empty: String, rows: List<T>, tit
 
 @Composable
 private fun ProcedurePanel(rows: List<MedicalProcedure>, documents: List<MedicalDocument>, onAdd: () -> Unit, onEdit: (MedicalProcedure) -> Unit, onDelete: (MedicalProcedure) -> Unit, onAttach: (Long) -> Unit, onOpenDocument: (MedicalDocument) -> Unit, onDeleteDocument: (MedicalDocument) -> Unit) {
+    val context = LocalContext.current
     var pendingDelete by remember(rows) { mutableStateOf<MedicalProcedure?>(null) }
     var pendingDocumentDelete by remember(documents) { mutableStateOf<MedicalDocument?>(null) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("العمليات والإجراءات", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.mh_procedures_title), style = MaterialTheme.typography.titleLarge)
             Button(onClick = onAdd) { Text("إضافة") }
         }
-        if (rows.isEmpty()) Text("لا توجد عمليات أو إجراءات مسجلة.", modifier = Modifier.padding(12.dp))
+        if (rows.isEmpty()) Text(stringResource(R.string.mh_procedures_empty), modifier = Modifier.padding(12.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(rows) { procedure ->
                 Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(procedure.name, style = MaterialTheme.typography.titleMedium)
-                    Text("${procedure.performedOn.toDisplayDate().ifBlank { "التاريخ غير محدد" }} • ${procedure.facility.ifBlank { "المركز غير مسجل" }}\nالطبيب: ${procedure.doctor.ifBlank { "غير مسجل" }}\nالسبب: ${procedure.reason.ifBlank { "غير مسجل" }}\nالمضاعفات: ${procedure.complications.ifBlank { "لا توجد ملاحظات" }}\n${procedure.notes}")
+                    Text("${procedure.performedOn.toDisplayDate().ifBlank { context.getString(R.string.mh_date_unspecified) }} • ${procedure.facility.ifBlank { context.getString(R.string.mh_center_unregistered) }}\n${context.getString(R.string.mh_doctor_label, procedure.doctor.ifBlank { context.getString(R.string.common_not_registered) })}\n${context.getString(R.string.mh_cause, procedure.reason.ifBlank { context.getString(R.string.common_not_registered) })}\n${context.getString(R.string.mh_complications, procedure.complications.ifBlank { context.getString(R.string.mh_no_notes) })}\n${procedure.notes}")
                     documents.filter { it.relatedProcedureId == procedure.id }.forEach { doc ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            TextButton(onClick = { onOpenDocument(doc) }) { Text("فتح: ${doc.displayName}") }
-                            TextButton(onClick = { pendingDocumentDelete = doc }) { Text("حذف المرفق", color = MaterialTheme.colorScheme.error) }
+                            TextButton(onClick = { onOpenDocument(doc) }) { Text(stringResource(R.string.mh_open_attachment, doc.displayName)) }
+                            TextButton(onClick = { pendingDocumentDelete = doc }) { Text(stringResource(R.string.mh_delete_attachment), color = MaterialTheme.colorScheme.error) }
                         }
                     }
-                    Row { TextButton(onClick = { onAttach(procedure.id) }) { Text("إرفاق PDF أو صورة") }; TextButton(onClick = { onEdit(procedure) }) { Text("تعديل") }; TextButton(onClick = { pendingDelete = procedure }) { Text("حذف", color = MaterialTheme.colorScheme.error) } }
+                    Row { TextButton(onClick = { onAttach(procedure.id) }) { Text(stringResource(R.string.mh_attach_pdf_image)) }; TextButton(onClick = { onEdit(procedure) }) { Text("تعديل") }; TextButton(onClick = { pendingDelete = procedure }) { Text("حذف", color = MaterialTheme.colorScheme.error) } }
                 } }
             }
         }
     }
     pendingDelete?.let { procedure -> AlertDialog(
-        onDismissRequest = { pendingDelete = null }, title = { Text("تأكيد حذف الإجراء") },
-        text = { Text("سيُحذف سجل ${procedure.name}. ستبقى المرفقات المشفرة في قسم الملفات مع فك ارتباطها بهذا الإجراء.") },
-        confirmButton = { TextButton(onClick = { onDelete(procedure); pendingDelete = null }) { Text("حذف السجل") } },
-        dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("إلغاء") } }
+        onDismissRequest = { pendingDelete = null }, title = { Text(stringResource(R.string.mh_delete_procedure)) },
+        text = { Text(context.getString(R.string.mh_delete_procedure_text, procedure.name)) },
+        confirmButton = { TextButton(onClick = { onDelete(procedure); pendingDelete = null }) { Text(stringResource(R.string.mh_delete_record)) } },
+        dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text(stringResource(R.string.common_cancel)) } }
     ) }
     pendingDocumentDelete?.let { document -> AlertDialog(
-        onDismissRequest = { pendingDocumentDelete = null }, title = { Text("تأكيد حذف المرفق") },
-        text = { Text("سيُحذف ${document.displayName} من تخزين التطبيق المشفر.") },
-        confirmButton = { TextButton(onClick = { onDeleteDocument(document); pendingDocumentDelete = null }) { Text("حذف نهائي") } },
+        onDismissRequest = { pendingDocumentDelete = null }, title = { Text(stringResource(R.string.mh_delete_attachment_title)) },
+        text = { Text(stringResource(R.string.mh_delete_attachment_text, document.displayName)) },
+        confirmButton = { TextButton(onClick = { onDeleteDocument(document); pendingDocumentDelete = null }) { Text(stringResource(R.string.common_delete_permanent)) } },
         dismissButton = { TextButton(onClick = { pendingDocumentDelete = null }) { Text("إلغاء") } }
     ) }
 }

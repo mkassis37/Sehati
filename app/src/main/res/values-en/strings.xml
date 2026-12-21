@@ -575,4 +575,22 @@
     <string name="appt_status_completed">Completed</string>
     <string name="appt_status_cancelled">Cancelled</string>
     <string name="appt_status_no_show">No-show</string>
+    <string name="search_kind_member">Member</string>
+    <string name="search_kind_allergy">Allergy</string>
+    <string name="search_kind_lab">Lab Test</string>
+    <string name="search_kind_medication">Medication</string>
+    <string name="search_kind_visit">Visit</string>
+    <string name="search_kind_document">Document</string>
+    <string name="search_kind_procedure">Procedure</string>
+    <string name="search_kind_history">Medical History</string>
+    <string name="search_kind_condition">Chronic Condition</string>
+    <string name="search_kind_family_history">Family History</string>
+    <string name="search_kind_measurement">Body Measurement</string>
+    <string name="search_kind_dose">Dose Log</string>
+    <string name="search_placeholder">Search medical records</string>
+    <string name="search_all_members">All Members</string>
+    <string name="search_scope">Search Scope</string>
+    <string name="search_min_chars">Enter at least two characters.</string>
+    <string name="search_empty">No matching records were found.</string>
+    <string name="search_narrow">Refine the search to see more specific results.</string>
 </resources>

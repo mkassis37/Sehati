@@ -6,10 +6,10 @@ import org.junit.Test
 
 class SettingsSectionTest {
     @Test
-    fun settingsHubContainsElevenDistinctSections() {
+    fun settingsHubContainsElevenDistinctLocalizedSections() {
         val sections = SettingsSection.entries
         assertEquals(11, sections.size)
-        assertEquals(11, sections.map { it.title }.distinct().size)
-        assertTrue(sections.all { it.title.isNotBlank() && it.subtitle.isNotBlank() })
+        assertEquals(11, sections.map { it.titleRes }.distinct().size)
+        assertTrue(sections.all { it.titleRes > 0 && it.subtitleRes > 0 })
     }
 }

@@ -403,43 +403,44 @@ private fun ProcedurePanel(rows: List<MedicalProcedure>, documents: List<Medical
 
 @Composable
 private fun EmergencyPanel(member: FamilyMember, allergies: List<AllergyRecord>, medications: List<MedicationRecord>, conditions: List<ChronicCondition>, onEdit: () -> Unit) {
+    val context = LocalContext.current
     val lifeThreatening = allergies.filter { it.severity.isLifeThreateningAllergySeverity() }
     val displayedAllergies = (if (member.emergencyShowAllergies) allergies else lifeThreatening).sortedWith(
         compareBy<AllergyRecord> { when { it.severity.isLifeThreateningAllergySeverity() -> 0; it.severity.isSevereAllergySeverity() -> 1; else -> 2 } }.thenByDescending { it.createdAt }
     )
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("بطاقة الطوارئ", style = MaterialTheme.typography.headlineSmall)
-        Text("هذه البطاقة داخل التطبيق فقط، ولا تظهر على شاشة القفل. اختاري المعلومات التي تريدين عرضها.", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.mh_emergency_card), style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.mh_emergency_private_note), style = MaterialTheme.typography.bodyMedium)
         Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(member.fullName, style = MaterialTheme.typography.titleLarge)
-            Text("الميلاد: ${member.dateOfBirth.toDisplayDate().ifBlank { "غير مسجل" }} • فصيلة الدم: ${member.bloodGroup.ifBlank { "غير مسجلة" }}")
+            Text("${context.getString(R.string.mh_birth_value, member.dateOfBirth.toDisplayDate().ifBlank { context.getString(R.string.common_not_registered) })} • ${context.getString(R.string.mh_blood_value, member.bloodGroup.ifBlank { context.getString(R.string.main_blood_group_unregistered) })}")
             if (member.emergencyShowAllergies || lifeThreatening.isNotEmpty()) {
-                Text("الحساسيات", style = MaterialTheme.typography.titleMedium)
-                if (!member.emergencyShowAllergies && lifeThreatening.isNotEmpty()) Text("تم إخفاء بقية الحساسيات حسب الإعداد، مع إبقاء تحذيرات الحساسية المهددة للحياة ظاهرة.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.mh_allergies), style = MaterialTheme.typography.titleMedium)
+                if (!member.emergencyShowAllergies && lifeThreatening.isNotEmpty()) Text(stringResource(R.string.mh_hidden_allergies_note), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 displayedAllergies.forEach { allergy ->
                     val critical = allergy.severity.isLifeThreateningAllergySeverity()
                     Card(Modifier.fillMaxWidth(), colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = if (critical) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant)) {
                         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            if (critical) Text("⚠ تحذير: حساسية مهددة للحياة", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall)
-                            Text(allergy.substance.ifBlank { allergy.commercialName.ifBlank { allergy.activeIngredient.ifBlank { "حساسية دون اسم" } } }, style = MaterialTheme.typography.titleMedium)
-                            if (allergy.commercialName.isNotBlank()) Text("الاسم التجاري: ${allergy.commercialName}")
-                            if (allergy.activeIngredient.isNotBlank()) Text("المادة الفعالة: ${allergy.activeIngredient}")
-                            Text("المسبب: ${allergy.substance.ifBlank { "غير مسجل" }}")
-                            Text("التصنيف: ${allergy.category}")
-                            Text("رد الفعل: ${allergy.reaction.ifBlank { "غير مسجل" }}")
-                            Text("درجة الخطورة: ${allergy.severity.ifBlank { "غير محددة" }}")
-                            if (allergy.notes.isNotBlank()) Text("ملاحظات: ${allergy.notes}")
+                            if (critical) Text(stringResource(R.string.mh_life_warning), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall)
+                            Text(allergy.substance.ifBlank { allergy.commercialName.ifBlank { allergy.activeIngredient.ifBlank { context.getString(R.string.mh_allergy_no_name) } } }, style = MaterialTheme.typography.titleMedium)
+                            if (allergy.commercialName.isNotBlank()) Text(stringResource(R.string.mh_brand_name, allergy.commercialName))
+                            if (allergy.activeIngredient.isNotBlank()) Text(stringResource(R.string.mh_active_ingredient, allergy.activeIngredient))
+                            Text(stringResource(R.string.mh_cause, allergy.substance.ifBlank { context.getString(R.string.common_not_registered) }))
+                            Text(stringResource(R.string.main_allergy_category, healthAllergyCategoryLabel(allergy.category, context)))
+                            Text(stringResource(R.string.mh_reaction, allergy.reaction.ifBlank { context.getString(R.string.common_not_registered) }))
+                            Text(stringResource(R.string.mh_severity, healthAllergySeverityLabel(allergy.severity.ifBlank { "غير محددة" }, context)))
+                            if (allergy.notes.isNotBlank()) Text(stringResource(R.string.mh_notes, allergy.notes))
                         }
                     }
                 }
             }
-            if (member.emergencyShowMedications) { Text("الأدوية الحالية", style = MaterialTheme.typography.titleMedium); Text(medications.filter { it.isActive }.joinToString("\n") { "${it.name} ${it.strength} — ${it.dosage}" }.ifBlank { "لا توجد أدوية نشطة مسجلة" }) }
-            if (member.emergencyShowConditions) { Text("الحالات الصحية", style = MaterialTheme.typography.titleMedium); Text(conditions.filter { it.status != "متوقف" }.joinToString("\n") { "${it.name} — ${it.status}" }.ifBlank { "لا توجد حالات مسجلة" }) }
-            if (member.emergencyShowNotes && member.medicalNotes.isNotBlank()) Text("ملاحظات مهمة: ${member.medicalNotes}")
-            Text("جهة اتصال للطوارئ", style = MaterialTheme.typography.titleMedium)
-            Text("${member.emergencyContactName.ifBlank { "غير مسجل" }} • ${member.emergencyContactPhone.ifBlank { "لا يوجد رقم" }} • ${member.emergencyContactRelation.ifBlank { "صلة القرابة غير محددة" }}")
+            if (member.emergencyShowMedications) { Text(stringResource(R.string.mh_active_medications), style = MaterialTheme.typography.titleMedium); Text(medications.filter { it.isActive }.joinToString("\n") { "${it.name} ${it.strength} — ${it.dosage}" }.ifBlank { context.getString(R.string.mh_no_active_meds) }) }
+            if (member.emergencyShowConditions) { Text(stringResource(R.string.mh_health_conditions), style = MaterialTheme.typography.titleMedium); Text(conditions.filter { it.status != "متوقف" }.joinToString("\n") { "${it.name} — ${it.status}" }.ifBlank { context.getString(R.string.mh_no_conditions) }) }
+            if (member.emergencyShowNotes && member.medicalNotes.isNotBlank()) Text(stringResource(R.string.mh_important_notes, member.medicalNotes))
+            Text(stringResource(R.string.mh_emergency_contact), style = MaterialTheme.typography.titleMedium)
+            Text("${member.emergencyContactName.ifBlank { context.getString(R.string.common_not_registered) }} • ${member.emergencyContactPhone.ifBlank { context.getString(R.string.mh_no_phone) }} • ${medicalChoiceLabel(member.emergencyContactRelation.ifBlank { context.getString(R.string.mh_relation_unspecified) }, context)}")
         } }
-        Button(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text("تعديل البطاقة ومعلومات العرض") }
+        Button(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.mh_edit_emergency)) }
     }
 }
 

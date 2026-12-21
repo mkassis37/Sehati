@@ -248,32 +248,32 @@ private fun SecuritySection(
     onBiometric: (Boolean) -> Unit,
     onTimeout: (Int) -> Unit
 ) {
-    InfoCard("قفل التطبيق") {
+    InfoCard(stringResource(R.string.sec_app_lock)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("قفل التطبيق", style = MaterialTheme.typography.titleSmall)
-                Text(if (hasPin) "رمز PIN محفوظ" else "أنشئ PIN قبل تفعيل القفل", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.sec_app_lock), style = MaterialTheme.typography.titleSmall)
+                Text(if (hasPin) stringResource(R.string.sec_pin_saved) else stringResource(R.string.sec_pin_required), style = MaterialTheme.typography.bodySmall)
             }
             Switch(checked = lockEnabled, enabled = hasPin || !lockEnabled, onCheckedChange = onLockEnabled)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(if (hasPin) "تغيير PIN" else "إعداد PIN", style = MaterialTheme.typography.titleSmall)
-                Text("رمز من 6 أرقام", style = MaterialTheme.typography.bodySmall)
+                Text(if (hasPin) stringResource(R.string.sec_change_pin) else stringResource(R.string.sec_setup_pin), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.sec_six_digits), style = MaterialTheme.typography.bodySmall)
             }
-            TextButton(onClick = onSetPin) { Text(if (hasPin) "تغيير" else "إعداد") }
+            TextButton(onClick = onSetPin) { Text(if (hasPin) stringResource(R.string.common_change) else stringResource(R.string.common_setup)) }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("البصمة أو قفل الجهاز", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.sec_biometric), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    if (biometricAvailable) "متاحة على هذا الجهاز" else "المصادقة غير متاحة على الجهاز حاليًا",
+                    if (biometricAvailable) stringResource(R.string.sec_bio_available) else stringResource(R.string.sec_bio_unavailable),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
             Switch(checked = biometricEnabled && biometricAvailable, enabled = biometricAvailable, onCheckedChange = onBiometric)
         }
-        Text("إعادة القفل بعد مغادرة التطبيق: $timeoutMinutes دقيقة")
+        Text(stringResource(R.string.sec_lock_timeout, timeoutMinutes))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(1, 5, 10, 30).forEach { minutes ->
                 FilterChip(selected = timeoutMinutes == minutes, onClick = { onTimeout(minutes) }, label = { Text("$minutes د") })
@@ -281,10 +281,10 @@ private fun SecuritySection(
         }
     }
     if (lockEnabled) OutlinedButton(onClick = onLockNow) { Text("قفل التطبيق الآن") }
-    InfoCard("لقطات الشاشة ومشاركة المعلومات") {
+    InfoCard(stringResource(R.string.sec_screenshot_title)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("السماح بلقطات الشاشة", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.sec_allow_screenshots), style = MaterialTheme.typography.titleSmall)
                 Text(
                     if (allowScreenshots) "مسموح حاليًا؛ يمكنك تصوير الشاشة ومشاركة ما يظهر فيها."
                     else "محمي حاليًا؛ فعّل الخيار عند الحاجة لإرسال صورة للطبيب.",
@@ -299,11 +299,11 @@ private fun SecuritySection(
             color = MaterialTheme.colorScheme.error
         )
     }
-    InfoCard("حالة التشفير") {
-        InfoRow("قاعدة البيانات", "SQLCipher مشفر")
-        InfoRow("مفتاح قاعدة البيانات", "محمي بواسطة Android Keystore")
-        InfoRow("المرفقات الطبية", "AES-GCM بمفتاح Android Keystore")
-        Text("لا يؤدي إيقاف قفل الواجهة إلى تعطيل تشفير قاعدة البيانات أو المرفقات.", style = MaterialTheme.typography.bodySmall)
+    InfoCard(stringResource(R.string.sec_encryption_status)) {
+        InfoRow(stringResource(R.string.sec_database), stringResource(R.string.sec_sqlcipher))
+        InfoRow(stringResource(R.string.sec_database_key), stringResource(R.string.sec_keystore))
+        InfoRow(stringResource(R.string.sec_medical_attachments), stringResource(R.string.sec_aes_gcm))
+        Text(stringResource(R.string.sec_encryption_note), style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -315,7 +315,7 @@ private fun BackupSection(
     onExport: () -> Unit,
     onImport: () -> Unit
 ) {
-    InfoCard("النسخ المحلي المشفر") {
+    InfoCard(stringResource(R.string.backup_local_title)) {
         Text("تُنشأ النسخة بكلمة مرور مستقلة وتُحفظ في الموقع الذي تختاره. الاستعادة تعرض محتويات النسخة وتطلب تأكيد الاستبدال.")
         HorizontalDivider()
         Text(
@@ -325,21 +325,21 @@ private fun BackupSection(
         lastSizeBytes?.let { Text("حجم آخر نسخة: ${formatSize(it)}", style = MaterialTheme.typography.bodySmall) }
         if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onExport) { Text("إنشاء نسخة مشفرة") }
-            OutlinedButton(onClick = onImport) { Text("استعادة نسخة") }
+            Button(onClick = onExport) { Text(stringResource(R.string.backup_create)) }
+            OutlinedButton(onClick = onImport) { Text(stringResource(R.string.backup_restore)) }
         }
     }
 }
 
 @Composable
 private fun MedicationSettingsSection(selectedMemberName: String?, onOpen: () -> Unit, onSelectMember: () -> Unit) {
-    InfoCard("الأدوية والعلاجات") {
+    InfoCard(stringResource(R.string.settings_medications)) {
         if (selectedMemberName == null) {
-            Text("اختر فردًا من العائلة أولًا لفتح سجل أدويته.")
-            Button(onClick = onSelectMember) { Text("اختيار فرد") }
+            Text(stringResource(R.string.med_choose_member_first))
+            Button(onClick = onSelectMember) { Text(stringResource(R.string.common_choose_member)) }
         } else {
             Text("الفرد المحدد: $selectedMemberName")
-            Text("إدارة سجل الدواء متاحة من شاشة الأدوية. تتوفر مفاتيح التذكير في قسم الإشعارات والتنبيهات.", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.med_settings_note), style = MaterialTheme.typography.bodySmall)
             Button(onClick = onOpen) { Icon(Icons.Outlined.Medication, contentDescription = null); Spacer(Modifier.size(8.dp)); Text("فتح سجل الأدوية") }
         }
     }
@@ -347,21 +347,21 @@ private fun MedicationSettingsSection(selectedMemberName: String?, onOpen: () ->
 
 @Composable
 private fun UpdatesSection(status: String, busy: Boolean, onCheck: () -> Unit) {
-    InfoCard("الإصدار والتحديث") {
-        InfoRow("اسم التطبيق", "صحتي")
+    InfoCard(stringResource(R.string.update_section_title)) {
+        InfoRow(stringResource(R.string.app_name_label), stringResource(R.string.app_name_value))
         InfoRow("الإصدار", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
         InfoRow("القناة", if (BuildConfig.DEBUG) "تجريبية (Debug)" else "رسمية (Release)")
         InfoRow("Commit", BuildConfig.SOURCE_COMMIT.ifBlank { "غير متاح لهذا البناء" })
         Text(status, style = MaterialTheme.typography.bodySmall)
         OutlinedButton(enabled = !busy, onClick = onCheck) { Text(if (busy) "جارٍ الفحص…" else "فحص التحديثات") }
-        Text("يتحقق المثبت من SHA-256 قبل فتح ملف التحديث. فحص الإصدارات متاح في بناء Release.", style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.update_integrity_note), style = MaterialTheme.typography.bodySmall)
     }
 }
 
 @Composable
 private fun SupportSection() {
     val context = LocalContext.current
-    InfoCard("ادعم تطوير صحتي") {
+    InfoCard(stringResource(R.string.support_title)) {
         Text("إذا كان التطبيق مفيدًا لك ولعائلتك، يمكنك المساهمة اختياريًا في استمرار تطويره وتحسين ميزاته.")
         Text("PayPal", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
         Button(
@@ -370,7 +370,7 @@ private fun SupportSection() {
                 runCatching {
                     context.startActivity(Intent(Intent.ACTION_VIEW, paymentUri))
                 }.onFailure {
-                    Toast.makeText(context, "تعذر فتح PayPal. تحقق من اتصال الإنترنت أو وجود متصفح.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, context.getString(R.string.paypal_open_error), Toast.LENGTH_LONG).show()
                 }
             },
             modifier = Modifier.fillMaxWidth()
@@ -387,26 +387,26 @@ private fun SupportSection() {
 
 @Composable
 private fun AboutSection() {
-    InfoCard("حول صحتي") {
-        InfoRow("التطبيق", "صحتي — إدارة الملفات الصحية العائلية")
+    InfoCard(stringResource(R.string.about_title)) {
+        InfoRow(stringResource(R.string.about_app), stringResource(R.string.about_description))
         InfoRow("الإصدار", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
-        InfoRow("سياسة الخصوصية", "لا توجد صفحة منشورة ضمن التطبيق حاليًا")
-        InfoRow("الدعم", "لا توجد قناة دعم مدمجة حاليًا")
-        Text("يحفظ التطبيق السجلات الطبية محليًا على الجهاز. راجع إعداد النسخ الاحتياطي لحفظ نسخة مشفرة في موقع تختاره.", style = MaterialTheme.typography.bodySmall)
+        InfoRow(stringResource(R.string.privacy_policy), stringResource(R.string.not_published))
+        InfoRow(stringResource(R.string.support_label), stringResource(R.string.no_support_channel))
+        Text(stringResource(R.string.about_local_data), style = MaterialTheme.typography.bodySmall)
     }
 }
 
 @Composable
 private fun DiagnosticsSection(lastBackupAt: Long?) {
-    InfoCard("حالة الخدمات") {
-        InfoRow("قاعدة البيانات المشفرة", "مفعلة — Room مع SQLCipher")
-        InfoRow("تشفير المرفقات", "مفعّل — AES-GCM وKeystore")
-        InfoRow("نسخ Android التلقائي", "معطل لبيانات التطبيق الخاصة")
+    InfoCard(stringResource(R.string.diagnostics_status)) {
+        InfoRow(stringResource(R.string.diagnostics_database), stringResource(R.string.diagnostics_database_on))
+        InfoRow(stringResource(R.string.diagnostics_attachments), stringResource(R.string.diagnostics_attachments_on))
+        InfoRow(stringResource(R.string.diagnostics_android_backup), stringResource(R.string.diagnostics_android_backup_off))
         InfoRow("آخر نسخة يدوية", lastBackupAt?.let(::formatTimestamp) ?: "لا توجد نسخة مسجلة")
-        InfoRow("Google Drive", if (BuildConfig.GOOGLE_DRIVE_ENABLED) "راجع قسم Drive لحالة الحساب" else "يتطلب إعداد OAuth للبناء")
-        InfoRow("التنبيهات والزيارات", "تتوفر إعدادات التنبيهات وسجل المواعيد")
-        InfoRow("التقارير الطبية PDF", "متاحة من ملف الفرد")
-        Text("لا تعرض شاشة التشخيص أي أسماء أو قيم طبية.", style = MaterialTheme.typography.bodySmall)
+        InfoRow(stringResource(R.string.settings_drive), if (BuildConfig.GOOGLE_DRIVE_ENABLED) stringResource(R.string.diagnostics_drive) else stringResource(R.string.diagnostics_oauth))
+        InfoRow(stringResource(R.string.diagnostics_reminders_visits), stringResource(R.string.diagnostics_reminder_status))
+        InfoRow(stringResource(R.string.diagnostics_pdf), stringResource(R.string.diagnostics_pdf_available))
+        Text(stringResource(R.string.diagnostics_privacy_note), style = MaterialTheme.typography.bodySmall)
     }
 }
 

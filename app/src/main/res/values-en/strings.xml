@@ -397,4 +397,21 @@
     <string name="support_paypal">Support us on PayPal</string>
     <string name="support_paypal_note">Contributions are optional and handled on PayPal. Sehati does not collect payment data or store card or account details.</string>
     <string name="settings_version_label">Version</string>
+    <string name="appearance_title">Appearance and Colors</string>
+    <string name="appearance_description">Choose a color palette and display mode. Changes apply immediately and are saved on this device.</string>
+    <string name="appearance_colors">Colors</string>
+    <string name="appearance_mode">Display Mode</string>
+    <string name="appearance_palette_selected">Selected: %1$s • %2$s</string>
+    <string name="appearance_reset">Restore Default Appearance</string>
+    <string name="palette_medical_teal">Medical Teal</string>
+    <string name="palette_calm_blue">Calm Blue</string>
+    <string name="palette_natural_green">Natural Green</string>
+    <string name="palette_violet">Violet</string>
+    <string name="palette_soft_rose">Soft Rose</string>
+    <string name="palette_navy">Navy</string>
+    <string name="palette_elegant_gray">Elegant Gray</string>
+    <string name="palette_warm_orange">Warm Orange</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">System Default</string>
 </resources>

@@ -1033,10 +1033,10 @@ private fun MemberDetailsScreen(
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.main_personal_details), style = MaterialTheme.typography.titleLarge)
-                DetailLine("الاسم الكامل", member.fullName.ifBlank { "غير مسجل" })
+                DetailLine(stringResource(R.string.main_full_name), member.fullName.ifBlank { stringResource(R.string.common_not_registered) })
                 DetailLine(stringResource(R.string.main_birth), member.dateOfBirth.toDisplayDate().ifBlank { stringResource(R.string.common_not_registered) })
                 DetailLine(stringResource(R.string.main_age), member.dateOfBirth.ageOnDate()?.let { stringResource(R.string.main_years, it) } ?: stringResource(R.string.common_unspecified))
-                DetailLine("الجنس", member.sex.ifBlank { "غير مسجل" })
+                DetailLine(stringResource(R.string.main_gender), when (member.sex.trim()) { "ذكر", "Male", "M" -> stringResource(R.string.main_sex_male); "أنثى", "Female", "F" -> stringResource(R.string.main_sex_female); else -> member.sex.ifBlank { stringResource(R.string.main_sex_unspecified) } })
                 DetailLine(stringResource(R.string.main_blood_group), member.bloodGroup.ifBlank { stringResource(R.string.main_blood_group_unregistered) })
                 DetailLine(stringResource(R.string.main_contact_number), member.phone.ifBlank { stringResource(R.string.common_not_registered) })
                 DetailLine(stringResource(R.string.main_additional_info), member.additionalInfo.ifBlank { stringResource(R.string.main_no_additional_info) })
@@ -1063,8 +1063,8 @@ private fun MemberDetailsScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.WarningAmber, null, tint = MaterialTheme.colorScheme.primary)
                     Column {
-                        Text("سجل الحساسيات", style = MaterialTheme.typography.titleMedium)
-                        Text("حساسيات هذا الفرد فقط", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.main_section_allergies), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.main_section_member_allergies), style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 Text("$allergyCount")
@@ -1073,8 +1073,8 @@ private fun MemberDetailsScreen(
         Card(Modifier.fillMaxWidth().clickable(onClick = onMedications)) {
             Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("الأدوية والعلاجات", style = MaterialTheme.typography.titleMedium)
-                    Text("الجرعات والفترات العلاجية المسجلة لهذا الفرد", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.main_section_medications), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.main_section_member_meds), style = MaterialTheme.typography.bodySmall)
                 }
                 Text(medicationCount.toString())
             }
@@ -1082,23 +1082,23 @@ private fun MemberDetailsScreen(
         Card(Modifier.fillMaxWidth().clickable(onClick = onLabResults)) {
             Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("الفحوصات المخبرية", style = MaterialTheme.typography.titleMedium)
-                    Text("إدخال النتائج ومقارنتها عبر السنوات", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.main_section_labs), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.main_section_lab_compare), style = MaterialTheme.typography.bodySmall)
                 }
                 Text(labCount.toString())
             }
         }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("ملخص الفرد", style = MaterialTheme.typography.titleLarge)
-                DetailLine("الموعد القادم", upcomingAppointment ?: "لا يوجد موعد قادم")
+                Text(stringResource(R.string.main_section_summary), style = MaterialTheme.typography.titleLarge)
+                DetailLine(stringResource(R.string.main_next_visit), upcomingAppointment ?: stringResource(R.string.main_no_upcoming_visit))
                 DetailLine(
-                    "الأدوية الحالية",
-                    if (activeMedications.isEmpty()) "لا توجد أدوية حالية"
-                    else activeMedications.take(3).joinToString("، ") { it.name } +
+                    stringResource(R.string.main_meds_current),
+                    if (activeMedications.isEmpty()) stringResource(R.string.main_meds_none)
+                    else activeMedications.take(3).joinToString(stringResource(R.string.common_separator)) { it.name } +
                         if (activeMedications.size > 3) " (+${activeMedications.size - 3})" else ""
                 )
-                DetailLine("آخر تحليل", latestLab ?: "لا توجد نتائج محفوظة")
+                DetailLine(stringResource(R.string.main_latest_lab), latestLab ?: stringResource(R.string.main_lab_none))
                 Button(onClick = onAddLab, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.main_add_test)) }
                 if (activeMedications.isNotEmpty()) {
                     val onlyMedication = activeMedications.singleOrNull()
@@ -1149,7 +1149,10 @@ private fun MemberFormScreen(
     var dob by rememberSaveable(member?.id) { mutableStateOf(member?.dateOfBirth.orEmpty()) }
     var blood by rememberSaveable(member?.id) { mutableStateOf(member?.bloodGroup.orEmpty()) }
     var notes by rememberSaveable(member?.id) { mutableStateOf(member?.medicalNotes.orEmpty()) }
-    var sex by rememberSaveable(member?.id) { mutableStateOf(member?.sex.orEmpty()) }
+    val maleLabel = stringResource(R.string.main_sex_male)
+    val femaleLabel = stringResource(R.string.main_sex_female)
+    val initialSex = when (member?.sex?.trim()) { "M", "ذكر", "Male" -> maleLabel; "F", "أنثى", "Female" -> femaleLabel; else -> member?.sex.orEmpty() }
+    var sex by rememberSaveable(member?.id) { mutableStateOf(initialSex) }
     var phone by rememberSaveable(member?.id) { mutableStateOf(member?.phone.orEmpty()) }
     var additionalInfo by rememberSaveable(member?.id) { mutableStateOf(member?.additionalInfo.orEmpty()) }
     var saving by remember { mutableStateOf(false) }
@@ -1205,7 +1208,8 @@ private fun MemberFormScreen(
             scope.launch {
                 saving = true
                 error = ""
-                try { onSave(name.trim(), dob, blood.trim(), notes.trim(), sex.trim(), phone.trim(), additionalInfo.trim()) }
+                val storedSex = when (sex) { maleLabel -> "M"; femaleLabel -> "F"; else -> sex.trim() }
+                try { onSave(name.trim(), dob, blood.trim(), notes.trim(), storedSex, phone.trim(), additionalInfo.trim()) }
                 catch (_: Exception) { error = context.getString(R.string.main_save_data_failed) }
                 finally { saving = false }
             }
@@ -1290,7 +1294,7 @@ private fun AllergyScreen(
                     saving = false
                 }
             }) { Text(if (saving) stringResource(R.string.main_deleting) else stringResource(R.string.common_delete_permanently), color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(enabled = !saving, onClick = { pendingDelete = null }) { Text("إلغاء") } }
+            dismissButton = { TextButton(enabled = !saving, onClick = { pendingDelete = null }) { Text(stringResource(R.string.common_cancel)) } }
         )
     }
     if (showDialog && (editingId == null || recordToEdit != null)) {
@@ -1417,7 +1421,7 @@ private fun AllergyDialog(memberId: Long, initial: AllergyRecord?, saving: Boole
                     category = if (category == "أخرى") customCategory.trim().ifBlank { "أخرى" } else category.trim().ifBlank { "غير محدد" }, substance = substance.trim(),
                     commercialName = commercialName.trim(), activeIngredient = activeIngredient.trim(),
                     reaction = reaction.trim(), severity = if (severity == "أخرى") customSeverity.trim().ifBlank { "أخرى" } else severity.trim(), notes = notes.trim(), createdAt = initial?.createdAt ?: System.currentTimeMillis()))
-            }) { Text(if (saving) "جارٍ الحفظ..." else "حفظ") }
+            }) { Text(if (saving) stringResource(R.string.common_saving) else stringResource(R.string.common_save)) }
         },
         dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text("إلغاء") } }
     )
@@ -1431,7 +1435,7 @@ internal fun DatePickerField(label: String, date: String, onDateSelected: (Strin
         label = { Text(label) }, placeholder = { Text(stringResource(R.string.main_select_date)) },
         trailingIcon = {
             IconButton(onClick = { showPicker = true }) {
-                Icon(Icons.Outlined.CalendarMonth, contentDescription = "اختيار التاريخ")
+                Icon(Icons.Outlined.CalendarMonth, contentDescription = stringResource(R.string.common_date_select))
             }
         }, modifier = modifier)
     if (showPicker) {

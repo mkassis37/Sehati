@@ -327,7 +327,6 @@
     <string name="main_reaction">رد الفعل أو الأعراض: %1$s</string>
     <string name="main_severity">درجة الخطورة: %1$s</string>
     <string name="main_notes_value">ملاحظات: %1$s</string>
-    <string name="common_edit">تعديل</string>
     <string name="common_delete_record">حذف السجل</string>
     <string name="main_delete_life_threatening">حذف حساسية مهددة للحياة؟</string>
     <string name="main_delete_allergy_title">حذف سجل الحساسية؟</string>
@@ -398,12 +397,8 @@
     <string name="support_paypal">ادعمنا عبر PayPal</string>
     <string name="support_paypal_note">المساهمة اختيارية وتتم على موقع PayPal. لا يجمع صحتي أي بيانات دفع ولا يخزن معلومات البطاقة أو الحساب.</string>
     <string name="settings_version_label">الإصدار</string>
-    <string name="appearance_title">المظهر والألوان</string>
-    <string name="appearance_description">اختاري نظام الألوان ووضع العرض. يسري التغيير مباشرة ويُحفظ على هذا الجهاز.</string>
-    <string name="appearance_colors">الألوان</string>
     <string name="appearance_mode">وضع العرض</string>
     <string name="appearance_palette_selected">المحدد: %1$s • %2$s</string>
-    <string name="appearance_reset">استعادة المظهر الافتراضي</string>
     <string name="palette_medical_teal">تركوازي طبي</string>
     <string name="palette_calm_blue">أزرق هادئ</string>
     <string name="palette_natural_green">أخضر طبيعي</string>
@@ -435,9 +430,6 @@
     <string name="main_register_dose">تسجيل جرعة · %1$s</string>
     <string name="common_separator">، </string>
     <string name="common_unspecified_label">غير محدد</string>
-    <string name="common_cancel">إلغاء</string>
-    <string name="common_saving">جارٍ الحفظ...</string>
-    <string name="common_save">حفظ</string>
     <string name="common_date_select">اختيار التاريخ</string>
     <string name="common_health_notes">التاريخ والملاحظات الطبية</string>
 </resources>

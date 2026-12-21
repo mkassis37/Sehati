@@ -12,6 +12,7 @@ import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
@@ -410,7 +411,7 @@ private fun SehatiApp(
         Screen.HEALTH_RECORDS -> "الملف الصحي"
         Screen.ALLERGIES -> "سجل الحساسيات"
         Screen.LAB_RESULTS -> "الفحوصات المخبرية"
-        Screen.SETTINGS -> settingsSection?.title ?: "الإعدادات"
+        Screen.SETTINGS -> settingsSection?.let { stringResource(it.titleRes) } ?: stringResource(R.string.settings_title)
         Screen.SEARCH -> "البحث الشامل"
         Screen.MEDICATIONS -> "الأدوية والعلاجات"
         Screen.APPOINTMENTS -> "المواعيد الطبية"

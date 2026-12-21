@@ -493,7 +493,7 @@ private fun SehatiApp(
             title = {
                 Column {
                     Text(title)
-                    if (screen == Screen.MEMBERS) Text("ملف صحي مستقل لكل فرد", style = MaterialTheme.typography.labelSmall)
+                    if (screen == Screen.MEMBERS) Text(stringResource(R.string.main_independent_member_file), style = MaterialTheme.typography.labelSmall)
                 }
             },
             actions = {
@@ -502,10 +502,10 @@ private fun SehatiApp(
                 }
                 if (screen == Screen.MEMBERS) {
                     IconButton(onClick = { screen = Screen.SEARCH }) {
-                        Icon(Icons.Outlined.Search, contentDescription = "البحث الشامل")
+                        Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.main_screen_search))
                     }
                     IconButton(onClick = { screen = Screen.SETTINGS }) {
-                        Icon(Icons.Outlined.Settings, contentDescription = "الإعدادات")
+                        Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.main_settings))
                     }
                 }
             },
@@ -963,15 +963,15 @@ private fun MembersScreen(
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column {
-                Text("الملفات الطبية", style = MaterialTheme.typography.titleLarge)
-                Text("عدد الأفراد: ${members.size}", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.main_medical_library), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.main_member_count, members.size), style = MaterialTheme.typography.bodySmall)
             }
-            Button(onClick = onAdd) { Icon(Icons.Outlined.Add, null); Text("إضافة فرد") }
+            Button(onClick = onAdd) { Icon(Icons.Outlined.Add, null); Text(stringResource(R.string.main_screen_add_member)) }
         }
         if (members.isEmpty()) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("لا توجد ملفات طبية بعد.", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.main_no_members), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.main_first_member_prompt))
                     Button(onClick = onAdd) { Text(stringResource(R.string.main_create_first_member)) }
                 }
@@ -1122,7 +1122,7 @@ private fun MemberDetailsScreen(
         title = { Text(stringResource(R.string.main_confirm_delete_profile)) },
         text = { Text(stringResource(R.string.main_delete_profile_warning, member.fullName)) },
         confirmButton = { TextButton(onClick = { showDeleteConfirmation = false; onDelete() }) { Text(stringResource(R.string.common_delete_permanently)) } },
-        dismissButton = { TextButton(onClick = { showDeleteConfirmation = false }) { Text("إلغاء") } }
+        dismissButton = { TextButton(onClick = { showDeleteConfirmation = false }) { Text(stringResource(R.string.common_cancel)) } }
     )
 }
 @OptIn(ExperimentalMaterial3Api::class)
@@ -1159,7 +1159,7 @@ private fun MemberFormScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(if (member == null) stringResource(R.string.main_new_member_prompt) else stringResource(R.string.main_update_member_prompt, member.fullName),
             style = MaterialTheme.typography.titleLarge)
-        OutlinedTextField(name, { name = it; error = "" }, label = { Text("الاسم الكامل") },
+        OutlinedTextField(name, { name = it; error = "" }, label = { Text(stringResource(R.string.main_full_name)) },
             modifier = Modifier.fillMaxWidth(), singleLine = true)
         DatePickerField(stringResource(R.string.main_birth), dob, { dob = it }, Modifier.fillMaxWidth())
         dob.ageOnDate()?.let { age -> Text(stringResource(R.string.main_age_years, age), style = MaterialTheme.typography.bodyMedium) }
@@ -1180,7 +1180,7 @@ private fun MemberFormScreen(
                 value = blood,
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("فصيلة الدم") },
+                label = { Text(stringResource(R.string.main_blood_group)) },
                 placeholder = { Text(stringResource(R.string.main_choose_blood_group)) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = bloodMenuExpanded) },
                 modifier = Modifier.fillMaxWidth().menuAnchor(),
@@ -1190,7 +1190,7 @@ private fun MemberFormScreen(
                 (listOf(stringResource(R.string.main_unknown_blood_group)) + listOf("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")).forEach { group ->
                     DropdownMenuItem(
                         text = { Text(group) },
-                        onClick = { blood = if (group == "غير محددة") "" else group; bloodMenuExpanded = false }
+                        onClick = { blood = if (group == stringResource(R.string.main_unknown_blood_group)) "" else group; bloodMenuExpanded = false }
                     )
                 }
             }
@@ -1207,10 +1207,10 @@ private fun MemberFormScreen(
                 catch (_: Exception) { error = "تعذّر حفظ البيانات. بقيت المعلومات المدخلة كما هي." }
                 finally { saving = false }
             }
-        }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "جارٍ الحفظ..." else "حفظ الملف") }
+        }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) stringResource(R.string.common_saving_long) else stringResource(R.string.main_save_profile)) }
         TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) { Text("إلغاء") }
         if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
-        Text("تُحفظ ملفات الأفراد محليًا في قاعدة بيانات مشفّرة.", style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.main_local_encrypted_storage), style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -1259,14 +1259,14 @@ private fun AllergyScreen(
                         if (lifeThreatening) Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error); Text("تحذير: مهددة للحياة", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall) }
                         else if (severe) Text(stringResource(R.string.main_severe_allergy), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
                         Text(record.substance.ifBlank { record.commercialName.ifBlank { record.activeIngredient.ifBlank { "حساسية دون اسم محدد" } } }, style = MaterialTheme.typography.titleMedium)
-                        Text("المادة المسببة: ${record.substance.ifBlank { "غير مسجلة" }}")
+                        Text(stringResource(R.string.main_cause, record.substance.ifBlank { stringResource(R.string.common_not_registered) }))
                         if (record.commercialName.isNotBlank()) Text(stringResource(R.string.main_commercial_name, record.commercialName))
                         if (record.activeIngredient.isNotBlank()) Text(stringResource(R.string.main_active_ingredient, record.activeIngredient))
-                        Text("التصنيف: ${record.category.ifBlank { "غير محدد" }}")
-                        Text("رد الفعل أو الأعراض: ${record.reaction.ifBlank { "غير مسجل" }}")
+                        Text(stringResource(R.string.main_allergy_category, record.category.ifBlank { stringResource(R.string.common_unspecified) }))
+                        Text(stringResource(R.string.main_reaction, record.reaction.ifBlank { stringResource(R.string.common_not_registered) }))
                         Text("درجة الخطورة: ${record.severity.ifBlank { "غير محددة" }}", color = if (severe) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
                         if (record.notes.isNotBlank()) Text(stringResource(R.string.main_notes_value, record.notes))
-                        Row { TextButton(onClick = { editingId = record.id; showDialog = true }) { Text("تعديل") }; TextButton(onClick = { pendingDelete = record }) { Text(stringResource(R.string.common_delete_record), color = MaterialTheme.colorScheme.error) } }
+                        Row { TextButton(onClick = { editingId = record.id; showDialog = true }) { Text(stringResource(R.string.common_edit)) }; TextButton(onClick = { pendingDelete = record }) { Text(stringResource(R.string.common_delete_record), color = MaterialTheme.colorScheme.error) } }
                     }
                 }
             }

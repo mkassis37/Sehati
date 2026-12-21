@@ -174,4 +174,5 @@
     <string name="diagnostics_pdf_available">متاحة من ملف الفرد</string>
     <string name="diagnostics_privacy_note">لا تعرض شاشة التشخيص أي أسماء أو قيم طبية.</string>
     <string name="bytes_value">%1$d بايت</string>
+    <string name="common_choose_member">اختيار فرد</string>
 </resources>

@@ -276,25 +276,25 @@ private fun SecuritySection(
         Text(stringResource(R.string.sec_lock_timeout, timeoutMinutes))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(1, 5, 10, 30).forEach { minutes ->
-                FilterChip(selected = timeoutMinutes == minutes, onClick = { onTimeout(minutes) }, label = { Text("$minutes د") })
+                FilterChip(selected = timeoutMinutes == minutes, onClick = { onTimeout(minutes) }, label = { Text(stringResource(R.string.common_minutes_short, minutes)) })
             }
         }
     }
-    if (lockEnabled) OutlinedButton(onClick = onLockNow) { Text("قفل التطبيق الآن") }
+    if (lockEnabled) OutlinedButton(onClick = onLockNow) { Text(stringResource(R.string.sec_lock_now)) }
     InfoCard(stringResource(R.string.sec_screenshot_title)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.sec_allow_screenshots), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    if (allowScreenshots) "مسموح حاليًا؛ يمكنك تصوير الشاشة ومشاركة ما يظهر فيها."
-                    else "محمي حاليًا؛ فعّل الخيار عند الحاجة لإرسال صورة للطبيب.",
+                    if (allowScreenshots) stringResource(R.string.sec_screenshots_allowed)
+                    else stringResource(R.string.sec_screenshots_blocked),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
             Switch(checked = allowScreenshots, onCheckedChange = onAllowScreenshots)
         }
         Text(
-            "تنبيه: عند السماح، قد تظهر المعلومات الطبية في الصور أو تسجيل الشاشة أو معاينة التطبيقات الأخيرة. أوقف الخيار بعد الانتهاء من المشاركة.",
+            stringResource(R.string.sec_screenshot_warning),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error
         )
@@ -316,13 +316,13 @@ private fun BackupSection(
     onImport: () -> Unit
 ) {
     InfoCard(stringResource(R.string.backup_local_title)) {
-        Text("تُنشأ النسخة بكلمة مرور مستقلة وتُحفظ في الموقع الذي تختاره. الاستعادة تعرض محتويات النسخة وتطلب تأكيد الاستبدال.")
+        Text(stringResource(R.string.backup_local_note))
         HorizontalDivider()
         Text(
-            lastSuccessAt?.let { "آخر نسخة ناجحة: ${formatTimestamp(it)}" } ?: "لم تُسجل نسخة ناجحة من هذا الجهاز بعد.",
+            lastSuccessAt?.let { stringResource(R.string.backup_last_success, formatTimestamp(it)) } ?: stringResource(R.string.backup_never_success),
             style = MaterialTheme.typography.titleSmall
         )
-        lastSizeBytes?.let { Text("حجم آخر نسخة: ${formatSize(it)}", style = MaterialTheme.typography.bodySmall) }
+        lastSizeBytes?.let { Text(stringResource(R.string.backup_last_size, formatSize(it)), style = MaterialTheme.typography.bodySmall) }
         if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = onExport) { Text(stringResource(R.string.backup_create)) }
@@ -338,9 +338,9 @@ private fun MedicationSettingsSection(selectedMemberName: String?, onOpen: () ->
             Text(stringResource(R.string.med_choose_member_first))
             Button(onClick = onSelectMember) { Text(stringResource(R.string.common_choose_member)) }
         } else {
-            Text("الفرد المحدد: $selectedMemberName")
+            Text(stringResource(R.string.med_selected_member, selectedMemberName.orEmpty()))
             Text(stringResource(R.string.med_settings_note), style = MaterialTheme.typography.bodySmall)
-            Button(onClick = onOpen) { Icon(Icons.Outlined.Medication, contentDescription = null); Spacer(Modifier.size(8.dp)); Text("فتح سجل الأدوية") }
+            Button(onClick = onOpen) { Icon(Icons.Outlined.Medication, contentDescription = null); Spacer(Modifier.size(8.dp)); Text(stringResource(R.string.med_open_record)) }
         }
     }
 }
@@ -349,11 +349,11 @@ private fun MedicationSettingsSection(selectedMemberName: String?, onOpen: () ->
 private fun UpdatesSection(status: String, busy: Boolean, onCheck: () -> Unit) {
     InfoCard(stringResource(R.string.update_section_title)) {
         InfoRow(stringResource(R.string.app_name_label), stringResource(R.string.app_name_value))
-        InfoRow("الإصدار", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
-        InfoRow("القناة", if (BuildConfig.DEBUG) "تجريبية (Debug)" else "رسمية (Release)")
-        InfoRow("Commit", BuildConfig.SOURCE_COMMIT.ifBlank { "غير متاح لهذا البناء" })
+        InfoRow(stringResource(R.string.version_label), "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+        InfoRow(stringResource(R.string.channel_label), if (BuildConfig.DEBUG) stringResource(R.string.debug_channel) else stringResource(R.string.release_channel))
+        InfoRow("Commit", BuildConfig.SOURCE_COMMIT.ifBlank { stringResource(R.string.not_available_build) })
         Text(status, style = MaterialTheme.typography.bodySmall)
-        OutlinedButton(enabled = !busy, onClick = onCheck) { Text(if (busy) "جارٍ الفحص…" else "فحص التحديثات") }
+        OutlinedButton(enabled = !busy, onClick = onCheck) { Text(if (busy) stringResource(R.string.checking) else stringResource(R.string.check_updates)) }
         Text(stringResource(R.string.update_integrity_note), style = MaterialTheme.typography.bodySmall)
     }
 }
@@ -402,7 +402,7 @@ private fun DiagnosticsSection(lastBackupAt: Long?) {
         InfoRow(stringResource(R.string.diagnostics_database), stringResource(R.string.diagnostics_database_on))
         InfoRow(stringResource(R.string.diagnostics_attachments), stringResource(R.string.diagnostics_attachments_on))
         InfoRow(stringResource(R.string.diagnostics_android_backup), stringResource(R.string.diagnostics_android_backup_off))
-        InfoRow("آخر نسخة يدوية", lastBackupAt?.let(::formatTimestamp) ?: "لا توجد نسخة مسجلة")
+        InfoRow(stringResource(R.string.diagnostics_last_backup), lastBackupAt?.let { formatTimestamp(it) } ?: stringResource(R.string.diagnostics_no_backup))
         InfoRow(stringResource(R.string.settings_drive), if (BuildConfig.GOOGLE_DRIVE_ENABLED) stringResource(R.string.diagnostics_drive) else stringResource(R.string.diagnostics_oauth))
         InfoRow(stringResource(R.string.diagnostics_reminders_visits), stringResource(R.string.diagnostics_reminder_status))
         InfoRow(stringResource(R.string.diagnostics_pdf), stringResource(R.string.diagnostics_pdf_available))
@@ -434,6 +434,6 @@ private fun formatTimestamp(timestampMillis: Long): String =
         .format(Instant.ofEpochMilli(timestampMillis))
 
 private fun formatSize(bytes: Long): String = when {
-    bytes < 1024L -> "$bytes بايت"
+    bytes < 1024L -> LocalizedSettingsStrings.bytes(bytes)
     else -> String.format(Locale.ROOT, "%.1f MiB", bytes / (1024.0 * 1024.0))
 }

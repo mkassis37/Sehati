@@ -398,4 +398,21 @@
     <string name="support_paypal">ادعمنا عبر PayPal</string>
     <string name="support_paypal_note">المساهمة اختيارية وتتم على موقع PayPal. لا يجمع صحتي أي بيانات دفع ولا يخزن معلومات البطاقة أو الحساب.</string>
     <string name="settings_version_label">الإصدار</string>
+    <string name="appearance_title">المظهر والألوان</string>
+    <string name="appearance_description">اختاري نظام الألوان ووضع العرض. يسري التغيير مباشرة ويُحفظ على هذا الجهاز.</string>
+    <string name="appearance_colors">الألوان</string>
+    <string name="appearance_mode">وضع العرض</string>
+    <string name="appearance_palette_selected">المحدد: %1$s • %2$s</string>
+    <string name="appearance_reset">استعادة المظهر الافتراضي</string>
+    <string name="palette_medical_teal">تركوازي طبي</string>
+    <string name="palette_calm_blue">أزرق هادئ</string>
+    <string name="palette_natural_green">أخضر طبيعي</string>
+    <string name="palette_violet">بنفسجي</string>
+    <string name="palette_soft_rose">وردي هادئ</string>
+    <string name="palette_navy">كحلي</string>
+    <string name="palette_elegant_gray">رمادي أنيق</string>
+    <string name="palette_warm_orange">برتقالي دافئ</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="theme_system">حسب إعدادات الهاتف</string>
 </resources>

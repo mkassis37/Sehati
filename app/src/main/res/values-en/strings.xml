@@ -593,4 +593,19 @@
     <string name="search_min_chars">Enter at least two characters.</string>
     <string name="search_empty">No matching records were found.</string>
     <string name="search_narrow">Refine the search to see more specific results.</string>
+    <string name="dose_dialog_title">Dose History for %1$s</string>
+    <string name="dose_date">Dose Date</string>
+    <string name="dose_none_today">No doses are scheduled or recorded for this day.</string>
+    <string name="dose_unrecorded">Not Recorded</string>
+    <string name="dose_taken">Taken</string>
+    <string name="dose_missed">Missed</string>
+    <string name="dose_snooze_10">Snooze 10 Minutes</string>
+    <string name="dose_save_missing_med">Medication could not be found.</string>
+    <string name="dose_save_failed">Could not save the dose status.</string>
+    <string name="dose_recent_title">Recent Dose Records</string>
+    <string name="dose_none_recorded">No doses have been recorded yet.</string>
+    <string name="common_done">Done</string>
+    <string name="dose_status_taken">Taken</string>
+    <string name="dose_status_missed">Missed</string>
+    <string name="dose_status_snoozed">Snoozed</string>
 </resources>

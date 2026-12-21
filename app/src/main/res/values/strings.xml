@@ -532,4 +532,13 @@
     <string name="dose_time_missing">لم يعد وقت الجرعة المحدد متاحاً للتعديل.</string>
     <string name="dose_time_duplicate">هذا الوقت مضاف بالفعل. اختر وقتاً آخر.</string>
     <string name="dose_time_limit">يمكن إضافة 24 وقتاً كحد أقصى في اليوم.</string>
+    <string name="med_amount_2_5_ml">2.5 مل</string>
+    <string name="med_amount_5_ml">5 مل</string>
+    <string name="med_amount_7_5_ml">7.5 مل</string>
+    <string name="med_amount_10_ml">10 مل</string>
+    <string name="med_amount_15_ml">15 مل</string>
+    <string name="med_amount_20_ml">20 مل</string>
+    <string name="med_amount_0_5_ml">0.5 مل</string>
+    <string name="med_amount_1_ml">1 مل</string>
+    <string name="med_amount_2_ml">2 مل</string>
 </resources>

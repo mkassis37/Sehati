@@ -95,8 +95,8 @@ class MainActivity : FragmentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val appLayoutDirection = if (SehatiLocaleManager.isEnglish(this)) LayoutDirection.Ltr else LayoutDirection.Rtl
         super.onCreate(savedInstanceState)
+        val appLayoutDirection = if (SehatiLocaleManager.isEnglish(this)) LayoutDirection.Ltr else LayoutDirection.Rtl
         val db = runCatching { SehatiDatabase.getInstance(applicationContext) }.getOrNull()
         if (db == null) {
             setContent {

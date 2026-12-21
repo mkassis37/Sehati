@@ -513,17 +513,71 @@ private val editorStateSaver = listSaver<EditorState?, Any>(
     restore = { values -> if (values.isEmpty()) null else EditorState(values[0] as String, (values[1] as Long).takeIf { it != 0L }) }
 )
 
-private fun editorFields(request: EditorState, conditions: List<ChronicCondition>, procedures: List<MedicalProcedure>, history: List<MedicalHistoryEvent>, family: List<FamilyDiseaseHistory>, measurements: List<BodyMeasurement>, memberId: Long): Triple<String, List<String>, List<String>> = when (request.kind) {
-    "condition" -> conditions.firstOrNull { it.id == request.id }?.let { Triple("حالة مزمنة", listOf("اسم المرض أو الحالة", "تاريخ التشخيص", "الطبيب المشخّص", "الحالة", "العلاج", "ملاحظات"), listOf(it.name, it.diagnosedOn, it.diagnosingDoctor, it.status, it.treatment, it.notes)) }
-        ?: Triple("حالة مزمنة", listOf("اسم المرض أو الحالة", "تاريخ التشخيص", "الطبيب المشخّص", "الحالة", "العلاج", "ملاحظات"), listOf("", "", "", "نشط", "", ""))
-    "procedure" -> procedures.firstOrNull { it.id == request.id }?.let { Triple("عملية أو إجراء طبي", listOf("اسم العملية أو الإجراء", "تاريخ الإجراء", "المستشفى أو المركز", "الطبيب", "السبب", "المضاعفات", "ملاحظات"), listOf(it.name, it.performedOn, it.facility, it.doctor, it.reason, it.complications, it.notes)) }
-        ?: Triple("عملية أو إجراء طبي", listOf("اسم العملية أو الإجراء", "تاريخ الإجراء", "المستشفى أو المركز", "الطبيب", "السبب", "المضاعفات", "ملاحظات"), List(7) { "" })
-    "history" -> history.firstOrNull { it.id == request.id }?.let { Triple("حدث سابق", listOf("نوع الحدث", "اسم المرض أو الإصابة أو الإقامة", "التاريخ", "ملاحظات"), listOf(it.category, it.title, it.eventDate, it.notes)) }
-        ?: Triple("حدث سابق", listOf("نوع الحدث", "اسم المرض أو الإصابة أو الإقامة", "التاريخ", "ملاحظات"), listOf("مرض سابق", "", "", ""))
-    "family" -> family.firstOrNull { it.id == request.id }?.let { Triple("مرض في العائلة", listOf("صلة القرابة", "المرض", "ملاحظات"), listOf(it.relative, it.disease, it.notes)) }
-        ?: Triple("مرض في العائلة", listOf("صلة القرابة", "المرض", "ملاحظات"), listOf("الأب", "", ""))
-    else -> measurements.firstOrNull { it.id == request.id }?.let { Triple("قياس الطول والوزن", listOf("تاريخ القياس", "الطول بالسنتيمتر", "الوزن بالكيلوغرام", "ملاحظات"), listOf(it.measuredOn, it.heightCm?.toString().orEmpty(), it.weightKg?.toString().orEmpty(), it.notes)) }
-        ?: Triple("قياس الطول والوزن", listOf("تاريخ القياس", "الطول بالسنتيمتر", "الوزن بالكيلوغرام", "ملاحظات"), listOf(LocalDate.now().toString(), "", "", ""))
+private fun editorFields(
+    request: EditorState,
+    conditions: List<ChronicCondition>,
+    procedures: List<MedicalProcedure>,
+    history: List<MedicalHistoryEvent>,
+    family: List<FamilyDiseaseHistory>,
+    measurements: List<BodyMeasurement>,
+    memberId: Long,
+    context: android.content.Context
+): Triple<String, List<String>, List<String>> = when (request.kind) {
+    "condition" -> conditions.firstOrNull { it.id == request.id }?.let {
+        Triple(
+            context.getString(R.string.mh_condition_type),
+            listOf(context.getString(R.string.mh_field_condition_name), context.getString(R.string.mh_diagnosis_date), context.getString(R.string.mh_diagnosing_doctor), context.getString(R.string.mh_status_label), context.getString(R.string.mh_treatment), context.getString(R.string.common_notes)),
+            listOf(it.name, it.diagnosedOn, it.diagnosingDoctor, it.status, it.treatment, it.notes)
+        )
+    } ?: Triple(
+        context.getString(R.string.mh_condition_type),
+        listOf(context.getString(R.string.mh_field_condition_name), context.getString(R.string.mh_diagnosis_date), context.getString(R.string.mh_diagnosing_doctor), context.getString(R.string.mh_status_label), context.getString(R.string.mh_treatment), context.getString(R.string.common_notes)),
+        listOf("", "", "", "نشط", "", "")
+    )
+    "procedure" -> procedures.firstOrNull { it.id == request.id }?.let {
+        Triple(
+            context.getString(R.string.mh_procedure_type),
+            listOf(context.getString(R.string.mh_procedure_name), context.getString(R.string.mh_procedure_date), context.getString(R.string.mh_hospital), context.getString(R.string.mh_doctor), context.getString(R.string.mh_reason), context.getString(R.string.mh_complications), context.getString(R.string.common_notes)),
+            listOf(it.name, it.performedOn, it.facility, it.doctor, it.reason, it.complications, it.notes)
+        )
+    } ?: Triple(
+        context.getString(R.string.mh_procedure_type),
+        listOf(context.getString(R.string.mh_procedure_name), context.getString(R.string.mh_procedure_date), context.getString(R.string.mh_hospital), context.getString(R.string.mh_doctor), context.getString(R.string.mh_reason), context.getString(R.string.mh_complications), context.getString(R.string.common_notes)),
+        List(7) { "" }
+    )
+    "history" -> history.firstOrNull { it.id == request.id }?.let {
+        Triple(
+            context.getString(R.string.mh_previous_event),
+            listOf(context.getString(R.string.mh_event_type), context.getString(R.string.mh_event_name), context.getString(R.string.mh_date), context.getString(R.string.common_notes)),
+            listOf(it.category, it.title, it.eventDate, it.notes)
+        )
+    } ?: Triple(
+        context.getString(R.string.mh_previous_event),
+        listOf(context.getString(R.string.mh_event_type), context.getString(R.string.mh_event_name), context.getString(R.string.mh_date), context.getString(R.string.common_notes)),
+        listOf("مرض سابق", "", "", "")
+    )
+    "family" -> family.firstOrNull { it.id == request.id }?.let {
+        Triple(
+            context.getString(R.string.mh_family_condition),
+            listOf(context.getString(R.string.mh_relationship), context.getString(R.string.mh_condition_type), context.getString(R.string.common_notes)),
+            listOf(it.relative, it.disease, it.notes)
+        )
+    } ?: Triple(
+        context.getString(R.string.mh_family_condition),
+        listOf(context.getString(R.string.mh_relationship), context.getString(R.string.mh_condition_type), context.getString(R.string.common_notes)),
+        listOf("الأب", "", "")
+    )
+    else -> measurements.firstOrNull { it.id == request.id }?.let {
+        Triple(
+            context.getString(R.string.mh_height_weight),
+            listOf(context.getString(R.string.mh_date), context.getString(R.string.mh_height), context.getString(R.string.mh_weight), context.getString(R.string.common_notes)),
+            listOf(it.measuredOn, it.heightCm?.toString().orEmpty(), it.weightKg?.toString().orEmpty(), it.notes)
+        )
+    } ?: Triple(
+        context.getString(R.string.mh_height_weight),
+        listOf(context.getString(R.string.mh_date), context.getString(R.string.mh_height), context.getString(R.string.mh_weight), context.getString(R.string.common_notes)),
+        listOf(LocalDate.now().toString(), "", "", "")
+    )
 }
 
 @Composable

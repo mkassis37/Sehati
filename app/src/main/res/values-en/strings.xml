@@ -818,4 +818,6 @@
     <string name="mh_show_conditions">Show Chronic Conditions</string>
     <string name="mh_show_notes">Show Medical Notes</string>
     <string name="mh_emergency_privacy_note">This card does not appear on the lock screen. Life-threatening allergy warnings remain visible even when other allergies are hidden.</string>
+    <string name="mh_status_followup">Under Observation</string>
+    <string name="mh_other">Other</string>
 </resources>

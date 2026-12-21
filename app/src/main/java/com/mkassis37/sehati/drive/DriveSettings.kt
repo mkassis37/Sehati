@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.mkassis37.sehati.BuildConfig
@@ -28,9 +29,9 @@ internal fun DriveSettings(
     if (!BuildConfig.GOOGLE_DRIVE_ENABLED) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("نسخ Google Drive", style = MaterialTheme.typography.titleMedium)
-                Text("يتطلب هذا البناء إعداد OAuth وتفعيل Drive API لمعرّف تطبيق صحتي وبصمة توقيعه.")
-                Text("يمكنك إنشاء نسخة يدوية مشفرة من قسم النسخ الاحتياطي.")
+                Text(stringResource(R.string.drive_unavailable_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.drive_oauth_required))
+                Text(stringResource(R.string.drive_manual_backup_note))
             }
         }
         return
@@ -59,9 +60,9 @@ internal fun DriveSettings(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: DriveNeedsConsent) {
-                status = "يلزم تجديد موافقة Google."
+                status = context.getString(R.string.drive_error_consent)
             } catch (_: Exception) {
-                status = "تعذر إكمال طلب Drive. تحقق من الاتصال أو إعداد OAuth وكلمة مرور النسخة."
+                status = context.getString(R.string.drive_error_general)
             } finally {
                 busy = false
                 refresh++
@@ -77,10 +78,10 @@ internal fun DriveSettings(
 
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text("النسخ المشفر في Google Drive", style = MaterialTheme.typography.titleMedium)
-            Text(state.first ?: "لا يوجد حساب مرتبط.")
+            Text(stringResource(R.string.drive_title), style = MaterialTheme.typography.titleMedium)
+            Text(state.first ?: stringResource(R.string.drive_no_account))
             OutlinedButton(enabled = !busy && !authorization.busy, onClick = { authorization.request(state.first) }) {
-                Text(if (state.first == null) "ربط حساب Google" else "تجديد الموافقة")
+                Text(if (state.first == null) stringResource(R.string.drive_link_account) else stringResource(R.string.drive_renew_consent))
             }
             if (authorization.status.isNotBlank() && state.first == null) Text(authorization.status)
 
@@ -89,14 +90,14 @@ internal fun DriveSettings(
                     work {
                         withContext(Dispatchers.IO) { prefs.disconnect() }
                         cancelDriveBackup(context)
-                        status = "فُصل الحساب من صحتي وأُوقفت الجدولة."
+                        status = context.getString(R.string.drive_disconnected)
                     }
-                }) { Text("فصل الحساب") }
+                }) { Text(stringResource(R.string.drive_disconnect)) }
                 OutlinedButton(enabled = !busy, onClick = { passwordMode = DrivePasswordMode.SCHEDULE }) {
-                    Text(if (prefs.hasPassword) "تغيير كلمة مرور النسخ التلقائي" else "تعيين كلمة مرور النسخ التلقائي")
+                    Text(if (prefs.hasPassword) stringResource(R.string.drive_change_password) else stringResource(R.string.drive_set_password))
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("نسخ يومي مشفر", Modifier.weight(1f))
+                    Text(stringResource(R.string.drive_daily_backup), Modifier.weight(1f))
                     Switch(checked = state.second, enabled = !busy && prefs.hasPassword, onCheckedChange = { enabled ->
                         work {
                             withContext(Dispatchers.IO) { prefs.updateAutomatic(enabled, state.third) }
@@ -104,16 +105,16 @@ internal fun DriveSettings(
                         }
                     })
                 }
-                OutlinedButton(enabled = !busy, onClick = { showTime = true }) { Text("وقت النسخ · ${state.third}") }
+                OutlinedButton(enabled = !busy, onClick = { showTime = true }) { Text(stringResource(R.string.drive_backup_time, state.third)) }
                 OutlinedButton(enabled = !busy, onClick = { passwordMode = DrivePasswordMode.UPLOAD }) {
-                    Text("رفع نسخة مشفرة الآن")
+                    Text(stringResource(R.string.drive_upload_now))
                 }
                 OutlinedButton(enabled = !busy, onClick = {
                     work { backups = drive.list(drive.grant(state.first)) }
-                }) { Text("عرض نسخ Drive للاستعادة") }
+                }) { Text(stringResource(R.string.drive_list_backups)) }
             }
-            Text("آخر محاولة: ${driveTime(prefs.lastAttempt)}")
-            Text("آخر نجاح: ${driveTime(prefs.lastSuccess)}")
+            Text(stringResource(R.string.drive_last_attempt, driveTime(context, prefs.lastAttempt)))
+            Text(stringResource(R.string.drive_last_success, driveTime(context, prefs.lastSuccess)))
             if (prefs.status.isNotBlank() && prefs.status != status) Text(prefs.status)
             if (status.isNotBlank()) Text(status)
             if (busy || authorization.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -123,10 +124,10 @@ internal fun DriveSettings(
     backups?.let { list ->
         AlertDialog(
             onDismissRequest = { backups = null },
-            title = { Text("نسخ Drive المشفرة") },
+            title = { Text(stringResource(R.string.drive_backups_title)) },
             text = {
                 Column {
-                    if (list.isEmpty()) Text("لا توجد نسخ مشفرة في الحساب.")
+                    if (list.isEmpty()) Text(stringResource(R.string.drive_no_backups))
                     list.take(12).forEach { file ->
                         TextButton(onClick = {
                             restoreFile = file
@@ -136,20 +137,20 @@ internal fun DriveSettings(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { backups = null }) { Text("إغلاق") } }
+            confirmButton = { TextButton(onClick = { backups = null }) { Text(stringResource(R.string.drive_close)) } }
         )
     }
     passwordMode?.let { mode ->
         var password by remember(mode) { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { passwordMode = null },
-            title = { Text("كلمة مرور النسخة الاحتياطية") },
+            title = { Text(stringResource(R.string.drive_password_title)) },
             text = {
                 Column {
-                    Text(if (mode == DrivePasswordMode.RESTORE) "أدخل كلمة مرور النسخة المختارة."
-                        else "استخدم 10 أحرف على الأقل واحتفظ بها لاستعادة النسخة.")
+                    Text(if (mode == DrivePasswordMode.RESTORE) stringResource(R.string.drive_restore_password)
+                        else stringResource(R.string.drive_new_password))
                     OutlinedTextField(password, { password = it }, visualTransformation = PasswordVisualTransformation(),
-                        label = { Text("كلمة المرور") }, singleLine = true)
+                        label = { Text(stringResource(R.string.drive_password_label)) }, singleLine = true)
                 }
             },
             confirmButton = {
@@ -166,12 +167,12 @@ internal fun DriveSettings(
                                     try {
                                         val uploaded = drive.upload(drive.grant(state.first), pass, driveBackupName())
                                         prefs.recordStatus(
-                                            "تم رفع النسخة المشفرة والتحقق من وجودها في Drive (${uploaded.size} بايت).",
+                                            context.getString(R.string.drive_upload_status, uploaded.size),
                                             success = true
                                         )
                                         status = prefs.status
                                     } catch (error: Exception) {
-                                        prefs.recordStatus("فشلت محاولة رفع النسخة.")
+                                        prefs.recordStatus(context.getString(R.string.drive_upload_failed))
                                         throw error
                                     }
                                 }
@@ -185,16 +186,16 @@ internal fun DriveSettings(
                             pass.fill('\u0000')
                         }
                     }
-                }) { Text("متابعة") }
+                }) { Text(stringResource(R.string.drive_continue)) }
             },
-            dismissButton = { TextButton(onClick = { passwordMode = null }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { passwordMode = null }) { Text(stringResource(R.string.common_cancel)) } }
         )
     }
     if (showTime) {
         val time = rememberTimePickerState(state.third.hour, state.third.minute, true)
         AlertDialog(
             onDismissRequest = { showTime = false },
-            title = { Text("وقت النسخ المحلي") },
+            title = { Text(stringResource(R.string.drive_local_time_title)) },
             text = { TimeInput(time) },
             confirmButton = {
                 TextButton(onClick = {
@@ -203,14 +204,14 @@ internal fun DriveSettings(
                         withContext(Dispatchers.IO) { prefs.updateAutomatic(state.second, LocalTime.of(time.hour, time.minute)) }
                         if (state.second) scheduleDriveBackup(context, prefs)
                     }
-                }) { Text("حفظ") }
+                }) { Text(stringResource(R.string.drive_save)) }
             },
-            dismissButton = { TextButton(onClick = { showTime = false }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { showTime = false }) { Text(stringResource(R.string.common_cancel)) } }
         )
     }
 }
 
 private enum class DrivePasswordMode { SCHEDULE, UPLOAD, RESTORE }
 
-private fun driveTime(epoch: Long): String = if (epoch <= 0) "لم تُسجّل"
+private fun driveTime(context: android.content.Context, epoch: Long): String = if (epoch <= 0) context.getString(R.string.drive_not_recorded)
     else DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(epoch))

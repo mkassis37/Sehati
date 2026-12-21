@@ -11,10 +11,10 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 
-internal enum class ReminderKind(val title: String, val body: String) {
-    DOSE("تذكير الأدوية", "افتح صحتي لمراجعة جرعات الأدوية."),
-    APPOINTMENT("تذكير المواعيد", "افتح صحتي لمراجعة توقيت موعدك الطبي."),
-    TREATMENT_END("تذكير انتهاء العلاج", "افتح صحتي لمراجعة العلاج القريب من الانتهاء.")
+internal enum class ReminderKind(val titleRes: Int, val bodyRes: Int) {
+    DOSE(com.mkassis37.sehati.R.string.reminder_kind_dose_title, com.mkassis37.sehati.R.string.reminder_kind_dose_body),
+    APPOINTMENT(com.mkassis37.sehati.R.string.reminder_kind_appointment_title, com.mkassis37.sehati.R.string.reminder_kind_appointment_body),
+    TREATMENT_END(com.mkassis37.sehati.R.string.reminder_kind_end_title, com.mkassis37.sehati.R.string.reminder_kind_end_body)
 }
 
 private val clockTime = Regex("""([0-9]{1,2}):([0-9]{2})""")

@@ -321,6 +321,6 @@ private fun DocumentImportDialog(
                 }
             }) { Text(stringResource(R.string.common_save)) }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = onCancel) { Text("إلغاء") } }
+        dismissButton = { TextButton(enabled = !busy, onClick = onCancel) { Text(stringResource(R.string.common_cancel)) } }
     )
 }

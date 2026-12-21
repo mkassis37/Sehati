@@ -23,6 +23,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.mkassis37.sehati.data.medicalShareDirectory
@@ -55,11 +56,11 @@ internal fun rememberMedicalReportActions(): MedicalReportActions {
                     val stream = checkNotNull(context.contentResolver.openOutputStream(uri, "wt"))
                     stream.use { writeMedicalReportPdf(draft, it) }
                 }
-                notice("حُفظ تقرير PDF.")
+                notice(context.getString(R.string.report_pdf_saved))
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                notice("تعذر حفظ تقرير PDF.")
+                notice(context.getString(R.string.report_pdf_save_failed))
             }
         }
     }
@@ -90,15 +91,15 @@ internal fun rememberMedicalReportActions(): MedicalReportActions {
                     val send = Intent(Intent.ACTION_SEND).apply {
                         type = "application/pdf"
                         putExtra(Intent.EXTRA_STREAM, uri)
-                        clipData = ClipData.newUri(context.contentResolver, "التقرير الطبي من صحتي", uri)
+                        clipData = ClipData.newUri(context.contentResolver, context.getString(R.string.report_pdf_title), uri)
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
-                    context.startActivity(Intent.createChooser(send, "مشاركة التقرير الطبي"))
+                    context.startActivity(Intent.createChooser(send, context.getString(R.string.report_pdf_share)))
                     unsharedFile = null
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
-                    notice("تعذرت مشاركة تقرير PDF.")
+                    notice(context.getString(R.string.report_pdf_share_failed))
                 } finally {
                     unsharedFile?.delete()
                 }
@@ -107,16 +108,16 @@ internal fun rememberMedicalReportActions(): MedicalReportActions {
         print = { draft ->
             try {
                 context.getSystemService(PrintManager::class.java)
-                    .print("صحتي · ${draft.type.label}", ReportPrinter(draft), PrintAttributes.Builder()
+                    .print(context.getString(R.string.report_print_title, draft.type.label(draft.english)), ReportPrinter(draft, context.getString(R.string.report_print_setup_failed), context.getString(R.string.report_write_failed)), PrintAttributes.Builder()
                         .setMediaSize(PrintAttributes.MediaSize.ISO_A4).build())
             } catch (_: Exception) {
-                notice("خدمة الطباعة غير متاحة.")
+                notice(context.getString(R.string.report_print_unavailable))
             }
         }
     )
 }
 
-private class ReportPrinter(private val draft: ReportDraft) : PrintDocumentAdapter() {
+private class ReportPrinter(private val draft: ReportDraft, private val setupError: String, private val writeError: String) : PrintDocumentAdapter() {
     override fun onLayout(
         oldAttributes: PrintAttributes?, newAttributes: PrintAttributes?,
         signal: CancellationSignal?, callback: LayoutResultCallback, extras: Bundle?
@@ -129,7 +130,7 @@ private class ReportPrinter(private val draft: ReportDraft) : PrintDocumentAdapt
 
     override fun onWrite(pages: Array<out PageRange>?, destination: ParcelFileDescriptor?, signal: CancellationSignal?, callback: WriteResultCallback) {
         if (destination == null) {
-            callback.onWriteFailed("تعذرت تهيئة الطباعة.")
+            callback.onWriteFailed(setupError)
             return
         }
         Thread {
@@ -140,7 +141,7 @@ private class ReportPrinter(private val draft: ReportDraft) : PrintDocumentAdapt
                 if (signal?.isCanceled == true) callback.onWriteCancelled()
                 else callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
             } catch (_: Exception) {
-                if (signal?.isCanceled == true) callback.onWriteCancelled() else callback.onWriteFailed("تعذرت كتابة التقرير.")
+                if (signal?.isCanceled == true) callback.onWriteCancelled() else callback.onWriteFailed(writeError)
             }
         }.also(Thread::start)
     }
@@ -157,37 +158,38 @@ internal fun MedicalReportScreen(
     var from by rememberSaveable { mutableStateOf("") }
     var until by rememberSaveable { mutableStateOf("") }
     var preview by remember { mutableStateOf<ReportDraft?>(null) }
+    val english = LocalConfiguration.current.locales[0]?.language == "en"
     val draft = preview
     val validDates = from.isEmpty() || until.isEmpty() || from <= until
     val includedSections = type.sections.filter { it.name !in omitted }.toSet()
     val canCreateReport = validDates && includedSections.isNotEmpty()
-    fun createDraft() = prepareReport(person, type, from, until, includedSections, records)
+    fun createDraft() = prepareReport(person, type, from, until, includedSections, records, english)
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (draft == null) {
             item {
-                Text("التقارير الطبية · $person", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.report_title, person), style = MaterialTheme.typography.titleLarge)
                 ReportType.entries.chunked(2).forEach { options ->
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         options.forEach { option ->
-                            FilterChip(type == option, { type = option; omitted = arrayListOf() }, label = { Text(option.label) })
+                            FilterChip(type == option, { type = option; omitted = arrayListOf() }, label = { Text(option.label(english)) })
                         }
                     }
                 }
-                DatePickerField("من تاريخ", from, { from = it }, Modifier.fillMaxWidth())
-                DatePickerField("إلى تاريخ", until, { until = it }, Modifier.fillMaxWidth())
-                if (from.isNotBlank() || until.isNotBlank()) TextButton(onClick = { from = ""; until = "" }) { Text("كل الفترات") }
-                if (!validDates) Text("يجب أن يسبق تاريخ البداية تاريخ النهاية.", color = MaterialTheme.colorScheme.error)
+                DatePickerField(stringResource(R.string.report_from), from, { from = it }, Modifier.fillMaxWidth())
+                DatePickerField(stringResource(R.string.report_until), until, { until = it }, Modifier.fillMaxWidth())
+                if (from.isNotBlank() || until.isNotBlank()) TextButton(onClick = { from = ""; until = "" }) { Text(stringResource(R.string.report_all_periods)) }
+                if (!validDates) Text(stringResource(R.string.report_date_validation), color = MaterialTheme.colorScheme.error)
                 if (type.sections.size > 1) type.sections.forEach { section ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Text(section.label)
+                        Text(section.label(english))
                         Switch(section.name !in omitted, { selected ->
                             omitted = ArrayList(if (selected) omitted - section.name else omitted + section.name)
                         })
                     }
                 }
                 Text(
-                    "يمكنك إنشاء ملف PDF مباشرةً لمشاركته مع الطبيب أو المستشفى، أو حفظه على الجهاز.",
+                    stringResource(R.string.report_pdf_description),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -195,25 +197,25 @@ internal fun MedicalReportScreen(
                     enabled = canCreateReport,
                     onClick = { actions.share(createDraft()) },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("إنشاء PDF ومشاركته مع جهة طبية") }
+                ) { Text(stringResource(R.string.report_create_share)) }
                 OutlinedButton(
                     enabled = canCreateReport,
                     onClick = { actions.save(createDraft()) },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("إنشاء PDF وحفظه على الجهاز") }
+                ) { Text(stringResource(R.string.report_create_save)) }
                 TextButton(
                     enabled = canCreateReport,
                     onClick = { preview = createDraft() },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("معاينة التقرير قبل إنشائه") }
+                ) { Text(stringResource(R.string.report_preview)) }
             }
         } else {
             item {
-                TextButton(onClick = { preview = null }) { Text("تعديل خيارات التقرير") }
+                TextButton(onClick = { preview = null }) { Text(stringResource(R.string.report_edit_options)) }
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Button(onClick = { actions.save(draft) }) { Text("حفظ PDF") }
-                    OutlinedButton(onClick = { actions.share(draft) }) { Text("مشاركة") }
-                    OutlinedButton(onClick = { actions.print(draft) }) { Text("طباعة") }
+                    Button(onClick = { actions.save(draft) }) { Text(stringResource(R.string.report_save_pdf)) }
+                    OutlinedButton(onClick = { actions.share(draft) }) { Text(stringResource(R.string.common_share)) }
+                    OutlinedButton(onClick = { actions.print(draft) }) { Text(stringResource(R.string.common_print)) }
                 }
             }
             items(draft.header() + draft.lines) { line ->

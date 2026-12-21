@@ -27,7 +27,7 @@ internal fun writeMedicalReportPdf(draft: ReportDraft, output: OutputStream) {
             val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
                 color = if (line.heading) Color.rgb(15, 73, 76) else Color.rgb(21, 27, 29)
                 textSize = if (line.heading) 16f else 12f
-                textLocale = java.util.Locale.forLanguageTag("ar")
+                textLocale = java.util.Locale.forLanguageTag(if (draft.english) "en" else "ar")
                 typeface = Typeface.create("sans-serif", if (line.heading) Typeface.BOLD else Typeface.NORMAL)
             }
             val text = line.text
@@ -36,7 +36,7 @@ internal fun writeMedicalReportPdf(draft: ReportDraft, output: OutputStream) {
                 if (y + 36 >= height - margin) nextPage()
                 fun layout(end: Int) = StaticLayout.Builder.obtain(text, start, end, paint, width - margin * 2)
                     .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-                    .setTextDirection(TextDirectionHeuristics.RTL)
+                    .setTextDirection(if (draft.english) TextDirectionHeuristics.LTR else TextDirectionHeuristics.RTL)
                     .setLineSpacing(4f, 1f)
                     .build()
                 val remaining = layout(text.length)

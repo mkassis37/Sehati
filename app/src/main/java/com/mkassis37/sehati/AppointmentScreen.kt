@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mkassis37.sehati.data.AppointmentStatus
@@ -62,8 +63,6 @@ private fun appointmentStatusLabel(status: AppointmentStatus): String = stringRe
     }
 )
 
-private val monthTitle = DateTimeFormatter.ofPattern("MMMM uuuu", Locale.getDefault())
-private val dayTitle = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault())
 
 @Composable
 internal fun AppointmentScreen(
@@ -78,6 +77,10 @@ internal fun AppointmentScreen(
     focusedId: Long? = null
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val monthTitle = remember(locale) { DateTimeFormatter.ofPattern("MMMM uuuu", locale) }
+    val dayTitle = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale) }
     val today = LocalDate.now()
     var selectedDay by rememberSaveable(member.id) { mutableStateOf(today.toString()) }
     var view by rememberSaveable(member.id) { mutableStateOf(CalendarView.MONTH) }
@@ -88,7 +91,7 @@ internal fun AppointmentScreen(
     var deletingNow by remember(member.id) { mutableStateOf(false) }
     var error by remember(member.id) { mutableStateOf("") }
     val day = LocalDate.parse(selectedDay)
-    val weekStart = day.with(WeekFields.of(Locale.getDefault()).dayOfWeek(), 1)
+    val weekStart = day.with(WeekFields.of(locale).dayOfWeek(), 1)
     val monthStart = day.withDayOfMonth(1)
     val monthGridStart = monthStart.with(WeekFields.of(arabicLocale).dayOfWeek(), 1)
     val groups = appointments.groupBy { it.date }

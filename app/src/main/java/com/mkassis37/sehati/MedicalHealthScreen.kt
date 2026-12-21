@@ -251,24 +251,22 @@ internal fun MedicalHealthScreen(
     })
 }
 
-@Composable
-private fun healthAllergyCategoryLabel(value: String): String = when (value) {
-    "دواء" -> stringResource(R.string.main_allergy_medicine)
-    "طعام" -> stringResource(R.string.main_allergy_food)
-    "حساسية أخرى" -> stringResource(R.string.main_allergy_other)
-    "مسبب آخر" -> stringResource(R.string.main_allergy_trigger)
-    "مادة بيئية" -> stringResource(R.string.main_allergy_environment)
-    "لسعة أو لدغة حشرة" -> stringResource(R.string.main_allergy_bite)
+private fun healthAllergyCategoryLabel(value: String, context: android.content.Context): String = when (value) {
+    "دواء" -> context.getString(R.string.main_allergy_medicine)
+    "طعام" -> context.getString(R.string.main_allergy_food)
+    "حساسية أخرى" -> context.getString(R.string.main_allergy_other)
+    "مسبب آخر" -> context.getString(R.string.main_allergy_trigger)
+    "مادة بيئية" -> context.getString(R.string.main_allergy_environment)
+    "لسعة أو لدغة حشرة" -> context.getString(R.string.main_allergy_bite)
     else -> value
 }
 
-@Composable
-private fun healthAllergySeverityLabel(value: String): String = when (value) {
-    "مهددة للحياة" -> stringResource(R.string.main_severity_life)
-    "شديدة" -> stringResource(R.string.main_severity_severe)
-    "متوسطة" -> stringResource(R.string.main_severity_moderate)
-    "خفيفة" -> stringResource(R.string.main_severity_mild)
-    "غير معروفة", "غير محددة" -> stringResource(R.string.main_severity_unknown)
+private fun healthAllergySeverityLabel(value: String, context: android.content.Context): String = when (value) {
+    "مهددة للحياة" -> context.getString(R.string.main_severity_life)
+    "شديدة" -> context.getString(R.string.main_severity_severe)
+    "متوسطة" -> context.getString(R.string.main_severity_moderate)
+    "خفيفة" -> context.getString(R.string.main_severity_mild)
+    "غير معروفة", "غير محددة" -> context.getString(R.string.main_severity_unknown)
     else -> value
 }
 @Composable
@@ -309,7 +307,7 @@ private fun SummaryPanel(member: FamilyMember, conditions: List<ChronicCondition
                     Text(allergy.substance.ifBlank { allergy.commercialName.ifBlank { allergy.activeIngredient.ifBlank { stringResource(R.string.mh_allergy_no_name) } } }, style = MaterialTheme.typography.titleSmall)
                     Text(stringResource(R.string.mh_active_ingredient, allergy.activeIngredient.ifBlank { stringResource(R.string.common_not_registered) }))
                     Text(stringResource(R.string.mh_reaction, allergy.reaction.ifBlank { stringResource(R.string.common_not_registered) }))
-                    Text(stringResource(R.string.mh_category_severity, healthAllergyCategoryLabel(allergy.category), healthAllergySeverityLabel(allergy.severity)))
+                    Text(stringResource(R.string.mh_category_severity, healthAllergyCategoryLabel(allergy.category, context), healthAllergySeverityLabel(allergy.severity, context)))
                     if (allergy.notes.isNotBlank()) Text(stringResource(R.string.mh_notes, allergy.notes))
                 }
                 Text(stringResource(R.string.mh_tell_clinician), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall)
@@ -517,7 +515,7 @@ private fun buildTimeline(conditions: List<ChronicCondition>, procedures: List<M
     procedures.forEach { add(MedicalTimelineItem(it.performedOn, context.getString(R.string.mh_timeline_procedure, it.name), it.facility, "PROCEDURE", it.id)) }
     history.forEach { add(MedicalTimelineItem(it.eventDate, "${medicalHistoryCategoryLabel(it.category, context)}: ${it.title}", it.notes, "HISTORY", it.id)) }
     familyHistory.forEach { add(MedicalTimelineItem("", context.getString(R.string.mh_timeline_family, it.disease), "${medicalChoiceLabel(it.relative, context)} • ${it.notes}", "FAMILY_HISTORY", it.id)) }
-    allergies.forEach { add(MedicalTimelineItem(Instant.ofEpochMilli(it.createdAt).atZone(ZoneId.systemDefault()).toLocalDate().toString(), context.getString(R.string.mh_timeline_allergy, it.substance.ifBlank { it.commercialName }), healthAllergySeverityLabel(it.severity), "ALLERGY", it.id)) }
+    allergies.forEach { add(MedicalTimelineItem(Instant.ofEpochMilli(it.createdAt).atZone(ZoneId.systemDefault()).toLocalDate().toString(), context.getString(R.string.mh_timeline_allergy, it.substance.ifBlank { it.commercialName }), healthAllergySeverityLabel(it.severity, context), "ALLERGY", it.id)) }
     medications.forEach { add(MedicalTimelineItem(it.startDate, context.getString(R.string.mh_timeline_medication, it.name), context.getString(if (it.isActive) R.string.mh_status_active else R.string.mh_status_stopped), "MEDICATION", it.id)) }
     medications.filter { !it.isActive && it.endDate.isNotBlank() }.forEach { add(MedicalTimelineItem(it.endDate, context.getString(R.string.mh_timeline_stop_med, it.name), it.endDate, "MEDICATION", it.id)) }
     labResults.forEach { add(MedicalTimelineItem(it.performedAt, context.getString(R.string.mh_timeline_lab, it.testName), it.displayValue, "LAB", it.id)) }

@@ -348,7 +348,7 @@ private fun AppointmentEditor(
                 }
             }) { Text(stringResource(R.string.common_save)) }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text("إلغاء") } }
+        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } }
     )
     if (showTime) {
         val initialTime = LocalTime.parse(time)

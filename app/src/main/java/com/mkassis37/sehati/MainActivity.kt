@@ -165,6 +165,44 @@ private sealed class FamilyMembersLoadState {
     object Failed : FamilyMembersLoadState()
 }
 
+// Preserve the exact selected family-member row if Android recreates the Activity
+// while the medical profile is opening. The selected ID and destination are saved,
+// so the row snapshot must be saved with them rather than kept only in memory.
+private val familyMemberSnapshotSaver =
+    androidx.compose.runtime.saveable.listSaver<FamilyMember?, Any?>(
+        save = { member ->
+            if (member == null) emptyList()
+            else listOf(
+                member.id, member.fullName, member.dateOfBirth, member.bloodGroup,
+                member.medicalNotes, member.sex, member.phone, member.additionalInfo,
+                member.emergencyContactName, member.emergencyContactPhone,
+                member.emergencyContactRelation, member.emergencyShowAllergies,
+                member.emergencyShowMedications, member.emergencyShowConditions,
+                member.emergencyShowNotes, member.updatedAt
+            )
+        },
+        restore = { saved ->
+            if (saved.isEmpty()) null else FamilyMember(
+                id = saved[0] as Long,
+                fullName = saved[1] as String,
+                dateOfBirth = saved[2] as String,
+                bloodGroup = saved[3] as String,
+                medicalNotes = saved[4] as String,
+                sex = saved[5] as String,
+                phone = saved[6] as String,
+                additionalInfo = saved[7] as String,
+                emergencyContactName = saved[8] as String,
+                emergencyContactPhone = saved[9] as String,
+                emergencyContactRelation = saved[10] as String,
+                emergencyShowAllergies = saved[11] as Boolean,
+                emergencyShowMedications = saved[12] as Boolean,
+                emergencyShowConditions = saved[13] as Boolean,
+                emergencyShowNotes = saved[14] as Boolean,
+                updatedAt = saved[15] as Long
+            )
+        }
+    )
+
 private enum class Screen { MEMBERS, DETAILS, FORM, HEALTH_RECORDS, ALLERGIES, LAB_RESULTS, SETTINGS, SEARCH, MEDICATIONS, APPOINTMENTS, DOCUMENTS, REPORTS, REMINDERS }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -181,7 +219,8 @@ private fun SehatiApp(
     onResetAppearance: () -> Unit,
     onCustomColorsChanged: (AppearanceSettings) -> Unit
 ) {
-    val dao = db.medicalDao()
+    // Keep the Room DAO stable across recompositions so the family-list flow is not restarted on every state change.
+    val dao = remember(db) { db.medicalDao() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val reminders = remember(context, db) { MedicalReminders(context, db) }
@@ -316,7 +355,7 @@ private fun SehatiApp(
     var quickDoseId by rememberSaveable { mutableStateOf<Long?>(null) }
     var selectedId by rememberSaveable { mutableStateOf<Long?>(null) }
     // Preserve the tapped row so profile entry never waits for a second Room emission.
-    var selectedMemberSnapshot by remember { mutableStateOf<FamilyMember?>(null) }
+    var selectedMemberSnapshot by rememberSaveable(stateSaver = familyMemberSnapshotSaver) { mutableStateOf<FamilyMember?>(null) }
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var healthInitialTab by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(lockStore.isEnabled(), lockStore.timeoutMinutes(), appInForeground, locked) {
@@ -338,21 +377,15 @@ private fun SehatiApp(
     // tapped. Resolve the selected profile from that same snapshot instead of
     // starting a second Room Flow whose initial state can race the navigation.
     val selectedFromLoadedList = membersState?.firstOrNull { it.id == selectedId }
-    val selected = selectedFromLoadedList ?: selectedMemberSnapshot?.takeIf { it.id == selectedId }
-    LaunchedEffect(screen, selectedId, membersLoadState, selectedFromLoadedList?.id, selectedMemberSnapshot?.id) {
-        if (screen == Screen.DETAILS && membersLoadState is FamilyMembersLoadState.Loaded && selectedId != null && selectedFromLoadedList == null && selectedMemberSnapshot?.id != selectedId) {
-            // Neither the loaded list nor the tapped-row snapshot contains this ID.
-            // Return safely instead of leaving the profile on an endless spinner.
-            selectedId = null
-            selectedMemberSnapshot = null
-            screen = Screen.MEMBERS
-            android.widget.Toast.makeText(
-                context,
-                sehatiTextForLanguage("تعذر العثور على ملف الفرد. لم يتم حذف أي بيانات.", selectedLanguage),
-                android.widget.Toast.LENGTH_LONG
-            ).show()
-        }
+    // A dedicated single-row Room query is the recovery path for a restored
+    // selection when the family-list Flow has not emitted yet.
+    val selectedMemberFlow = remember(dao, selectedId) {
+        selectedId?.let { dao.observeMember(it) } ?: flowOf(null)
     }
+    val observedSelectedMember by selectedMemberFlow.collectAsState(initial = null)
+    val selected = selectedMemberSnapshot?.takeIf { it.id == selectedId }
+        ?: selectedFromLoadedList
+        ?: observedSelectedMember?.takeIf { it.id == selectedId }
     val allergyFlow = remember(selectedId) {
         selectedId?.let { dao.observeAllergies(it) } ?: flowOf(emptyList())
     }

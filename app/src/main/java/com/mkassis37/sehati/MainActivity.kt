@@ -165,44 +165,6 @@ private sealed class FamilyMembersLoadState {
     object Failed : FamilyMembersLoadState()
 }
 
-// Preserve the exact selected family-member row if Android recreates the Activity
-// while the medical profile is opening. The selected ID and destination are saved,
-// so the row snapshot must be saved with them rather than kept only in memory.
-private val familyMemberSnapshotSaver =
-    androidx.compose.runtime.saveable.listSaver<FamilyMember?, Any?>(
-        save = { member ->
-            if (member == null) emptyList()
-            else listOf(
-                member.id, member.fullName, member.dateOfBirth, member.bloodGroup,
-                member.medicalNotes, member.sex, member.phone, member.additionalInfo,
-                member.emergencyContactName, member.emergencyContactPhone,
-                member.emergencyContactRelation, member.emergencyShowAllergies,
-                member.emergencyShowMedications, member.emergencyShowConditions,
-                member.emergencyShowNotes, member.updatedAt
-            )
-        },
-        restore = { saved ->
-            if (saved.isEmpty()) null else FamilyMember(
-                id = saved[0] as Long,
-                fullName = saved[1] as String,
-                dateOfBirth = saved[2] as String,
-                bloodGroup = saved[3] as String,
-                medicalNotes = saved[4] as String,
-                sex = saved[5] as String,
-                phone = saved[6] as String,
-                additionalInfo = saved[7] as String,
-                emergencyContactName = saved[8] as String,
-                emergencyContactPhone = saved[9] as String,
-                emergencyContactRelation = saved[10] as String,
-                emergencyShowAllergies = saved[11] as Boolean,
-                emergencyShowMedications = saved[12] as Boolean,
-                emergencyShowConditions = saved[13] as Boolean,
-                emergencyShowNotes = saved[14] as Boolean,
-                updatedAt = saved[15] as Long
-            )
-        }
-    )
-
 private enum class Screen { MEMBERS, DETAILS, FORM, HEALTH_RECORDS, ALLERGIES, LAB_RESULTS, SETTINGS, SEARCH, MEDICATIONS, APPOINTMENTS, DOCUMENTS, REPORTS, REMINDERS }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -355,7 +317,7 @@ private fun SehatiApp(
     var quickDoseId by rememberSaveable { mutableStateOf<Long?>(null) }
     var selectedId by rememberSaveable { mutableStateOf<Long?>(null) }
     // Preserve the tapped row so profile entry never waits for a second Room emission.
-    var selectedMemberSnapshot by rememberSaveable(stateSaver = familyMemberSnapshotSaver) { mutableStateOf<FamilyMember?>(null) }
+    var selectedMemberSnapshot by remember { mutableStateOf<FamilyMember?>(null) }
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var healthInitialTab by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(lockStore.isEnabled(), lockStore.timeoutMinutes(), appInForeground, locked) {

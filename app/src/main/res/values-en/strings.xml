@@ -909,4 +909,24 @@
     <string name="report_label_no_details">No additional details.</string>
     <string name="report_label_cm">cm</string>
     <string name="report_label_kg">kg</string>
+    <string name="reminder_error_schedule">Could not update the reminder schedule.</string>
+    <string name="reminder_title">Notifications and Reminders</string>
+    <string name="reminder_allowed">Notifications permission is available.</string>
+    <string name="reminder_permission_needed">Enable notifications so Sehati can send reminders.</string>
+    <string name="reminder_request_permission">Request Notification Permission</string>
+    <string name="reminder_android_settings">Android Notification and Sound Settings</string>
+    <string name="reminder_schedule_note">Appointment reminders are scheduled 30 minutes in advance. Treatment-end reminders are scheduled at 7:00 AM on the previous day, or on the start day for short treatments.</string>
+    <string name="reminder_exact_available">Exact alarms are available.</string>
+    <string name="reminder_approximate_warning">Inexact alarms may be delayed by Android settings.</string>
+    <string name="reminder_exact_unavailable">Exact alarm settings are unavailable on this device.</string>
+    <string name="reminder_exact_settings">Exact Alarm Settings</string>
+    <string name="reminder_test">Send Test Notification</string>
+    <string name="reminder_kind_dose_title">Medication Reminder</string>
+    <string name="reminder_kind_dose_body">Open Sehati to review medication doses.</string>
+    <string name="reminder_kind_appointment_title">Appointment Reminder</string>
+    <string name="reminder_kind_appointment_body">Open Sehati to review your medical appointment.</string>
+    <string name="reminder_kind_end_title">Treatment End Reminder</string>
+    <string name="reminder_kind_end_body">Open Sehati to review a treatment that is nearing its end date.</string>
+    <string name="reminder_test_body">This is a test notification from Sehati.</string>
+    <string name="notification_app_name">Sehati</string>
 </resources>

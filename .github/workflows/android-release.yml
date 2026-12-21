@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "quality/bilingual-redesign"
+      - "fix/instant-member-profile-open"
     tags:
       - "v*"
   workflow_dispatch:

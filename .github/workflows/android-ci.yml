@@ -2,9 +2,9 @@ name: Android CI
 
 on:
   push:
-    branches: [main, "quality/bilingual-redesign"]
+    branches: [main, "quality/bilingual-redesign", "fix/instant-member-profile-open"]
   pull_request:
-    branches: [main, "upgrade/android-api-36"]
+    branches: [main, "upgrade/android-api-36", "quality/bilingual-redesign"]
   workflow_dispatch:
 
 # Intentionally no concurrency cancellation: every pushed revision must finish CI.

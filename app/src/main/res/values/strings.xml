@@ -710,6 +710,7 @@
     <string name="mh_date_unspecified">التاريخ غير محدد</string>
     <string name="mh_doctor_unregistered">غير مسجل</string>
     <string name="mh_cause">السبب: %1$s</string>
+    <string name="mh_complications_label">المضاعفات</string>
     <string name="mh_complications">المضاعفات: %1$s</string>
     <string name="mh_no_notes">لا توجد ملاحظات</string>
     <string name="mh_open_attachment">فتح: %1$s</string>
@@ -729,7 +730,7 @@
     <string name="mh_hidden_allergies_note">تم إخفاء بقية الحساسيات حسب الإعداد، مع إبقاء تحذيرات الحساسية المهددة للحياة ظاهرة.</string>
     <string name="mh_life_warning">⚠ تحذير: حساسية مهددة للحياة</string>
     <string name="mh_brand_name">الاسم التجاري: %1$s</string>
-    <string name="mh_cause">المسبب: %1$s</string>
+    <string name="mh_trigger">المسبب: %1$s</string>
     <string name="mh_severity">درجة الخطورة: %1$s</string>
     <string name="mh_active_medications">الأدوية الحالية</string>
     <string name="mh_no_active_meds">لا توجد أدوية نشطة مسجلة</string>
@@ -773,7 +774,6 @@
     <string name="mh_hospital">المستشفى أو المركز</string>
     <string name="mh_doctor">الطبيب</string>
     <string name="mh_reason">السبب</string>
-    <string name="mh_complications">المضاعفات</string>
     <string name="mh_previous_event">حدث سابق</string>
     <string name="mh_event_type">نوع الحدث</string>
     <string name="mh_event_name">اسم المرض أو الإصابة أو الإقامة</string>

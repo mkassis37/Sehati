@@ -45,7 +45,7 @@ internal fun rememberAppointmentAttachments(
                     val name = withContext(Dispatchers.IO) {
                         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
                             ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
-                    } ?: "مرفق طبي"
+                    } ?: context.getString(R.string.appointment_attachment_default)
                     withContext(Dispatchers.IO + NonCancellable) {
                         val document = documents.save(uri, memberId, name)
                         try {
@@ -56,11 +56,11 @@ internal fun rememberAppointmentAttachments(
                         }
                     }
                     onAttached(memberId)
-                    Toast.makeText(context, "حُفظ المرفق المشفر.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.appointment_attachment_saved), Toast.LENGTH_SHORT).show()
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
-                    Toast.makeText(context, "تعذر إرفاق الملف بالموعد.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, context.getString(R.string.appointment_attachment_failed), Toast.LENGTH_LONG).show()
                 }
             }
         } else if (memberId != null) {

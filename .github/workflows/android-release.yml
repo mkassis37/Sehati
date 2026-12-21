@@ -2,6 +2,7 @@ name: Android Release
 
 on:
   push:
+    branches: ["restore/v0.4.6-stable"]
     tags:
       - "v*"
   workflow_dispatch:

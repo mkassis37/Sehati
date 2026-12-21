@@ -531,4 +531,13 @@
     <string name="dose_time_missing">The selected dose time is no longer available to edit.</string>
     <string name="dose_time_duplicate">This time has already been added. Choose another time.</string>
     <string name="dose_time_limit">A maximum of 24 dose times can be added per day.</string>
+    <string name="med_amount_2_5_ml">2.5 mL</string>
+    <string name="med_amount_5_ml">5 mL</string>
+    <string name="med_amount_7_5_ml">7.5 mL</string>
+    <string name="med_amount_10_ml">10 mL</string>
+    <string name="med_amount_15_ml">15 mL</string>
+    <string name="med_amount_20_ml">20 mL</string>
+    <string name="med_amount_0_5_ml">0.5 mL</string>
+    <string name="med_amount_1_ml">1 mL</string>
+    <string name="med_amount_2_ml">2 mL</string>
 </resources>

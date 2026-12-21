@@ -252,6 +252,26 @@ internal fun MedicalHealthScreen(
 }
 
 @Composable
+private fun healthAllergyCategoryLabel(value: String): String = when (value) {
+    "دواء" -> stringResource(R.string.main_allergy_medicine)
+    "طعام" -> stringResource(R.string.main_allergy_food)
+    "حساسية أخرى" -> stringResource(R.string.main_allergy_other)
+    "مسبب آخر" -> stringResource(R.string.main_allergy_trigger)
+    "مادة بيئية" -> stringResource(R.string.main_allergy_environment)
+    "لسعة أو لدغة حشرة" -> stringResource(R.string.main_allergy_bite)
+    else -> value
+}
+
+@Composable
+private fun healthAllergySeverityLabel(value: String): String = when (value) {
+    "مهددة للحياة" -> stringResource(R.string.main_severity_life)
+    "شديدة" -> stringResource(R.string.main_severity_severe)
+    "متوسطة" -> stringResource(R.string.main_severity_moderate)
+    "خفيفة" -> stringResource(R.string.main_severity_mild)
+    "غير معروفة", "غير محددة" -> stringResource(R.string.main_severity_unknown)
+    else -> value
+}
+@Composable
 private fun ProfileInfoLine(label: String, value: String) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
@@ -262,49 +282,49 @@ private fun ProfileInfoLine(label: String, value: String) {
 @Composable
 private fun SummaryPanel(member: FamilyMember, conditions: List<ChronicCondition>, allergies: List<AllergyRecord>, measurements: List<BodyMeasurement>, onEditEmergency: () -> Unit, onGo: (Int) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("الملف الصحي لـ ${member.fullName}", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.mh_profile_title, member.fullName), style = MaterialTheme.typography.headlineSmall)
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("المعلومات الأساسية", style = MaterialTheme.typography.titleMedium)
-                ProfileInfoLine("تاريخ الميلاد", member.dateOfBirth.toDisplayDate().ifBlank { "غير مسجل" })
-                ProfileInfoLine("الجنس", member.sex.ifBlank { "غير مسجل" })
-                ProfileInfoLine("فصيلة الدم", member.bloodGroup.ifBlank { "غير مسجلة" })
-                ProfileInfoLine("رقم التواصل", member.phone.ifBlank { "غير مسجل" })
+                Text(stringResource(R.string.mh_basic_info), style = MaterialTheme.typography.titleMedium)
+                ProfileInfoLine(stringResource(R.string.mh_birth_date), member.dateOfBirth.toDisplayDate().ifBlank { stringResource(R.string.common_not_registered) })
+                ProfileInfoLine(stringResource(R.string.mh_sex), when (member.sex.trim()) { "M", "ذكر", "Male" -> stringResource(R.string.main_sex_male); "F", "أنثى", "Female" -> stringResource(R.string.main_sex_female); else -> member.sex.ifBlank { stringResource(R.string.common_not_registered) } })
+                ProfileInfoLine(stringResource(R.string.mh_blood_group), member.bloodGroup.ifBlank { stringResource(R.string.main_blood_group_unregistered) })
+                ProfileInfoLine(stringResource(R.string.mh_contact), member.phone.ifBlank { stringResource(R.string.common_not_registered) })
                 measurements.firstOrNull()?.let { measurement ->
                     ProfileInfoLine(
-                        "آخر قياس · ${measurement.measuredOn.toDisplayDate()}",
-                        "الطول: ${measurement.heightCm?.let { value -> "$value سم" } ?: "غير مسجل"}  •  الوزن: ${measurement.weightKg?.let { value -> "$value كغ" } ?: "غير مسجل"}"
+                        stringResource(R.string.mh_last_measurement, measurement.measuredOn.toDisplayDate()),
+                        "${measurement.heightCm?.let { value -> stringResource(R.string.mh_height_value, value.toString()) } ?: stringResource(R.string.common_not_registered)} • ${measurement.weightKg?.let { value -> stringResource(R.string.mh_weight_value, value.toString()) } ?: stringResource(R.string.common_not_registered)}"
                     )
                 }
-                if (member.additionalInfo.isNotBlank()) ProfileInfoLine("معلومات إضافية", member.additionalInfo)
-                if (member.medicalNotes.isNotBlank()) ProfileInfoLine("ملاحظات طبية", member.medicalNotes)
+                if (member.additionalInfo.isNotBlank()) ProfileInfoLine(stringResource(R.string.mh_additional_info), member.additionalInfo)
+                if (member.medicalNotes.isNotBlank()) ProfileInfoLine(stringResource(R.string.mh_medical_notes), member.medicalNotes)
             }
         }
         val lifeThreatening = allergies.filter { it.severity.isLifeThreateningAllergySeverity() }
         val severe = allergies.filter { it.severity.isSevereAllergySeverity() && !it.severity.isLifeThreateningAllergySeverity() }
         if (lifeThreatening.isNotEmpty()) Card(Modifier.fillMaxWidth(), colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("تحذير مهم: حساسيات مهددة للحياة (${lifeThreatening.size})", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.mh_life_threatening_alert, lifeThreatening.size), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleMedium)
                 lifeThreatening.forEach { allergy ->
-                    Text(allergy.substance.ifBlank { allergy.commercialName.ifBlank { allergy.activeIngredient.ifBlank { "حساسية دون اسم" } } }, style = MaterialTheme.typography.titleSmall)
-                    Text("المادة الفعالة: ${allergy.activeIngredient.ifBlank { "غير مسجلة" }}")
-                    Text("رد الفعل: ${allergy.reaction.ifBlank { "غير مسجل" }}")
-                    Text("التصنيف: ${allergy.category} · الشدة: ${allergy.severity}")
-                    if (allergy.notes.isNotBlank()) Text("ملاحظات: ${allergy.notes}")
+                    Text(allergy.substance.ifBlank { allergy.commercialName.ifBlank { allergy.activeIngredient.ifBlank { stringResource(R.string.mh_allergy_no_name) } } }, style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.mh_active_ingredient, allergy.activeIngredient.ifBlank { stringResource(R.string.common_not_registered) }))
+                    Text(stringResource(R.string.mh_reaction, allergy.reaction.ifBlank { stringResource(R.string.common_not_registered) }))
+                    Text(stringResource(R.string.mh_category_severity, healthAllergyCategoryLabel(allergy.category), healthAllergySeverityLabel(allergy.severity)))
+                    if (allergy.notes.isNotBlank()) Text(stringResource(R.string.mh_notes, allergy.notes))
                 }
-                Text("أبلغي الطبيب أو الطاقم الطبي بهذه الحساسية عند كل زيارة.", color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.mh_tell_clinician), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall)
             }
         }
         if (severe.isNotEmpty()) Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) {
-            Text("حساسيات شديدة مسجلة", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.mh_severe_allergies), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleMedium)
             severe.forEach { Text("${it.substance.ifBlank { it.commercialName }} — ${it.reaction}") }
         } }
         val activeConditions = conditions.filter { it.status != "متوقف" }
         if (activeConditions.isNotEmpty()) Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) {
-            Text("الحالات المهمة", style = MaterialTheme.typography.titleMedium)
-            activeConditions.forEach { Text("${it.name} — ${it.status}") }
+            Text(stringResource(R.string.mh_important_conditions), style = MaterialTheme.typography.titleMedium)
+            activeConditions.forEach { Text("${it.name} — ${medicalChoiceLabel(it.status, LocalContext.current)}") }
         } }
-        Button(onClick = onEditEmergency, modifier = Modifier.fillMaxWidth()) { Text("عرض بطاقة الطوارئ") }
+        Button(onClick = onEditEmergency, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.mh_open_emergency)) }
         listOf("الحالات المزمنة" to 1, "العمليات" to 2, "التاريخ السابق" to 3, "التاريخ العائلي" to 4, "القياسات" to 5, "السجل الزمني" to 7).forEach { (title, index) ->
             OutlinedButton(onClick = { onGo(index) }, modifier = Modifier.fillMaxWidth()) { Text(title) }
         }

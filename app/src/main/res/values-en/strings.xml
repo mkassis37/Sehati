@@ -709,6 +709,7 @@
     <string name="mh_date_unspecified">Date not specified</string>
     <string name="mh_doctor_unregistered">Not recorded</string>
     <string name="mh_cause">Reason: %1$s</string>
+    <string name="mh_complications_label">Complications</string>
     <string name="mh_complications">Complications: %1$s</string>
     <string name="mh_no_notes">No notes</string>
     <string name="mh_open_attachment">Open: %1$s</string>
@@ -728,7 +729,7 @@
     <string name="mh_hidden_allergies_note">Other allergies are hidden according to settings. Life-threatening allergy warnings remain visible.</string>
     <string name="mh_life_warning">⚠ Warning: Life-Threatening Allergy</string>
     <string name="mh_brand_name">Brand Name: %1$s</string>
-    <string name="mh_cause">Trigger: %1$s</string>
+    <string name="mh_trigger">Trigger: %1$s</string>
     <string name="mh_severity">Severity: %1$s</string>
     <string name="mh_active_medications">Current Medications</string>
     <string name="mh_no_active_meds">No active medications recorded</string>
@@ -772,7 +773,6 @@
     <string name="mh_hospital">Hospital or Facility</string>
     <string name="mh_doctor">Doctor</string>
     <string name="mh_reason">Reason</string>
-    <string name="mh_complications">Complications</string>
     <string name="mh_previous_event">Previous Event</string>
     <string name="mh_event_type">Event Type</string>
     <string name="mh_event_name">Disease, Injury or Hospitalization</string>

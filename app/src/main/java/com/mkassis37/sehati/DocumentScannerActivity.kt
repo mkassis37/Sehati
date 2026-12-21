@@ -463,7 +463,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
                 draftMessage = getString(R.string.scan_rotate_success)
                 rotatedFile = null
             } catch (_: Exception) {
-                draftMessage = "تعذر تدوير الصورة."
+                draftMessage = getString(R.string.scan_rotate_failed)
             } finally {
                 rotatedFile?.delete()
                 busy = false
@@ -779,7 +779,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
         val bitmap = BitmapFactory.decodeFile(
             file.absolutePath,
             BitmapFactory.Options().apply { inSampleSize = sampleSize }
-        ) ?: throw IllegalArgumentException("ملف الصورة غير صالح.")
+        ) ?: throw IllegalArgumentException(getString(R.string.scan_invalid_image))
         val orientation = runCatching {
             ExifInterface(file.absolutePath).getAttributeInt(
                 ExifInterface.TAG_ORIENTATION,
@@ -1195,7 +1195,7 @@ private fun DocumentScannerUi(
                                     color = Color(0xFF83DCCF),
                                     strokeWidth = 2.dp
                                 )
-                                Text("جارٍ تجهيز الصفحة...", color = Color.White)
+                                Text(stringResource(R.string.scan_preparing_page), color = Color.White)
                             }
                         }
                     }

@@ -1424,7 +1424,7 @@ private fun AllergyDialog(memberId: Long, initial: AllergyRecord?, saving: Boole
                     reaction = reaction.trim(), severity = if (severity == "أخرى") customSeverity.trim().ifBlank { "أخرى" } else severity.trim(), notes = notes.trim(), createdAt = initial?.createdAt ?: System.currentTimeMillis()))
             }) { Text(if (saving) stringResource(R.string.common_saving) else stringResource(R.string.common_save)) }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text("إلغاء") } }
+        dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } }
     )
 }
 

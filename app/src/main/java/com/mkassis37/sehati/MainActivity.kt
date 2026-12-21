@@ -159,6 +159,12 @@ class MainActivity : FragmentActivity() {
     }
 }
 
+private sealed class FamilyMembersLoadState {
+    object Loading : FamilyMembersLoadState()
+    data class Loaded(val members: List<FamilyMember>) : FamilyMembersLoadState()
+    object Failed : FamilyMembersLoadState()
+}
+
 private enum class Screen { MEMBERS, DETAILS, FORM, HEALTH_RECORDS, ALLERGIES, LAB_RESULTS, SETTINGS, SEARCH, MEDICATIONS, APPOINTMENTS, DOCUMENTS, REPORTS, REMINDERS }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -281,7 +287,25 @@ private fun SehatiApp(
             } catch (_: Exception) { updateStatus = "تعذر فحص التحديثات. تحقق من الإنترنت وحاول مجددًا." }
         }
     }
-    val membersState by dao.observeMembers().collectAsState(initial = null as List<FamilyMember>?)
+    var membersRetry by remember { mutableIntStateOf(0) }
+    val membersLoadState by produceState<FamilyMembersLoadState>(
+        initialValue = FamilyMembersLoadState.Loading,
+        key1 = dao,
+        key2 = membersRetry
+    ) {
+        value = FamilyMembersLoadState.Loading
+        try {
+            dao.observeMembers().collect { rows ->
+                value = FamilyMembersLoadState.Loaded(rows)
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            android.util.Log.e("Sehati", "Failed to load family members from the encrypted database", error)
+            value = FamilyMembersLoadState.Failed
+        }
+    }
+    val membersState = (membersLoadState as? FamilyMembersLoadState.Loaded)?.members
     val members = membersState.orEmpty()
     var searchText by rememberSaveable { mutableStateOf("") }
     var searchMemberId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -312,8 +336,8 @@ private fun SehatiApp(
     // tapped. Resolve the selected profile from that same snapshot instead of
     // starting a second Room Flow whose initial state can race the navigation.
     val selected = membersState?.firstOrNull { it.id == selectedId }
-    LaunchedEffect(screen, selectedId, membersState, selected?.id) {
-        if (screen == Screen.DETAILS && membersState != null && selectedId != null && selected == null) {
+    LaunchedEffect(screen, selectedId, membersLoadState, selected?.id) {
+        if (screen == Screen.DETAILS && membersLoadState is FamilyMembersLoadState.Loaded && selectedId != null && selected == null) {
             // The selected row is genuinely absent from the loaded family list.
             // Return safely instead of leaving the profile on an endless spinner.
             selectedId = null
@@ -551,15 +575,19 @@ private fun SehatiApp(
         )
     }) { padding ->
         when (screen) {
-            Screen.MEMBERS -> if (membersState == null) {
-                Box(
-                    Modifier.fillMaxSize().padding(padding),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
-            } else {
-                MembersScreen(members, {
+            Screen.MEMBERS -> when (membersLoadState) {
+                FamilyMembersLoadState.Loading -> FamilyMembersStatusScreen(
+                    loading = true,
+                    onRetry = { membersRetry++ },
+                    modifier = Modifier.padding(padding),
+                    loadingMessage = "جارٍ تحميل ملفات العائلة..."
+                )
+                FamilyMembersLoadState.Failed -> FamilyMembersStatusScreen(
+                    loading = false,
+                    onRetry = { membersRetry++ },
+                    modifier = Modifier.padding(padding)
+                )
+                is FamilyMembersLoadState.Loaded -> MembersScreen(members, {
                     editingId = null
                     screen = Screen.FORM
                 }, {
@@ -624,12 +652,13 @@ private fun SehatiApp(
                         }
                     }, modifier = Modifier.padding(padding))
             } else {
-                Box(
-                    Modifier.fillMaxSize().padding(padding),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
+                FamilyMembersStatusScreen(
+                    loading = membersLoadState !is FamilyMembersLoadState.Failed,
+                    onRetry = { membersRetry++ },
+                    onBack = navigateBack,
+                    modifier = Modifier.padding(padding),
+                    loadingMessage = "جارٍ فتح الملف الطبي..."
+                )
             }
 
             Screen.HEALTH_RECORDS -> if (selected != null) {
@@ -995,6 +1024,45 @@ private fun SehatiApp(
         onDismissRequest = { backupMessage = "" }, title = { Text(sehatiText(sehatiText(sehatiText("النسخ الاحتياطي")))) },
         text = { Text(sehatiText(backupMessage)) }, confirmButton = { TextButton(onClick = { backupMessage = "" }) { Text(sehatiText(sehatiText(sehatiText("حسنًا")))) } }
     )
+}
+
+
+@Composable
+private fun FamilyMembersStatusScreen(
+    loading: Boolean,
+    onRetry: () -> Unit,
+    onBack: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    loadingMessage: String = "جارٍ تحميل ملفات العائلة..."
+) {
+    Column(
+        modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        if (loading) {
+            CircularProgressIndicator()
+            Spacer(Modifier.height(16.dp))
+            Text(sehatiText(loadingMessage), style = MaterialTheme.typography.bodyLarge)
+        } else {
+            Icon(
+                Icons.Outlined.WarningAmber,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(36.dp)
+            )
+            Spacer(Modifier.height(12.dp))
+            Text(
+                sehatiText("تعذر تحميل ملفات العائلة. لم يتم حذف أي بيانات. أعد المحاولة."),
+                style = MaterialTheme.typography.bodyLarge
+            )
+            Spacer(Modifier.height(16.dp))
+            Button(onClick = onRetry) { Text(sehatiText("إعادة المحاولة")) }
+        }
+        if (onBack != null) {
+            TextButton(onClick = onBack) { Text(sehatiText("العودة")) }
+        }
+    }
 }
 
 @Composable

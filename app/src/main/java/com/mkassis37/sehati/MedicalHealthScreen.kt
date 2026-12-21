@@ -180,7 +180,7 @@ internal fun MedicalHealthScreen(
                 MeasurementTrendChart(stringResource(R.string.mh_weight), measurements.mapNotNull { row -> row.weightKg?.let { row.measuredOn to it } }, "kg")
                 MeasurementTrendChart(stringResource(R.string.mh_height), measurements.mapNotNull { row -> row.heightCm?.let { row.measuredOn to it } }, "cm")
                 RecordListPanel(stringResource(R.string.mh_height_weight), stringResource(R.string.mh_measurements_note), measurements,
-                    titleOf = { "${it.measuredOn.toDisplayDate()} • ${it.heightCm?.let { v -> stringResource(R.string.mh_height_value, v.toString()) } ?: "${stringResource(R.string.mh_height)} —"} • ${it.weightKg?.let { v -> stringResource(R.string.mh_weight_value, v.toString()) } ?: "${stringResource(R.string.mh_weight)} —"}" },
+                    titleOf = { "${it.measuredOn.toDisplayDate()} • ${it.heightCm?.let { v -> context.getString(R.string.mh_height_value, v.toString()) } ?: "${stringResource(R.string.mh_height)} —"} • ${it.weightKg?.let { v -> context.getString(R.string.mh_weight_value, v.toString()) } ?: "${stringResource(R.string.mh_weight)} —"}" },
                     detailOf = { it.notes }, add = { editor = EditorState("measurement", null) }, edit = { editor = EditorState("measurement", it.id) },
                     delete = { row -> scope.launch { onDeleteMeasurement(row.id) } }, modifier = Modifier.weight(1f))
             }
@@ -323,7 +323,7 @@ private fun SummaryPanel(member: FamilyMember, conditions: List<ChronicCondition
             activeConditions.forEach { Text("${it.name} — ${medicalChoiceLabel(it.status, LocalContext.current)}") }
         } }
         Button(onClick = onEditEmergency, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.mh_open_emergency)) }
-        listOf("الحالات المزمنة" to 1, "العمليات" to 2, "التاريخ السابق" to 3, "التاريخ العائلي" to 4, "القياسات" to 5, "السجل الزمني" to 7).forEach { (title, index) ->
+        listOf(stringResource(R.string.mh_tab_conditions) to 1, stringResource(R.string.mh_tab_procedures) to 2, stringResource(R.string.mh_tab_history) to 3, stringResource(R.string.mh_tab_family) to 4, stringResource(R.string.mh_tab_measurements) to 5, stringResource(R.string.mh_tab_timeline) to 7).forEach { (title, index) ->
             OutlinedButton(onClick = { onGo(index) }, modifier = Modifier.fillMaxWidth()) { Text(title) }
         }
     }
@@ -368,7 +368,7 @@ private fun ProcedurePanel(rows: List<MedicalProcedure>, documents: List<Medical
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.mh_procedures_title), style = MaterialTheme.typography.titleLarge)
-            Button(onClick = onAdd) { Text("إضافة") }
+            Button(onClick = onAdd) { Text(stringResource(R.string.common_add)) }
         }
         if (rows.isEmpty()) Text(stringResource(R.string.mh_procedures_empty), modifier = Modifier.padding(12.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -382,7 +382,7 @@ private fun ProcedurePanel(rows: List<MedicalProcedure>, documents: List<Medical
                             TextButton(onClick = { pendingDocumentDelete = doc }) { Text(stringResource(R.string.mh_delete_attachment), color = MaterialTheme.colorScheme.error) }
                         }
                     }
-                    Row { TextButton(onClick = { onAttach(procedure.id) }) { Text(stringResource(R.string.mh_attach_pdf_image)) }; TextButton(onClick = { onEdit(procedure) }) { Text("تعديل") }; TextButton(onClick = { pendingDelete = procedure }) { Text("حذف", color = MaterialTheme.colorScheme.error) } }
+                    Row { TextButton(onClick = { onAttach(procedure.id) }) { Text(stringResource(R.string.mh_attach_pdf_image)) }; TextButton(onClick = { onEdit(procedure) }) { Text(stringResource(R.string.common_edit)) }; TextButton(onClick = { pendingDelete = procedure }) { Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) } }
                 } }
             }
         }
@@ -397,7 +397,7 @@ private fun ProcedurePanel(rows: List<MedicalProcedure>, documents: List<Medical
         onDismissRequest = { pendingDocumentDelete = null }, title = { Text(stringResource(R.string.mh_delete_attachment_title)) },
         text = { Text(stringResource(R.string.mh_delete_attachment_text, document.displayName)) },
         confirmButton = { TextButton(onClick = { onDeleteDocument(document); pendingDocumentDelete = null }) { Text(stringResource(R.string.common_delete_permanent)) } },
-        dismissButton = { TextButton(onClick = { pendingDocumentDelete = null }) { Text("إلغاء") } }
+        dismissButton = { TextButton(onClick = { pendingDocumentDelete = null }) { Text(stringResource(R.string.common_cancel)) } }
     ) }
 }
 

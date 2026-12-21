@@ -386,4 +386,15 @@
     <string name="common_save">Save</string>
     <string name="main_allergy_record">allergy record</string>
     <string name="common_other">Other</string>
+    <string name="settings_date_format_ar">DD/MM/YYYY</string>
+    <string name="appearance_title">Appearance and Colors</string>
+    <string name="appearance_description">Choose a color palette and display mode. Changes apply immediately and are saved on this device.</string>
+    <string name="appearance_colors">Colors</string>
+    <string name="appearance_display_mode">Display Mode</string>
+    <string name="appearance_selected">Selected: %1$s • %2$s</string>
+    <string name="appearance_reset">Restore Default Appearance</string>
+    <string name="support_paragraph">If the app is useful to you and your family, you may optionally support its continued development and improvements.</string>
+    <string name="support_paypal">Support us on PayPal</string>
+    <string name="support_paypal_note">Contributions are optional and handled on PayPal. Sehati does not collect payment data or store card or account details.</string>
+    <string name="settings_version_label">Version</string>
 </resources>

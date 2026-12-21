@@ -345,9 +345,11 @@ private fun SehatiApp(
         selectedId?.let { dao.observeMember(it) } ?: flowOf(null)
     }
     val observedSelectedMember by selectedMemberFlow.collectAsState(initial = null)
-    val selected = selectedMemberSnapshot?.takeIf { it.id == selectedId }
+    // The tapped row is authoritative for the DETAILS screen; do not make
+    // profile rendering depend on a second ID/list match after the click.
+    val selected = selectedMemberSnapshot
         ?: selectedFromLoadedList
-        ?: observedSelectedMember?.takeIf { it.id == selectedId }
+        ?: observedSelectedMember
     val allergyFlow = remember(selectedId) {
         selectedId?.let { dao.observeAllergies(it) } ?: flowOf(emptyList())
     }

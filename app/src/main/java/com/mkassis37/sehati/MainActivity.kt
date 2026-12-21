@@ -341,10 +341,9 @@ private fun SehatiApp(
     val selected = selectedFromLoadedList ?: selectedMemberSnapshot?.takeIf { it.id == selectedId }
     LaunchedEffect(screen, selectedId, membersLoadState, selectedFromLoadedList?.id, selectedMemberSnapshot?.id) {
         if (screen == Screen.DETAILS && membersLoadState is FamilyMembersLoadState.Loaded && selectedId != null && selectedFromLoadedList == null && selectedMemberSnapshot?.id != selectedId) {
-            // The selected row is genuinely absent from the loaded family list.
+            // Neither the loaded list nor the tapped-row snapshot contains this ID.
             // Return safely instead of leaving the profile on an endless spinner.
             selectedId = null
-            selectedMemberSnapshot = null
             selectedMemberSnapshot = null
             screen = Screen.MEMBERS
             android.widget.Toast.makeText(
@@ -719,11 +718,13 @@ private fun SehatiApp(
                                 editingId = null
                                 screen = Screen.MEMBERS
                             } else {
-                                dao.updateMember(editing.copy(
+                                val updatedMember = editing.copy(
                                     fullName = name, dateOfBirth = dob, bloodGroup = blood,
                                     medicalNotes = notes, sex = sex, phone = phone, additionalInfo = additionalInfo,
                                     updatedAt = System.currentTimeMillis()
-                                ))
+                                )
+                                dao.updateMember(updatedMember)
+                                selectedMemberSnapshot = updatedMember
                                 selectedId = editing.id
                                 screen = Screen.DETAILS
                             }

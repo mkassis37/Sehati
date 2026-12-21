@@ -1,5 +1,6 @@
 package com.mkassis37.sehati
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -315,6 +316,7 @@ private fun BackupSection(
     onExport: () -> Unit,
     onImport: () -> Unit
 ) {
+    val context = LocalContext.current
     InfoCard(stringResource(R.string.backup_local_title)) {
         Text(stringResource(R.string.backup_local_note))
         HorizontalDivider()
@@ -322,7 +324,7 @@ private fun BackupSection(
             lastSuccessAt?.let { stringResource(R.string.backup_last_success, formatTimestamp(it)) } ?: stringResource(R.string.backup_never_success),
             style = MaterialTheme.typography.titleSmall
         )
-        lastSizeBytes?.let { Text(stringResource(R.string.backup_last_size, formatSize(it)), style = MaterialTheme.typography.bodySmall) }
+        lastSizeBytes?.let { Text(stringResource(R.string.backup_last_size, formatSize(context, it)), style = MaterialTheme.typography.bodySmall) }
         if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = onExport) { Text(stringResource(R.string.backup_create)) }
@@ -433,7 +435,7 @@ private fun formatTimestamp(timestampMillis: Long): String =
         .withZone(ZoneId.systemDefault())
         .format(Instant.ofEpochMilli(timestampMillis))
 
-private fun formatSize(bytes: Long): String = when {
-    bytes < 1024L -> LocalizedSettingsStrings.bytes(bytes)
+private fun formatSize(context: Context, bytes: Long): String = when {
+    bytes < 1024L -> context.getString(R.string.bytes_value, bytes)
     else -> String.format(Locale.ROOT, "%.1f MiB", bytes / (1024.0 * 1024.0))
 }

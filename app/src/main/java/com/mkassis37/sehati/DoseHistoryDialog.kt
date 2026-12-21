@@ -20,6 +20,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mkassis37.sehati.data.DoseLog
 import com.mkassis37.sehati.data.DoseStatus
@@ -32,12 +34,23 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
+private fun doseStatusLabel(status: DoseStatus): String = stringResource(
+    when (status) {
+        DoseStatus.TAKEN -> R.string.dose_status_taken
+        DoseStatus.MISSED -> R.string.dose_status_missed
+        DoseStatus.SNOOZED -> R.string.dose_status_snoozed
+    }
+)
+
+
+@Composable
 internal fun DoseHistoryDialog(
     medication: MedicationRecord,
     logs: List<DoseLog>,
     onSave: suspend (DoseLog) -> Boolean,
     onDismiss: () -> Unit
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val today = LocalDate.now()
     var date by rememberSaveable(medication.id) { mutableStateOf(today.toString()) }
@@ -61,11 +74,11 @@ internal fun DoseHistoryDialog(
                     medication.id, medication.memberId, date, time.toString(),
                     status.name, now, if (status == DoseStatus.SNOOZED) now + 10 * 60_000L else null
                 ))
-                error = if (updated) "" else "تعذر العثور على العلاج."
+                error = if (updated) "" else context.getString(R.string.dose_save_missing_med)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                error = "تعذر حفظ حالة الجرعة."
+                error = context.getString(R.string.dose_save_failed)
             } finally {
                 saving = false
             }
@@ -74,36 +87,36 @@ internal fun DoseHistoryDialog(
 
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
-        title = { Text("سجل جرعات ${medication.name}") },
+        title = { Text(stringResource(R.string.dose_dialog_title, medication.name)) },
         text = {
             Column(Modifier.heightIn(max = 530.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                DatePickerField("تاريخ الجرعات", date, { if (!saving) date = it }, Modifier.fillMaxWidth())
-                if (times.isEmpty()) Text("لا توجد جرعات مجدولة أو مسجلة لهذا اليوم.")
+                DatePickerField(stringResource(R.string.dose_date), date, { if (!saving) date = it }, Modifier.fillMaxWidth())
+                if (times.isEmpty()) Text(stringResource(R.string.dose_none_today))
                 times.forEach { time ->
                     val current = dateLogs[time.toString()]
                     val status = DoseStatus.entries.find { it.name == current?.status }
                     val due = !day.atTime(time).isAfter(LocalDateTime.now())
-                    Text("$time · ${status?.label ?: "غير مسجلة"}", style = MaterialTheme.typography.titleSmall)
+                    Text("$time · ${status?.let { doseStatusLabel(it) } ?: stringResource(R.string.dose_unrecorded)}", style = MaterialTheme.typography.titleSmall)
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
-                        TextButton(enabled = !saving && due, onClick = { save(time, DoseStatus.TAKEN) }) { Text("أُخذت") }
-                        TextButton(enabled = !saving && due, onClick = { save(time, DoseStatus.MISSED) }) { Text("فاتت") }
+                        TextButton(enabled = !saving && due, onClick = { save(time, DoseStatus.TAKEN) }) { Text(stringResource(R.string.dose_taken)) }
+                        TextButton(enabled = !saving && due, onClick = { save(time, DoseStatus.MISSED) }) { Text(stringResource(R.string.dose_missed)) }
                         if (medication.isActive && !medication.completed && day == today && time in planned) {
                             TextButton(
                                 enabled = !saving && due && (current == null || status == DoseStatus.SNOOZED),
                                 onClick = { save(time, DoseStatus.SNOOZED) }
-                            ) { Text("تأجيل 10 دقائق") }
+                            ) { Text(stringResource(R.string.dose_snooze_10)) }
                         }
                     }
                 }
                 if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
-                Text("آخر الجرعات المسجلة", style = MaterialTheme.typography.titleMedium)
-                if (logs.isEmpty()) Text("لا توجد جرعات مسجلة بعد.")
+                Text(stringResource(R.string.dose_recent_title), style = MaterialTheme.typography.titleMedium)
+                if (logs.isEmpty()) Text(stringResource(R.string.dose_none_recorded))
                 logs.take(20).forEach { log ->
-                    val status = DoseStatus.entries.find { it.name == log.status }?.label.orEmpty()
+                    val status = DoseStatus.entries.find { it.name == log.status }?.let { doseStatusLabel(it) }.orEmpty()
                     Text("${log.date.toDisplayDate()} · ${log.time} · $status")
                 }
             }
         },
-        confirmButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text("تم") } }
+        confirmButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(stringResource(R.string.common_done)) } }
     )
 }

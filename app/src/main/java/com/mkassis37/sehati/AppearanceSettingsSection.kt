@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.mkassis37.sehati.ui.theme.AppearanceSettings
@@ -42,10 +43,10 @@ internal fun AppearanceSettingsSection(
 ) {
     Card(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("المظهر والألوان", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-            Text("اختاري نظام الألوان ووضع العرض. يسري التغيير مباشرة ويُحفظ على هذا الجهاز.", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.appearance_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.appearance_description), style = MaterialTheme.typography.bodySmall)
 
-            Text("الألوان", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.appearance_colors), style = MaterialTheme.typography.titleSmall)
             SehatiPalette.entries.toList().chunked(2).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { palette ->
@@ -60,18 +61,18 @@ internal fun AppearanceSettingsSection(
                 }
             }
 
-            Text("وضع العرض", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.appearance_mode), style = MaterialTheme.typography.titleSmall)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ThemeMode.entries.forEach { mode ->
                     FilterChip(
                         selected = settings.mode == mode,
                         onClick = { onModeSelected(mode) },
-                        label = { Text(mode.title) }
+                        label = { Text(mode.localizedTitle()) }
                     )
                 }
             }
-            Text("المحدد: ${settings.palette.title} • ${settings.mode.title}", style = MaterialTheme.typography.bodySmall)
-            Button(onClick = onReset, modifier = Modifier.fillMaxWidth()) { Text("استعادة المظهر الافتراضي") }
+            Text(stringResource(R.string.appearance_palette_selected, settings.palette.localizedTitle(), settings.mode.localizedTitle()), style = MaterialTheme.typography.bodySmall)
+            Button(onClick = onReset, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.appearance_reset)) }
         }
     }
 }
@@ -99,3 +100,27 @@ private fun PaletteChoice(palette: SehatiPalette, selected: Boolean, onClick: ()
         }
     }
 }
+
+
+@Composable
+private fun SehatiPalette.localizedTitle(): String = stringResource(
+    when (this) {
+        SehatiPalette.MEDICAL_TEAL -> R.string.palette_medical_teal
+        SehatiPalette.CALM_BLUE -> R.string.palette_calm_blue
+        SehatiPalette.NATURAL_GREEN -> R.string.palette_natural_green
+        SehatiPalette.VIOLET -> R.string.palette_violet
+        SehatiPalette.SOFT_ROSE -> R.string.palette_soft_rose
+        SehatiPalette.NAVY -> R.string.palette_navy
+        SehatiPalette.ELEGANT_GRAY -> R.string.palette_elegant_gray
+        SehatiPalette.WARM_ORANGE -> R.string.palette_warm_orange
+    }
+)
+
+@Composable
+private fun ThemeMode.localizedTitle(): String = stringResource(
+    when (this) {
+        ThemeMode.LIGHT -> R.string.theme_light
+        ThemeMode.DARK -> R.string.theme_dark
+        ThemeMode.SYSTEM -> R.string.theme_system
+    }
+)

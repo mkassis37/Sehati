@@ -819,4 +819,6 @@
     <string name="mh_show_conditions">إظهار الحالات المزمنة</string>
     <string name="mh_show_notes">إظهار الملاحظات الطبية</string>
     <string name="mh_emergency_privacy_note">لا تظهر هذه البطاقة على شاشة القفل. تبقى تحذيرات الحساسية المهددة للحياة ظاهرة في بطاقة الطوارئ حتى عند إخفاء بقية الحساسيات.</string>
+    <string name="mh_status_followup">تحت المتابعة</string>
+    <string name="mh_other">أخرى</string>
 </resources>

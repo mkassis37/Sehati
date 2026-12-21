@@ -705,11 +705,11 @@ private fun SehatiApp(
             } else {
                 SettingsSectionScreen(
                     section = settingsSection!!,
-                    currentLanguage = SehatiLocaleManager.currentLanguage(this),
+                    currentLanguage = SehatiLocaleManager.currentLanguage(context),
                     onLanguageSelected = { language ->
-                        if (language != SehatiLocaleManager.currentLanguage(this)) {
-                            SehatiLocaleManager.setLanguage(this, language)
-                            recreate()
+                        if (language != SehatiLocaleManager.currentLanguage(context)) {
+                            SehatiLocaleManager.setLanguage(context, language)
+                            activity?.recreate()
                         }
                     },
                     refreshToken = settingsRefresh,

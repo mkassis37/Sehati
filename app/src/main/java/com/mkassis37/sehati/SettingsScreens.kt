@@ -7,6 +7,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mkassis37.sehati.data.EncryptedBackup
 import com.mkassis37.sehati.drive.DriveAuthorization
@@ -54,29 +58,36 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-internal enum class SettingsSection(val title: String, val subtitle: String) {
-    APPEARANCE("المظهر والتصميم", "الألوان ووضع العرض"),
-    LANGUAGE("اللغة والمنطقة", "لغة التطبيق والتاريخ والوقت"),
-    SECURITY("الأمان والتشفير", "قفل التطبيق وحماية الملفات"),
-    BACKUP("النسخ الاحتياطي والاستعادة", "نسخة مشفرة تحفظها في المكان الذي تختاره"),
-    DRIVE("Google Drive", "حالة النسخ السحابي"),
-    NOTIFICATIONS("الإشعارات والتنبيهات", "حالة التنبيهات والأذونات"),
-    MEDICATIONS("الأدوية والعلاجات", "الانتقال إلى سجل أدوية الفرد"),
-    UPDATES("التحديثات والإصدار", "الإصدار الحالي وفحص التحديثات"),
-    ABOUT("معلومات التطبيق", "النسخة والدعم والخصوصية"),
-    SUPPORT("الدعم المالي", "ساهم اختيارياً في استمرار تطوير صحتي"),
-    DIAGNOSTICS("التطوير والتشخيص", "حالة الخدمات التقنية دون بيانات طبية")
+internal enum class SettingsSection(val titleRes: Int, val subtitleRes: Int) {
+    APPEARANCE(R.string.settings_appearance, R.string.settings_appearance_desc),
+    LANGUAGE(R.string.settings_language, R.string.settings_language_desc),
+    SECURITY(R.string.settings_security, R.string.settings_security_desc),
+    BACKUP(R.string.settings_backup, R.string.settings_backup_desc),
+    DRIVE(R.string.settings_drive, R.string.settings_drive_desc),
+    NOTIFICATIONS(R.string.settings_notifications, R.string.settings_notifications_desc),
+    MEDICATIONS(R.string.settings_medications, R.string.settings_medications_desc),
+    UPDATES(R.string.settings_updates, R.string.settings_updates_desc),
+    ABOUT(R.string.settings_about, R.string.settings_about_desc),
+    SUPPORT(R.string.settings_support, R.string.settings_support_desc),
+    DIAGNOSTICS(R.string.settings_diagnostics, R.string.settings_diagnostics_desc)
 }
 
 @Composable
 internal fun SettingsHomeScreen(onOpen: (SettingsSection) -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        modifier = modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text("إعدادات صحتي", style = MaterialTheme.typography.headlineSmall)
-        Text("اختر قسمًا لإدارة إعداداته.", style = MaterialTheme.typography.bodyMedium)
-        SettingsSection.entries.forEach { section ->
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(bottom = 2.dp)) {
+                Text(stringResource(R.string.settings_home_title), style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(R.string.settings_home_prompt), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        items(SettingsSection.entries.size) { index ->
+            val section = SettingsSection.entries[index]
             SettingsNavigationCard(section, onClick = { onOpen(section) })
         }
     }
@@ -84,18 +95,32 @@ internal fun SettingsHomeScreen(onOpen: (SettingsSection) -> Unit, modifier: Mod
 
 @Composable
 private fun SettingsNavigationCard(section: SettingsSection, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
+    Card(
+        Modifier.fillMaxWidth().heightIn(min = 142.dp).clickable(onClick = onClick)
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Icon(section.icon(), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(section.title, style = MaterialTheme.typography.titleSmall)
-                Text(section.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    section.icon(),
+                    contentDescription = stringResource(section.titleRes),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(28.dp)
+                )
+                Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
             }
-            Text("‹", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(section.titleRes), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(section.subtitleRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -117,6 +142,8 @@ private fun SettingsSection.icon(): ImageVector = when (this) {
 @Composable
 internal fun SettingsSectionScreen(
     section: SettingsSection,
+    currentLanguage: String,
+    onLanguageSelected: (String) -> Unit,
     refreshToken: Int,
     appearance: AppearanceSettings,
     reminders: MedicalReminders,
@@ -164,7 +191,7 @@ internal fun SettingsSectionScreen(
                 onModeSelected = onThemeModeSelected,
                 onReset = onResetAppearance
             )
-            SettingsSection.LANGUAGE -> LanguageRegionSection()
+            SettingsSection.LANGUAGE -> LanguageRegionSection(currentLanguage, onLanguageSelected)
             SettingsSection.SECURITY -> SecuritySection(
                 lockEnabled, allowScreenshots, onAllowScreenshots, biometricEnabled, biometricAvailable,
                 onLockNow, timeoutMinutes, hasPin, onSetPin, onLockEnabled, onBiometric, onTimeout
@@ -184,13 +211,24 @@ internal fun SettingsSectionScreen(
 }
 
 @Composable
-private fun LanguageRegionSection() {
-    InfoCard("اللغة والمنطقة") {
-        InfoRow("لغة الواجهة", "العربية")
-        InfoRow("دعم الإنجليزية", "غير مكتمل؛ لا يوجد خيار لغة حتى تكتمل الترجمة")
-        InfoRow("تنسيق التاريخ", "يوم/شهر/سنة")
-        InfoRow("المنطقة الزمنية", ZoneId.systemDefault().id)
-        InfoRow("لغة الجهاز", Locale.getDefault().toLanguageTag())
+private fun LanguageRegionSection(currentLanguage: String, onLanguageSelected: (String) -> Unit) {
+    InfoCard(stringResource(R.string.language_region_title)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = currentLanguage == "ar",
+                onClick = { onLanguageSelected("ar") },
+                label = { Text(stringResource(R.string.language_arabic)) }
+            )
+            FilterChip(
+                selected = currentLanguage == "en",
+                onClick = { onLanguageSelected("en") },
+                label = { Text(stringResource(R.string.language_english)) }
+            )
+        }
+        Text(stringResource(R.string.language_selection_note), style = MaterialTheme.typography.bodySmall)
+        InfoRow(stringResource(R.string.language_date_format), if (currentLanguage == "en") "MM/DD/YYYY" else "يوم/شهر/سنة")
+        InfoRow(stringResource(R.string.language_time_zone), ZoneId.systemDefault().id)
+        InfoRow(stringResource(R.string.language_device), Locale.getDefault().toLanguageTag())
     }
 }
 

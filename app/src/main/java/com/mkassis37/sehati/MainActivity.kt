@@ -104,8 +104,8 @@ class MainActivity : FragmentActivity() {
                     CompositionLocalProvider(LocalLayoutDirection provides appLayoutDirection) {
                         Column(Modifier.fillMaxSize().padding(24.dp),
                             verticalArrangement = Arrangement.Center) {
-                            Text("تعذر فتح البيانات المشفرة", style = MaterialTheme.typography.headlineSmall)
-                            Text("افتح قفل الهاتف وأعد تشغيل صحتي. إذا بقي المفتاح غير متاح، استخدم نسخة احتياطية مشفرة لاستعادة سجلاتك على تثبيت منفصل.")
+                            Text(stringResource(R.string.main_db_error_title), style = MaterialTheme.typography.headlineSmall)
+                            Text(stringResource(R.string.main_db_error_body))
                         }
                     }
                 }
@@ -196,7 +196,7 @@ private fun SehatiApp(
     val backupStatusStore = remember { BackupStatusStore(context.applicationContext) }
     val releaseUpdater = remember { ReleaseUpdater(context.applicationContext) }
     var availableRelease by remember { mutableStateOf<SehatiRelease?>(null) }
-    var updateStatus by remember { mutableStateOf("لم يتم فحص التحديثات بعد.") }
+    var updateStatus by remember { mutableStateOf(context.getString(R.string.main_update_not_checked)) }
     var updateBusy by remember { mutableStateOf(false) }
     var appInForeground by remember { mutableStateOf(true) }
     var locked by remember { mutableStateOf(lockStore.isEnabled()) }
@@ -266,11 +266,11 @@ private fun SehatiApp(
     }
     LaunchedEffect(Unit) {
         if (!BuildConfig.DEBUG) {
-            updateStatus = "جارٍ فحص الإصدارات..."
+            updateStatus = context.getString(R.string.main_update_checking)
             try {
                 availableRelease = releaseUpdater.checkForUpdate(BuildConfig.VERSION_CODE)
-                updateStatus = if (availableRelease == null) "أنت تستخدم أحدث إصدار." else "يتوفر تحديث ${availableRelease?.versionName}."
-            } catch (_: Exception) { updateStatus = "تعذر فحص التحديثات. تحقق من الإنترنت وحاول مجددًا." }
+                updateStatus = if (availableRelease == null) context.getString(R.string.main_update_latest) else context.getString(R.string.main_update_available, availableRelease?.versionName.orEmpty())
+            } catch (_: Exception) { updateStatus = context.getString(R.string.main_update_failed) }
         }
     }
     val members by dao.observeMembers().collectAsState(initial = emptyList())
@@ -368,7 +368,7 @@ private fun SehatiApp(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                android.widget.Toast.makeText(context, "تعذر حذف المرفق.", android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(context, context.getString(R.string.main_attachment_delete_failed), android.widget.Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -405,19 +405,19 @@ private fun SehatiApp(
     }
 
     val title = when (screen) {
-        Screen.MEMBERS -> "أفراد العائلة"
-        Screen.DETAILS -> selected?.fullName ?: "الملف الطبي"
-        Screen.FORM -> if (editingId == null) "إضافة فرد" else "تعديل البيانات"
-        Screen.HEALTH_RECORDS -> "الملف الصحي"
-        Screen.ALLERGIES -> "سجل الحساسيات"
-        Screen.LAB_RESULTS -> "الفحوصات المخبرية"
+        Screen.MEMBERS -> stringResource(R.string.main_screen_members)
+        Screen.DETAILS -> selected?.fullName ?: stringResource(R.string.main_screen_profile)
+        Screen.FORM -> if (editingId == null) stringResource(R.string.main_screen_add_member) else stringResource(R.string.main_screen_edit_member)
+        Screen.HEALTH_RECORDS -> stringResource(R.string.main_screen_health)
+        Screen.ALLERGIES -> stringResource(R.string.main_screen_allergies)
+        Screen.LAB_RESULTS -> stringResource(R.string.main_screen_labs)
         Screen.SETTINGS -> settingsSection?.let { stringResource(it.titleRes) } ?: stringResource(R.string.settings_title)
-        Screen.SEARCH -> "البحث الشامل"
-        Screen.MEDICATIONS -> "الأدوية والعلاجات"
-        Screen.APPOINTMENTS -> "المواعيد الطبية"
-        Screen.DOCUMENTS -> "الملفات الطبية"
-        Screen.REPORTS -> "التقارير الصحية"
-        Screen.REMINDERS -> "التنبيهات والتذكيرات"
+        Screen.SEARCH -> stringResource(R.string.main_screen_search)
+        Screen.MEDICATIONS -> stringResource(R.string.main_screen_medications)
+        Screen.APPOINTMENTS -> stringResource(R.string.main_screen_appointments)
+        Screen.DOCUMENTS -> stringResource(R.string.main_screen_documents)
+        Screen.REPORTS -> stringResource(R.string.main_screen_reports)
+        Screen.REMINDERS -> stringResource(R.string.main_screen_reminders)
     }
 
     // Keep Android system-back inside the app instead of finishing the Activity.
@@ -473,7 +473,7 @@ private fun SehatiApp(
                         .setTitle("فتح صحتي")
                         .setSubtitle("تحقق من هويتك للمتابعة")
                         .setAllowedAuthenticators(authenticators)
-                    if (Build.VERSION.SDK_INT < 30) promptInfo.setNegativeButtonText("استخدام PIN")
+                    if (Build.VERSION.SDK_INT < 30) promptInfo.setNegativeButtonText(stringResource(R.string.main_use_pin))
                     prompt.authenticate(promptInfo.build())
                 }
             }
@@ -498,7 +498,7 @@ private fun SehatiApp(
             },
             actions = {
                 if (focusedRecordId != null) {
-                    TextButton(onClick = { focusedRecordId = null; focusedRecordKind = null }) { Text("عرض الكل") }
+                    TextButton(onClick = { focusedRecordId = null; focusedRecordKind = null }) { Text(stringResource(R.string.main_show_all)) }
                 }
                 if (screen == Screen.MEMBERS) {
                     IconButton(onClick = { screen = Screen.SEARCH }) {
@@ -512,7 +512,7 @@ private fun SehatiApp(
             navigationIcon = {
                 if (screen != Screen.MEMBERS) {
                     IconButton(onClick = navigateBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.main_back))
                     }
                 }
             }
@@ -575,10 +575,10 @@ private fun SehatiApp(
                                         documentStore.delete(document)
                                     }.isFailure
                                 }.any { it }
-                                val message = if (cleanupFailed) "حُذف الملف وسجلاته، لكن تعذر تنظيف مرفق مشفر واحد على الأقل." else "تم حذف الملف الطبي وبياناته المرتبطة."
+                                val message = if (cleanupFailed) context.getString(R.string.main_member_deleted_cleanup_warning) else context.getString(R.string.main_member_deleted)
                                 android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
                             } catch (_: Exception) {
-                                android.widget.Toast.makeText(context, "تعذر حذف الملف الطبي. لم تُحذف سجلاته.", android.widget.Toast.LENGTH_LONG).show()
+                                android.widget.Toast.makeText(context, context.getString(R.string.main_member_delete_failed), android.widget.Toast.LENGTH_LONG).show()
                             }
                         }
                     }, modifier = Modifier.padding(padding))
@@ -655,7 +655,7 @@ private fun SehatiApp(
                             record.id != 0L -> db.updateMemberLabResult(record, selected.id)
                             source == null -> dao.addLabResult(record) > 0
                             else -> withContext(Dispatchers.IO + NonCancellable) {
-                                val document = documentStore.save(source, selected.id, documentName(source, "تقرير مختبر"))
+                                val document = documentStore.save(source, selected.id, documentName(source, context.getString(R.string.main_lab_report)))
                                 try {
                                     db.addLabResultWithSource(record, document.copy(
                                         category = DocumentCategory.LAB.name,
@@ -697,8 +697,8 @@ private fun SehatiApp(
                 )
             } else {
                 Column(Modifier.padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("اختر فردًا لعرض سجل الأدوية والعلاجات.")
-                    Button(onClick = { screen = Screen.MEMBERS }) { Text("اختيار فرد") }
+                    Text(stringResource(R.string.main_choose_member_medications))
+                    Button(onClick = { screen = Screen.MEMBERS }) { Text(stringResource(R.string.common_choose_member)) }
                 }
             }
             Screen.SETTINGS -> if (settingsSection == null) {
@@ -754,7 +754,7 @@ private fun SehatiApp(
                     updateBusy = updateBusy,
                     onCheckUpdates = {
                         if (BuildConfig.DEBUG) {
-                            updateStatus = "فحص التحديثات متاح في النسخة المثبتة من Release فقط."
+                            updateStatus = context.getString(R.string.main_update_release_only)
                         } else {
                             scope.launch {
                                 updateBusy = true
@@ -762,7 +762,7 @@ private fun SehatiApp(
                                 try {
                                     availableRelease = releaseUpdater.checkForUpdate(BuildConfig.VERSION_CODE)
                                     updateStatus = if (availableRelease == null) "أنت تستخدم أحدث إصدار." else "يتوفر تحديث ${availableRelease?.versionName}."
-                                } catch (_: Exception) { updateStatus = "تعذر فحص التحديثات. حاول مجددًا." }
+                                } catch (_: Exception) { updateStatus = context.getString(R.string.main_update_failed_retry) }
                                 finally { updateBusy = false }
                             }
                         }
@@ -795,9 +795,9 @@ private fun SehatiApp(
                 documents = matchingRecords("DOCUMENT", medicalDocuments) { it.id },
                 focused = focusedRecordKind == "DOCUMENT",
                 links = buildList {
-                    appointments.forEach { add(DocumentLink("appointment", it.id, "موعد · ${it.doctor} · ${it.date.toDisplayDate()}")) }
-                    labResults.forEach { add(DocumentLink("lab", it.id, "فحص · ${it.testName} · ${it.performedAt.toDisplayDate()}")) }
-                    procedures.forEach { add(DocumentLink("procedure", it.id, "إجراء · ${it.name} · ${it.performedOn.toDisplayDate()}")) }
+                    appointments.forEach { add(DocumentLink("appointment", it.id, context.getString(R.string.main_attachment_appointment, it.doctor, it.date.toDisplayDate()))) }
+                    labResults.forEach { add(DocumentLink("lab", it.id, context.getString(R.string.main_attachment_lab, it.testName, it.performedAt.toDisplayDate()))) }
+                    procedures.forEach { add(DocumentLink("procedure", it.id, context.getString(R.string.main_attachment_procedure, it.name, it.performedOn.toDisplayDate()))) }
                 },
                 actions = documentLibrary,
                 modifier = Modifier.padding(padding)
@@ -818,24 +818,24 @@ private fun SehatiApp(
     availableRelease?.let { release ->
         AlertDialog(
             onDismissRequest = { availableRelease = null },
-            title = { Text("يتوفر تحديث جديد لصحتي") },
+            title = { Text(stringResource(R.string.main_update_new_title)) },
             text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(release.title, style = MaterialTheme.typography.titleMedium)
-                Text("الإصدار ${release.versionName} (رقم البناء ${release.versionCode})")
+                Text(stringResource(R.string.main_update_version, release.versionName, release.versionCode))
                 Text(release.notes.take(2500))
-                Text("سيتم التحقق من سلامة الملف قبل فتح مثبت أندرويد. لا تحذف التطبيق أثناء التحديث.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.main_update_integrity), style = MaterialTheme.typography.bodySmall)
                 Text(updateStatus, style = MaterialTheme.typography.bodySmall)
             } },
             confirmButton = { TextButton(enabled = !updateBusy, onClick = {
                 scope.launch {
                     updateBusy = true
-                    updateStatus = "جارٍ تنزيل التحديث والتحقق منه..."
+                    updateStatus = context.getString(R.string.main_update_downloading)
                     try { updateStatus = releaseUpdater.downloadVerifyAndInstall(release) }
-                    catch (_: Exception) { updateStatus = "تعذر تنزيل التحديث أو التحقق منه. لم يتم تشغيل المثبت." }
+                    catch (_: Exception) { updateStatus = context.getString(R.string.main_update_download_failed) }
                     finally { updateBusy = false }
                 }
             }) { Text(if (updateBusy) "جارٍ العمل..." else "تنزيل وتثبيت") } },
-            dismissButton = { TextButton(onClick = { availableRelease = null }) { Text("لاحقًا") } }
+            dismissButton = { TextButton(onClick = { availableRelease = null }) { Text(stringResource(R.string.main_later)) } }
         )
     }
 
@@ -872,7 +872,7 @@ private fun SehatiApp(
                     try {
                         if (backupMode == "export") {
                             backup.write(context.contentResolver, uri, pass)
-                            backupMessage = "تم إنشاء النسخة الاحتياطية المشفّرة."
+                            backupMessage = context.getString(R.string.main_backup_created)
                             val savedAt = System.currentTimeMillis()
                             val savedSize = runCatching {
                                 context.contentResolver.openFileDescriptor(uri, "r")?.use { descriptor ->
@@ -890,9 +890,9 @@ private fun SehatiApp(
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: BackupSizeLimitException) {
-                        backupMessage = "حجم النسخة يتجاوز الحد المسموح (64 ميبيبايت)."
+                        backupMessage = context.getString(R.string.main_backup_too_large)
                     } catch (_: Exception) {
-                        backupMessage = "تعذّرت العملية. تأكد من كلمة المرور وسلامة الملف."
+                        backupMessage = context.getString(R.string.main_backup_failed)
                     } finally {
                         pass.fill('\u0000')
                     }
@@ -904,23 +904,23 @@ private fun SehatiApp(
     backupPreview?.let { preview ->
         AlertDialog(
             onDismissRequest = { if (!restoringBackup) discardCurrentBackupPreview() },
-            title = { Text("معاينة النسخة الاحتياطية") },
+            title = { Text(stringResource(R.string.main_backup_preview)) },
             text = { Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("عدد الأفراد: ${preview.memberNames.size}")
+                Text(stringResource(R.string.main_backup_members_count, preview.memberNames.size))
                 preview.memberNames.forEach { Text("• $it") }
-                Text("عدد سجلات الحساسية: ${preview.allergyCount}")
-                Text("عدد نتائج الفحوصات: ${preview.labResultCount}")
-                Text("عدد الأدوية والعلاجات: ${preview.medicationCount}")
-                Text("عدد المواعيد والزيارات: ${preview.appointmentCount}")
-                Text("عدد الجرعات المسجلة: ${preview.doseLogCount}")
-                Text("الحالات المزمنة: ${preview.conditionCount}")
-                Text("العمليات والإجراءات: ${preview.procedureCount}")
-                Text("أحداث التاريخ السابق: ${preview.historyEventCount}")
-                Text("أمراض العائلة: ${preview.familyHistoryCount}")
-                Text("قياسات الطول والوزن: ${preview.measurementCount}")
-                Text("عدد التقارير والمرفقات: ${preview.documentCount}")
+                Text(stringResource(R.string.main_backup_allergies_count, preview.allergyCount))
+                Text(stringResource(R.string.main_backup_labs_count, preview.labResultCount))
+                Text(stringResource(R.string.main_backup_meds_count, preview.medicationCount))
+                Text(stringResource(R.string.main_backup_appointments_count, preview.appointmentCount))
+                Text(stringResource(R.string.main_backup_doses_count, preview.doseLogCount))
+                Text(stringResource(R.string.main_backup_conditions_count, preview.conditionCount))
+                Text(stringResource(R.string.main_backup_procedures_count, preview.procedureCount))
+                Text(stringResource(R.string.main_backup_history_count, preview.historyEventCount))
+                Text(stringResource(R.string.main_backup_family_history_count, preview.familyHistoryCount))
+                Text(stringResource(R.string.main_backup_measurements_count, preview.measurementCount))
+                Text(stringResource(R.string.main_backup_documents_count, preview.documentCount))
                 preview.documentNames.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
-                Text("استعادة النسخة ستستبدل البيانات الحالية بالكامل.")
+                Text(stringResource(R.string.main_backup_replace_warning))
             } },
             confirmButton = { TextButton(enabled = !restoringBackup, onClick = {
                 if (!restoringBackup) {
@@ -930,11 +930,11 @@ private fun SehatiApp(
                             backup.restore(preview)
                             selectedId = null
                             editingId = null
-                            backupMessage = "تمت استعادة النسخة الاحتياطية."
+                            backupMessage = context.getString(R.string.main_backup_restored)
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (_: Exception) {
-                            backupMessage = "فشلت الاستعادة ولم تكتمل."
+                            backupMessage = context.getString(R.string.main_backup_restore_failed)
                         } finally {
                             backup.discardPreview(preview)
                             if (backupPreview === preview) backupPreview = null
@@ -943,13 +943,13 @@ private fun SehatiApp(
                     }
                 }
             }) { Text(if (restoringBackup) "جارٍ الاستعادة…" else "استعادة واستبدال البيانات") } },
-            dismissButton = { TextButton(enabled = !restoringBackup, onClick = { discardCurrentBackupPreview() }) { Text("إلغاء") } }
+            dismissButton = { TextButton(enabled = !restoringBackup, onClick = { discardCurrentBackupPreview() }) { Text(stringResource(R.string.common_cancel)) } }
         )
     }
 
     if (backupMessage.isNotBlank()) AlertDialog(
-        onDismissRequest = { backupMessage = "" }, title = { Text("النسخ الاحتياطي") },
-        text = { Text(backupMessage) }, confirmButton = { TextButton(onClick = { backupMessage = "" }) { Text("حسنًا") } }
+        onDismissRequest = { backupMessage = "" }, title = { Text(stringResource(R.string.settings_backup)) },
+        text = { Text(backupMessage) }, confirmButton = { TextButton(onClick = { backupMessage = "" }) { Text(stringResource(R.string.common_ok)) } }
     )
 }
 
@@ -972,8 +972,8 @@ private fun MembersScreen(
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("لا توجد ملفات طبية بعد.", style = MaterialTheme.typography.titleMedium)
-                    Text("أضف أول فرد لتبدأ بإنشاء ملفه الصحي.")
-                    Button(onClick = onAdd) { Text("إنشاء أول ملف") }
+                    Text(stringResource(R.string.main_first_member_prompt))
+                    Button(onClick = onAdd) { Text(stringResource(R.string.main_create_first_member)) }
                 }
             }
         } else {
@@ -986,9 +986,9 @@ private fun MembersScreen(
                             Column(Modifier.weight(1f)) {
                                 Text(member.fullName, style = MaterialTheme.typography.titleMedium)
                                 val subtitle = listOfNotNull(
-                                    member.dateOfBirth.takeIf { it.isNotBlank() }?.let { "الميلاد: ${it.toDisplayDate()}" },
-                                    member.dateOfBirth.ageOnDate()?.let { "العمر: $it سنة" },
-                                    member.bloodGroup.takeIf { it.isNotBlank() }?.let { "فصيلة الدم: $it" }
+                                    member.dateOfBirth.takeIf { it.isNotBlank() }?.let { stringResource(R.string.main_birth_date, it.toDisplayDate()) },
+                                    member.dateOfBirth.ageOnDate()?.let { stringResource(R.string.main_age_years, it) },
+                                    member.bloodGroup.takeIf { it.isNotBlank() }?.let { stringResource(R.string.main_blood_group_value, it) }
                                 ).joinToString(" • ")
                                 Text(subtitle.ifBlank { "اضغط لعرض الملف الطبي" }, style = MaterialTheme.typography.bodySmall)
                             }
@@ -1032,32 +1032,32 @@ private fun MemberDetailsScreen(
     ) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("البيانات الشخصية", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.main_personal_details), style = MaterialTheme.typography.titleLarge)
                 DetailLine("الاسم الكامل", member.fullName.ifBlank { "غير مسجل" })
-                DetailLine("تاريخ الميلاد", member.dateOfBirth.toDisplayDate().ifBlank { "غير مسجل" })
-                DetailLine("العمر", member.dateOfBirth.ageOnDate()?.let { "$it سنة" } ?: "غير محدد")
+                DetailLine(stringResource(R.string.main_birth), member.dateOfBirth.toDisplayDate().ifBlank { stringResource(R.string.common_not_registered) })
+                DetailLine(stringResource(R.string.main_age), member.dateOfBirth.ageOnDate()?.let { stringResource(R.string.main_years, it) } ?: stringResource(R.string.common_unspecified))
                 DetailLine("الجنس", member.sex.ifBlank { "غير مسجل" })
-                DetailLine("فصيلة الدم", member.bloodGroup.ifBlank { "غير مسجلة" })
-                DetailLine("رقم التواصل", member.phone.ifBlank { "غير مسجل" })
-                DetailLine("معلومات إضافية", member.additionalInfo.ifBlank { "لا توجد معلومات إضافية" })
-                DetailLine("التاريخ والملاحظات الطبية", member.medicalNotes.ifBlank { "لا توجد ملاحظات طبية" })
+                DetailLine(stringResource(R.string.main_blood_group), member.bloodGroup.ifBlank { stringResource(R.string.main_blood_group_unregistered) })
+                DetailLine(stringResource(R.string.main_contact_number), member.phone.ifBlank { stringResource(R.string.common_not_registered) })
+                DetailLine(stringResource(R.string.main_additional_info), member.additionalInfo.ifBlank { stringResource(R.string.main_no_additional_info) })
+                DetailLine(stringResource(R.string.main_medical_history_notes), member.medicalNotes.ifBlank { stringResource(R.string.main_no_medical_notes) })
                 Button(onClick = onEdit, Modifier.fillMaxWidth()) {
                     Icon(Icons.Outlined.Edit, null)
-                    Text("تعديل بيانات الفرد")
+                    Text(stringResource(R.string.main_edit_member_details))
                 }
             }
         }
         Card(Modifier.fillMaxWidth().clickable(onClick = onHealthRecords)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("الملف الصحي المتكامل", style = MaterialTheme.typography.titleMedium)
-                Text("الحالات والعمليات والتاريخ السابق والقياسات وبطاقة الطوارئ", style = MaterialTheme.typography.bodySmall)
-                Text("فتح الملف الصحي", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.main_full_health_record), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.main_health_record_description), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.main_open_health_record), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
             }
         }
-        OutlinedButton(onClick = onAppointments, modifier = Modifier.fillMaxWidth()) { Text("المواعيد والزيارات ($appointmentCount)") }
-        OutlinedButton(onClick = onDocuments, modifier = Modifier.fillMaxWidth()) { Text("مكتبة الملفات الطبية") }
-        OutlinedButton(onClick = onReports, modifier = Modifier.fillMaxWidth()) { Text("التقارير الطبية PDF") }
-        OutlinedButton(onClick = onEmergency, modifier = Modifier.fillMaxWidth()) { Text("بطاقة الطوارئ") }
+        OutlinedButton(onClick = onAppointments, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.main_visits_count, appointmentCount)) }
+        OutlinedButton(onClick = onDocuments, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.main_medical_library)) }
+        OutlinedButton(onClick = onReports, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.main_medical_reports_pdf)) }
+        OutlinedButton(onClick = onEmergency, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.main_emergency_card)) }
         Card(Modifier.fillMaxWidth().clickable(onClick = onAllergies)) {
             Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1099,7 +1099,7 @@ private fun MemberDetailsScreen(
                         if (activeMedications.size > 3) " (+${activeMedications.size - 3})" else ""
                 )
                 DetailLine("آخر تحليل", latestLab ?: "لا توجد نتائج محفوظة")
-                Button(onClick = onAddLab, modifier = Modifier.fillMaxWidth()) { Text("إضافة تحليل") }
+                Button(onClick = onAddLab, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.main_add_test)) }
                 if (activeMedications.isNotEmpty()) {
                     val onlyMedication = activeMedications.singleOrNull()
                     OutlinedButton(
@@ -1115,13 +1115,13 @@ private fun MemberDetailsScreen(
             onClick = { showDeleteConfirmation = true },
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
-        ) { Text("حذف الملف الطبي لهذا الفرد") }
+        ) { Text(stringResource(R.string.main_delete_profile)) }
     }
     if (showDeleteConfirmation) AlertDialog(
         onDismissRequest = { showDeleteConfirmation = false },
-        title = { Text("تأكيد حذف الملف الطبي") },
-        text = { Text("سيُحذف ملف ${member.fullName} وسجلات حساسياته ونتائجه وأدويته ومرفقاته نهائيًا من هذا الجهاز. لا يمكن التراجع عن الحذف.") },
-        confirmButton = { TextButton(onClick = { showDeleteConfirmation = false; onDelete() }) { Text("حذف نهائي") } },
+        title = { Text(stringResource(R.string.main_confirm_delete_profile)) },
+        text = { Text(stringResource(R.string.main_delete_profile_warning, member.fullName)) },
+        confirmButton = { TextButton(onClick = { showDeleteConfirmation = false; onDelete() }) { Text(stringResource(R.string.common_delete_permanently)) } },
         dismissButton = { TextButton(onClick = { showDeleteConfirmation = false }) { Text("إلغاء") } }
     )
 }
@@ -1157,37 +1157,37 @@ private fun MemberFormScreen(
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(if (member == null) "أدخل معلومات الفرد الجديد" else "تحديث معلومات ${member.fullName}",
+        Text(if (member == null) stringResource(R.string.main_new_member_prompt) else stringResource(R.string.main_update_member_prompt, member.fullName),
             style = MaterialTheme.typography.titleLarge)
         OutlinedTextField(name, { name = it; error = "" }, label = { Text("الاسم الكامل") },
             modifier = Modifier.fillMaxWidth(), singleLine = true)
-        DatePickerField("تاريخ الميلاد", dob, { dob = it }, Modifier.fillMaxWidth())
-        dob.ageOnDate()?.let { age -> Text("العمر: $age سنة", style = MaterialTheme.typography.bodyMedium) }
+        DatePickerField(stringResource(R.string.main_birth), dob, { dob = it }, Modifier.fillMaxWidth())
+        dob.ageOnDate()?.let { age -> Text(stringResource(R.string.main_age_years, age), style = MaterialTheme.typography.bodyMedium) }
         ExposedDropdownMenuBox(expanded = sexMenuExpanded, onExpandedChange = { sexMenuExpanded = it }) {
             OutlinedTextField(value = sex, onValueChange = {}, readOnly = true,
-                label = { Text("الجنس (اختياري)") }, placeholder = { Text("اختاري ذكر أو أنثى") },
+                label = { Text(stringResource(R.string.main_gender_optional)) }, placeholder = { Text(stringResource(R.string.main_choose_gender)) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = sexMenuExpanded) },
                 modifier = Modifier.fillMaxWidth().menuAnchor(), singleLine = true)
             ExposedDropdownMenu(expanded = sexMenuExpanded, onDismissRequest = { sexMenuExpanded = false }) {
-                listOf("ذكر", "أنثى").forEach { option ->
+                listOf(context.getString(R.string.main_male), context.getString(R.string.main_female)).forEach { option ->
                     DropdownMenuItem(text = { Text(option) }, onClick = { sex = option; sexMenuExpanded = false })
                 }
             }
         }
-        OutlinedTextField(phone, { phone = it }, label = { Text("رقم التواصل (اختياري)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        OutlinedTextField(phone, { phone = it }, label = { Text(stringResource(R.string.main_contact_optional)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
         ExposedDropdownMenuBox(expanded = bloodMenuExpanded, onExpandedChange = { bloodMenuExpanded = it }) {
             OutlinedTextField(
                 value = blood,
                 onValueChange = {},
                 readOnly = true,
                 label = { Text("فصيلة الدم") },
-                placeholder = { Text("اختاري فصيلة الدم") },
+                placeholder = { Text(stringResource(R.string.main_choose_blood_group)) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = bloodMenuExpanded) },
                 modifier = Modifier.fillMaxWidth().menuAnchor(),
                 singleLine = true
             )
             ExposedDropdownMenu(expanded = bloodMenuExpanded, onDismissRequest = { bloodMenuExpanded = false }) {
-                (listOf("غير محددة") + listOf("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")).forEach { group ->
+                (listOf(stringResource(R.string.main_unknown_blood_group)) + listOf("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")).forEach { group ->
                     DropdownMenuItem(
                         text = { Text(group) },
                         onClick = { blood = if (group == "غير محددة") "" else group; bloodMenuExpanded = false }
@@ -1197,7 +1197,7 @@ private fun MemberFormScreen(
         }
         OutlinedTextField(notes, { notes = it }, label = { Text("التاريخ والملاحظات الطبية") },
             modifier = Modifier.fillMaxWidth(), minLines = 4)
-        OutlinedTextField(additionalInfo, { additionalInfo = it }, label = { Text("معلومات إضافية اختيارية") },
+        OutlinedTextField(additionalInfo, { additionalInfo = it }, label = { Text(stringResource(R.string.main_optional_additional_info)) },
             modifier = Modifier.fillMaxWidth(), minLines = 2)
         Button(enabled = !saving && name.isNotBlank(), onClick = {
             scope.launch {
@@ -1236,8 +1236,8 @@ private fun AllergyScreen(
     val lifeThreateningCount = records.count { it.severity.isLifeThreateningAllergySeverity() }
     Column(modifier.fillMaxSize().padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Column { Text("حساسيات ${member.fullName}", style = MaterialTheme.typography.titleLarge); Text("هذا السجل خاص بهذا الفرد", style = MaterialTheme.typography.bodySmall); Text("عدد السجلات: ${records.size}", style = MaterialTheme.typography.labelSmall) }
-            Button(onClick = { editingId = null; showDialog = true }) { Icon(Icons.Outlined.Add, null); Text("إضافة") }
+            Column { Text(stringResource(R.string.main_allergies_for, member.fullName), style = MaterialTheme.typography.titleLarge); Text("هذا السجل خاص بهذا الفرد", style = MaterialTheme.typography.bodySmall); Text("عدد السجلات: ${records.size}", style = MaterialTheme.typography.labelSmall) }
+            Button(onClick = { editingId = null; showDialog = true }) { Icon(Icons.Outlined.Add, null); Text(stringResource(R.string.common_add)) }
         }
         Spacer(Modifier.height(12.dp))
         if (lifeThreateningCount > 0) Card(Modifier.fillMaxWidth(), colors = MaterialTheme.colorScheme.errorContainer.let { CardDefaults.cardColors(containerColor = it) }) {
@@ -1257,16 +1257,16 @@ private fun AllergyScreen(
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = if (lifeThreatening) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         if (lifeThreatening) Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error); Text("تحذير: مهددة للحياة", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall) }
-                        else if (severe) Text("حساسية شديدة", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
+                        else if (severe) Text(stringResource(R.string.main_severe_allergy), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
                         Text(record.substance.ifBlank { record.commercialName.ifBlank { record.activeIngredient.ifBlank { "حساسية دون اسم محدد" } } }, style = MaterialTheme.typography.titleMedium)
                         Text("المادة المسببة: ${record.substance.ifBlank { "غير مسجلة" }}")
-                        if (record.commercialName.isNotBlank()) Text("الاسم التجاري: ${record.commercialName}")
-                        if (record.activeIngredient.isNotBlank()) Text("المادة الفعالة: ${record.activeIngredient}")
+                        if (record.commercialName.isNotBlank()) Text(stringResource(R.string.main_commercial_name, record.commercialName))
+                        if (record.activeIngredient.isNotBlank()) Text(stringResource(R.string.main_active_ingredient, record.activeIngredient))
                         Text("التصنيف: ${record.category.ifBlank { "غير محدد" }}")
                         Text("رد الفعل أو الأعراض: ${record.reaction.ifBlank { "غير مسجل" }}")
                         Text("درجة الخطورة: ${record.severity.ifBlank { "غير محددة" }}", color = if (severe) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
-                        if (record.notes.isNotBlank()) Text("ملاحظات: ${record.notes}")
-                        Row { TextButton(onClick = { editingId = record.id; showDialog = true }) { Text("تعديل") }; TextButton(onClick = { pendingDelete = record }) { Text("حذف السجل", color = MaterialTheme.colorScheme.error) } }
+                        if (record.notes.isNotBlank()) Text(stringResource(R.string.main_notes_value, record.notes))
+                        Row { TextButton(onClick = { editingId = record.id; showDialog = true }) { Text("تعديل") }; TextButton(onClick = { pendingDelete = record }) { Text(stringResource(R.string.common_delete_record), color = MaterialTheme.colorScheme.error) } }
                     }
                 }
             }
@@ -1277,7 +1277,7 @@ private fun AllergyScreen(
         AlertDialog(
             onDismissRequest = { if (!saving) pendingDelete = null },
             title = { Text(if (record.severity.isLifeThreateningAllergySeverity()) "حذف حساسية مهددة للحياة؟" else "حذف سجل الحساسية؟") },
-            text = { Column { Text("سيُحذف سجل ${record.substance.ifBlank { record.commercialName.ifBlank { "الحساسية" } }} نهائيًا من ملف ${member.fullName}. لا يمكن التراجع عن الحذف."); if (operationError.isNotBlank()) Text(operationError, color = MaterialTheme.colorScheme.error) } },
+            text = { Column { Text(stringResource(R.string.main_delete_allergy_body, record.substance.ifBlank { record.commercialName.ifBlank { context.getString(R.string.main_allergies_for, member.fullName) } }, member.fullName)); if (operationError.isNotBlank()) Text(operationError, color = MaterialTheme.colorScheme.error) } },
             confirmButton = { TextButton(enabled = !saving, onClick = {
                 scope.launch {
                     saving = true; operationError = ""
@@ -1286,7 +1286,7 @@ private fun AllergyScreen(
                         .onFailure { operationError = "تعذر حذف سجل الحساسية. لم يُغلق التنبيه؛ حاولي مرة أخرى." }
                     saving = false
                 }
-            }) { Text(if (saving) "جارٍ الحذف..." else "حذف نهائي", color = MaterialTheme.colorScheme.error) } },
+            }) { Text(if (saving) stringResource(R.string.main_deleting) else stringResource(R.string.common_delete_permanently), color = MaterialTheme.colorScheme.error) } },
             dismissButton = { TextButton(enabled = !saving, onClick = { pendingDelete = null }) { Text("إلغاء") } }
         )
     }
@@ -1324,17 +1324,17 @@ private fun AllergyDialog(memberId: Long, initial: AllergyRecord?, saving: Boole
     var notes by rememberSaveable(initial?.id) { mutableStateOf(initial?.notes.orEmpty()) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "إضافة حساسية" else "تعديل الحساسية") },
+        title = { Text(if (initial == null) stringResource(R.string.main_add_allergy) else stringResource(R.string.main_edit_allergy)) },
         text = {
             Column(Modifier.fillMaxWidth().height(420.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ExposedDropdownMenuBox(expanded = categoryMenuExpanded, onExpandedChange = { categoryMenuExpanded = it }) {
                     OutlinedTextField(value = category, onValueChange = {}, readOnly = true,
-                        label = { Text("تصنيف الحساسية") },
+                        label = { Text(stringResource(R.string.main_allergy_type)) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryMenuExpanded) },
                         modifier = Modifier.fillMaxWidth().menuAnchor(), singleLine = true)
                     ExposedDropdownMenu(expanded = categoryMenuExpanded, onDismissRequest = { categoryMenuExpanded = false }) {
-                        (knownCategories + "أخرى (كتابة التصنيف)").forEach { option ->
+                        (knownCategories + context.getString(R.string.main_other_enter_category)).forEach { option ->
                             DropdownMenuItem(text = { Text(option) }, onClick = {
                                 category = if (option.startsWith("أخرى")) "أخرى" else option
                                 categoryMenuExpanded = false
@@ -1342,27 +1342,27 @@ private fun AllergyDialog(memberId: Long, initial: AllergyRecord?, saving: Boole
                         }
                     }
                 }
-                if (category == "أخرى") OutlinedTextField(customCategory, { customCategory = it }, label = { Text("اكتبي التصنيف") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                OutlinedTextField(substance, { substance = it }, label = { Text("المادة المسببة / اسم الحساسية") },
+                if (category == "أخرى") OutlinedTextField(customCategory, { customCategory = it }, label = { Text(stringResource(R.string.main_enter_category)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                OutlinedTextField(substance, { substance = it }, label = { Text(stringResource(R.string.main_allergy_substance)) },
                     modifier = Modifier.fillMaxWidth(), singleLine = true)
                 if (category.contains("دواء")) {
                     OutlinedTextField(commercialName, { commercialName = it },
-                        label = { Text("الاسم التجاري للدواء") },
+                        label = { Text(stringResource(R.string.main_drug_brand_name)) },
                         modifier = Modifier.fillMaxWidth(), singleLine = true)
                     OutlinedTextField(activeIngredient, { activeIngredient = it },
-                        label = { Text("اسم المركب العلمي (المادة الفعالة)") },
+                        label = { Text(stringResource(R.string.main_scientific_name)) },
                         modifier = Modifier.fillMaxWidth(), singleLine = true)
-                    Text("يمكن أن تختلف الأسماء التجارية بينما يبقى المركب العلمي نفسه.", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.main_brand_compound_note), style = MaterialTheme.typography.bodySmall)
                 }
-                OutlinedTextField(reaction, { reaction = it }, label = { Text("الأعراض أو رد الفعل") },
+                OutlinedTextField(reaction, { reaction = it }, label = { Text(stringResource(R.string.main_reaction_symptoms)) },
                     modifier = Modifier.fillMaxWidth(), minLines = 2)
                 ExposedDropdownMenuBox(expanded = severityMenuExpanded, onExpandedChange = { severityMenuExpanded = it }) {
                     OutlinedTextField(value = severity, onValueChange = {}, readOnly = true,
-                        label = { Text("شدة التفاعل") },
+                        label = { Text(stringResource(R.string.main_reaction_severity)) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = severityMenuExpanded) },
                         modifier = Modifier.fillMaxWidth().menuAnchor(), singleLine = true)
                     ExposedDropdownMenu(expanded = severityMenuExpanded, onDismissRequest = { severityMenuExpanded = false }) {
-                        (knownSeverities + "أخرى (كتابة الشدة)").forEach { option ->
+                        (knownSeverities + context.getString(R.string.main_other_enter_severity)).forEach { option ->
                             DropdownMenuItem(text = { Text(option) }, onClick = {
                                 severity = if (option.startsWith("أخرى")) "أخرى" else option
                                 severityMenuExpanded = false
@@ -1378,9 +1378,9 @@ private fun AllergyDialog(memberId: Long, initial: AllergyRecord?, saving: Boole
                         }
                     }
                 }
-                if (severity == "أخرى") OutlinedTextField(customSeverity, { customSeverity = it }, label = { Text("اكتبي تصنيف الشدة") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                if (severity == "أخرى") OutlinedTextField(customSeverity, { customSeverity = it }, label = { Text(stringResource(R.string.main_enter_severity)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                 if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(notes, { notes = it }, label = { Text("ملاحظات إضافية") },
+                OutlinedTextField(notes, { notes = it }, label = { Text(stringResource(R.string.main_additional_notes)) },
                     modifier = Modifier.fillMaxWidth(), minLines = 2)
             }
         },
@@ -1401,7 +1401,7 @@ private fun AllergyDialog(memberId: Long, initial: AllergyRecord?, saving: Boole
 internal fun DatePickerField(label: String, date: String, onDateSelected: (String) -> Unit, modifier: Modifier = Modifier) {
     var showPicker by rememberSaveable { mutableStateOf(false) }
     OutlinedTextField(value = date.toDisplayDate(), onValueChange = {}, readOnly = true,
-        label = { Text(label) }, placeholder = { Text("اختر التاريخ") },
+        label = { Text(label) }, placeholder = { Text(stringResource(R.string.main_select_date)) },
         trailingIcon = {
             IconButton(onClick = { showPicker = true }) {
                 Icon(Icons.Outlined.CalendarMonth, contentDescription = "اختيار التاريخ")
@@ -1417,7 +1417,7 @@ internal fun DatePickerField(label: String, date: String, onDateSelected: (Strin
                         onDateSelected(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate().toString())
                     }
                     showPicker = false
-                }) { Text("اختيار") }
+                }) { Text(stringResource(R.string.common_select)) }
             },
             dismissButton = { TextButton(onClick = { showPicker = false }) { Text("إلغاء") } }
         ) { DatePicker(state = state, showModeToggle = true) }
@@ -1449,24 +1449,24 @@ private fun LockScreen(store: AppLockStore, onUnlocked: () -> Unit, biometricAva
     var remainingLock by remember { mutableLongStateOf(store.remainingLockMillis()) }
     LaunchedEffect(Unit) { while (true) { remainingLock = store.remainingLockMillis(); delay(1_000) } }
     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("صحتي", style = MaterialTheme.typography.headlineLarge)
-        Text("التطبيق مقفل لحماية الملفات الطبية", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.main_app_brand), style = MaterialTheme.typography.headlineLarge)
+        Text(stringResource(R.string.main_app_locked), style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(20.dp))
         OutlinedTextField(value = pin, onValueChange = { if (it.length <= 6 && it.all(Char::isDigit)) pin = it.map { digit -> digit.digitToInt().digitToChar() }.joinToString(""); error = "" },
-            label = { Text("رمز PIN من 6 أرقام") }, singleLine = true, visualTransformation = PasswordVisualTransformation(),
+            label = { Text(stringResource(R.string.main_pin_six_digits)) }, singleLine = true, visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-        if (remainingLock > 0L) Text("محاولات كثيرة. حاول بعد " + (remainingLock/1000) + " ثانية.", color = MaterialTheme.colorScheme.error)
+        if (remainingLock > 0L) Text(stringResource(R.string.main_too_many_attempts, (remainingLock/1000).toInt()), color = MaterialTheme.colorScheme.error)
         if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
         Button(enabled = pin.length == 6 && remainingLock <= 0L, onClick = {
             val verified = runCatching { store.verifyPin(pin.toCharArray()) }
             pin = ""
             when {
                 verified.getOrDefault(false) -> onUnlocked()
-                verified.isFailure -> error = "تعذر فتح مفتاح PIN. حاول مجددًا بعد فتح قفل الهاتف."
-                else -> error = "الرمز غير صحيح."
+                verified.isFailure -> error = context.getString(R.string.main_pin_key_unavailable)
+                else -> error = context.getString(R.string.main_pin_incorrect)
             }
-        }, modifier = Modifier.fillMaxWidth()) { Text("فتح التطبيق") }
-        if (biometricAvailable) TextButton(onClick = onBiometric) { Text("استخدام البصمة / قفل الجهاز") }
+        }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.main_unlock_app)) }
+        if (biometricAvailable) TextButton(onClick = onBiometric) { Text(stringResource(R.string.main_biometric_unlock)) }
     }
 }
 
@@ -1475,17 +1475,17 @@ private fun PinSetupDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var first by remember { mutableStateOf("") }
     var second by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("إعداد رمز PIN") }, text = {
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.main_pin_setup)) }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("اختر رمزًا من 6 أرقام وكرره للتأكيد.")
-            OutlinedTextField(first, { if (it.length <= 6 && it.all(Char::isDigit)) first = it.map { digit -> digit.digitToInt().digitToChar() }.joinToString("") }, label = { Text("PIN الجديد") }, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-            OutlinedTextField(second, { if (it.length <= 6 && it.all(Char::isDigit)) second = it.map { digit -> digit.digitToInt().digitToChar() }.joinToString("") }, label = { Text("تأكيد PIN") }, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+            Text(stringResource(R.string.main_pin_choose_repeat))
+            OutlinedTextField(first, { if (it.length <= 6 && it.all(Char::isDigit)) first = it.map { digit -> digit.digitToInt().digitToChar() }.joinToString("") }, label = { Text(stringResource(R.string.main_pin_new)) }, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+            OutlinedTextField(second, { if (it.length <= 6 && it.all(Char::isDigit)) second = it.map { digit -> digit.digitToInt().digitToChar() }.joinToString("") }, label = { Text(stringResource(R.string.main_pin_confirm)) }, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
             if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
         }
     }, confirmButton = { TextButton(onClick = {
-        if (first.length != 6 || first != second) error = "تأكد من إدخال الرمز نفسه مرتين."
+        if (first.length != 6 || first != second) error = context.getString(R.string.main_pin_mismatch)
         else onSave(first)
-    }) { Text("حفظ") } }, dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } })
+    }) { Text(stringResource(R.string.main_save_profile)) } }, dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } })
 }
 
 @Composable
@@ -1493,12 +1493,12 @@ private fun BackupPasswordDialog(
     mode: String, value: String, onValue: (String) -> Unit, message: String,
     onDismiss: () -> Unit, onSubmit: () -> Unit
 ) {
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(if (mode == "export") "تشفير النسخة الاحتياطية" else "فتح النسخة الاحتياطية") },
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(if (mode == "export") stringResource(R.string.main_backup_encrypt) else stringResource(R.string.main_backup_open)) },
         text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(if (mode == "export") "أدخل كلمة مرور مستقلة لا تقل عن 10 أحرف. احتفظ بها؛ لا يمكن استعادة النسخة بدونها." else "أدخل كلمة المرور التي استُخدمت عند إنشاء النسخة.")
-            OutlinedTextField(value, onValue, label = { Text("كلمة مرور النسخة") }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
+            Text(if (mode == "export") stringResource(R.string.main_backup_password_new) else stringResource(R.string.main_backup_password_existing))
+            OutlinedTextField(value, onValue, label = { Text(stringResource(R.string.main_backup_password_label)) }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
             if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.error)
         } },
-        confirmButton = { TextButton(enabled = value.length >= (if (mode == "export") 10 else 1), onClick = onSubmit) { Text("متابعة") } },
+        confirmButton = { TextButton(enabled = value.length >= (if (mode == "export") 10 else 1), onClick = onSubmit) { Text(stringResource(R.string.common_continue)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } })
 }

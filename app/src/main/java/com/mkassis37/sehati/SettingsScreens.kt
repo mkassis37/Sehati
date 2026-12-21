@@ -228,7 +228,7 @@ private fun LanguageRegionSection(currentLanguage: String, onLanguageSelected: (
             )
         }
         Text(stringResource(R.string.language_selection_note), style = MaterialTheme.typography.bodySmall)
-        InfoRow(stringResource(R.string.language_date_format), if (currentLanguage == "en") "MM/DD/YYYY" else "يوم/شهر/سنة")
+        InfoRow(stringResource(R.string.language_date_format), if (currentLanguage == "en") "MM/DD/YYYY" else stringResource(R.string.settings_date_format_ar))
         InfoRow(stringResource(R.string.language_time_zone), ZoneId.systemDefault().id)
         InfoRow(stringResource(R.string.language_device), Locale.getDefault().toLanguageTag())
     }
@@ -364,7 +364,7 @@ private fun UpdatesSection(status: String, busy: Boolean, onCheck: () -> Unit) {
 private fun SupportSection() {
     val context = LocalContext.current
     InfoCard(stringResource(R.string.support_title)) {
-        Text("إذا كان التطبيق مفيدًا لك ولعائلتك، يمكنك المساهمة اختياريًا في استمرار تطويره وتحسين ميزاته.")
+        Text(stringResource(R.string.support_paragraph))
         Text("PayPal", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
         Button(
             onClick = {
@@ -391,7 +391,7 @@ private fun SupportSection() {
 private fun AboutSection() {
     InfoCard(stringResource(R.string.about_title)) {
         InfoRow(stringResource(R.string.about_app), stringResource(R.string.about_description))
-        InfoRow("الإصدار", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+        InfoRow(stringResource(R.string.settings_version_label), "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
         InfoRow(stringResource(R.string.privacy_policy), stringResource(R.string.not_published))
         InfoRow(stringResource(R.string.support_label), stringResource(R.string.no_support_channel))
         Text(stringResource(R.string.about_local_data), style = MaterialTheme.typography.bodySmall)

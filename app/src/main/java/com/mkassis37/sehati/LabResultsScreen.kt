@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -113,9 +114,18 @@ internal fun LabResultsScreen(member: FamilyMember, records: List<LabResult>, do
                     }
                     val low = latest.referenceLow; val high = latest.referenceHigh
                     if (latestValue != null && (low != null || high != null)) {
-                        val status = when { low != null && latestValue < low -> "أقل من المجال المرجعي المسجل"; high != null && latestValue > high -> "أعلى من المجال المرجعي المسجل"; else -> "ضمن المجال المرجعي المسجل" }
-                        Text(status, color = if (status.startsWith("ضمن")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
-                        Text("المجال: " + (low?.toString() ?: "—") + " إلى " + (high?.toString() ?: "—") + " " + latest.unit)
+                        val belowRange = low != null && latestValue < low
+                        val aboveRange = high != null && latestValue > high
+                        val statusResource = when {
+                            belowRange -> R.string.lab_below_range
+                            aboveRange -> R.string.lab_above_range
+                            else -> R.string.lab_within_range
+                        }
+                        Text(
+                            stringResource(statusResource),
+                            color = if (!belowRange && !aboveRange) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                        )
+                        Text(stringResource(R.string.lab_reference_range, low?.toString() ?: "—", high?.toString() ?: "—", latest.unit))
                     }
                 } }
                 if (numericHistory.size >= 2) {
@@ -142,8 +152,10 @@ internal fun LabResultsScreen(member: FamilyMember, records: List<LabResult>, do
                         val point = numericHistory[selectedPoint]
                         Text(point.displayValue + " · " + point.performedAt.toDisplayDate(), style = MaterialTheme.typography.titleSmall)
                         if (point.referenceLow != null || point.referenceHigh != null) {
-                            Text("المجال المرجعي: ${point.referenceLow ?: "—"} إلى ${point.referenceHigh ?: "—"} ${point.unit}",
-                                style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                stringResource(R.string.lab_reference_range_chart, point.referenceLow?.toString() ?: "—", point.referenceHigh?.toString() ?: "—", point.unit),
+                                style = MaterialTheme.typography.bodySmall
+                            )
                         }
                     } }
                 }
@@ -156,10 +168,10 @@ internal fun LabResultsScreen(member: FamilyMember, records: List<LabResult>, do
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(row.testName, style = MaterialTheme.typography.titleSmall)
                 Text(row.displayValue)
-                Text(row.performedAt.toDisplayDate() + " • " + row.laboratory.ifBlank { "المختبر غير محدد" },
+                Text(row.performedAt.toDisplayDate() + " • " + row.laboratory.ifBlank { stringResource(R.string.lab_laboratory_unknown) },
                     style = MaterialTheme.typography.bodySmall)
                 if (row.value != null) {
-                    Text("المرجع: " + (row.referenceLow?.toString() ?: "—") + " إلى " + (row.referenceHigh?.toString() ?: "—"),
+                    Text(stringResource(R.string.lab_reference_label, row.referenceLow?.toString() ?: "—", row.referenceHigh?.toString() ?: "—"),
                         style = MaterialTheme.typography.bodySmall)
                 }
                 if (row.notes.isNotBlank()) Text(row.notes, style = MaterialTheme.typography.bodySmall)
@@ -169,7 +181,7 @@ internal fun LabResultsScreen(member: FamilyMember, records: List<LabResult>, do
             }
             Column {
                 TextButton(onClick = { editingId = row.id; showAdd = true }) { Text(stringResource(R.string.common_edit)) }
-                TextButton(onClick = { scope.launch { deleteResult(row.id) } }) { Text("حذف") }
+                TextButton(onClick = { scope.launch { deleteResult(row.id) } }) { Text(stringResource(R.string.common_delete)) }
             }
         } } }
     }
@@ -194,12 +206,13 @@ private fun LabResultEditor(
     onSave: suspend (LabResult, Uri?) -> Boolean
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val englishMode = LocalConfiguration.current.locales[0]?.language == "en"
     val testSuggestions = remember(englishMode) {
         LAB_TEST_CATALOG.map { if (englishMode) it.englishName else it.arabicName }
     }
-    val noUnitLabel = if (englishMode) "No unit" else "بدون وحدة"
-    val customUnitLabel = if (englishMode) "Custom unit" else "وحدة مخصصة"
+    val noUnitLabel = stringResource(R.string.lab_no_unit)
+    val customUnitLabel = stringResource(R.string.lab_custom_unit)
     var name by rememberSaveable(existing?.id, candidate?.testName) {
         mutableStateOf(existing?.testName ?: candidate?.testName.orEmpty())
     }
@@ -247,20 +260,20 @@ private fun LabResultEditor(
                     DropdownMenuItem(text = { Text(option) }, onClick = { name = option; testNameMenuExpanded = false })
                 }
                 if (name.isNotBlank() && matchingTests.none { it.equals(name.trim(), ignoreCase = true) }) {
-                    DropdownMenuItem(text = { Text(if (englishMode) "Use entered name: ${name.trim()}" else "استخدام الاسم المكتوب: ${name.trim()}") }, onClick = { testNameMenuExpanded = false })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.lab_use_entered_name, name.trim())) }, onClick = { testNameMenuExpanded = false })
                 }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = !qualitative, onClick = { qualitative = false }, label = { Text("رقمية") })
-            FilterChip(selected = qualitative, onClick = { qualitative = true }, label = { Text("نصية") })
+            FilterChip(selected = !qualitative, onClick = { qualitative = false }, label = { Text(stringResource(R.string.lab_numeric)) })
+            FilterChip(selected = qualitative, onClick = { qualitative = true }, label = { Text(stringResource(R.string.lab_qualitative)) })
         }
         OutlinedTextField(result, { result = it }, label = { Text(if (qualitative) stringResource(R.string.lab_qualitative_result) else stringResource(R.string.lab_numeric_result)) },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = if (qualitative) KeyboardType.Text else KeyboardType.Decimal))
         ExposedDropdownMenuBox(expanded = unitMenuExpanded, onExpandedChange = { unitMenuExpanded = it }) {
             OutlinedTextField(value = if (customUnit) customUnitLabel else if (unit.isBlank()) noUnitLabel else unit, onValueChange = {}, readOnly = true,
-                label = { Text(stringResource(R.string.lab_result_unit_optional)) }, placeholder = { Text(if (englishMode) "Select a unit" else "اختاري الوحدة") },
+                label = { Text(stringResource(R.string.lab_result_unit_optional)) }, placeholder = { Text(stringResource(R.string.lab_select_unit)) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = unitMenuExpanded) },
                 modifier = Modifier.fillMaxWidth().menuAnchor(), singleLine = true)
             ExposedDropdownMenu(expanded = unitMenuExpanded, onDismissRequest = { unitMenuExpanded = false }) {

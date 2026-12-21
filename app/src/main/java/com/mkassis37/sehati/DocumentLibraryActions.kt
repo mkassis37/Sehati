@@ -111,7 +111,7 @@ internal fun rememberDocumentLibrary(
             camera.launch(FileProvider.getUriForFile(context, context.packageName + ".fileprovider", photo))
         } catch (_: Exception) {
             clear()
-            Toast.makeText(context, "تعذر تشغيل الكاميرا. تحققي من صلاحية الكاميرا ثم حاولي مجددًا.", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, context.getString(R.string.doc_camera_start_failed), Toast.LENGTH_LONG).show()
         }
     }
     val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -120,7 +120,7 @@ internal fun rememberDocumentLibrary(
             launchOrdinaryCamera()
         } else {
             clear()
-            Toast.makeText(context, "يلزم السماح لصحتي باستخدام الكاميرا لالتقاط الصورة الطبية.", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, context.getString(R.string.doc_camera_permission_required), Toast.LENGTH_LONG).show()
         }
     }
     val scannerLauncher = rememberLauncherForActivityResult(
@@ -143,7 +143,7 @@ internal fun rememberDocumentLibrary(
             ) {
                 scannedFile?.delete()
                 clear()
-                Toast.makeText(context, "ملف المسح غير صالح أو حجمه أكبر من 25 MB.", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, context.getString(R.string.doc_scan_file_invalid), Toast.LENGTH_LONG).show()
             } else {
                 cameraPath = scannedFile.name
                 uri = FileProvider.getUriForFile(
@@ -166,7 +166,7 @@ internal fun rememberDocumentLibrary(
                     picker.launch(arrayOf("application/pdf", "image/jpeg", "image/png", "image/webp"))
                 } catch (_: Exception) {
                     clear()
-                    Toast.makeText(context, "تعذر فتح منتقي الملفات.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.doc_picker_failed), Toast.LENGTH_SHORT).show()
                 }
             }
         },
@@ -180,7 +180,7 @@ internal fun rememberDocumentLibrary(
                         cameraPermission.launch(Manifest.permission.CAMERA)
                     } catch (_: Exception) {
                         clear()
-                        Toast.makeText(context, "تعذر طلب صلاحية الكاميرا. تحققي من إعدادات التطبيق.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, context.getString(R.string.doc_camera_permission_failed), Toast.LENGTH_LONG).show()
                     }
                 }
             }
@@ -192,7 +192,7 @@ internal fun rememberDocumentLibrary(
                     scannerLauncher.launch(Intent(context, DocumentScannerActivity::class.java))
                 } catch (_: Exception) {
                     clear()
-                    Toast.makeText(context, "تعذر فتح ماسح المستندات المدمج.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, context.getString(R.string.doc_scanner_open_failed), Toast.LENGTH_LONG).show()
                 }
             }
         },
@@ -202,10 +202,10 @@ internal fun rememberDocumentLibrary(
             withContext(Dispatchers.IO + NonCancellable) {
                 val stagedName = cameraPath
                 val sourceName = when {
-                    stagedName?.startsWith("sehati-scan-") == true -> "مستند ممسوح"
-                    stagedName?.startsWith("sehati-camera-") == true -> "صورة طبية"
+                    stagedName?.startsWith("sehati-scan-") == true -> context.getString(R.string.doc_scanned_name)
+                    stagedName?.startsWith("sehati-camera-") == true -> context.getString(R.string.doc_photo_name)
                     else -> context.contentResolver.query(pending.uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-                        ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: "مرفق طبي"
+                        ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: context.getString(R.string.doc_attachment_name)
                 }
                 val extension = when (pending.uri.lastPathSegment?.substringAfterLast('.', "")?.lowercase()) {
                     "jpg", "jpeg" -> ".jpg"
@@ -254,12 +254,12 @@ internal fun rememberDocumentLibrary(
                     clearOpenedPreview()
                     Toast.makeText(
                         context,
-                        "لا يوجد تطبيق مثبت لفتح هذا الملف. يلزم قارئ PDF أو عارض صور مناسب.",
+                        context.getString(R.string.doc_no_viewer),
                         Toast.LENGTH_LONG
                     ).show()
                 } catch (_: Exception) {
                     clearOpenedPreview()
-                    Toast.makeText(context, "تعذر معاينة الملف.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.doc_preview_failed), Toast.LENGTH_SHORT).show()
                 } finally {
                     pendingFile?.delete()
                     openingDocumentId = null

@@ -90,7 +90,7 @@ internal fun LabResultsScreen(member: FamilyMember, records: List<LabResult>, do
                 if (selectedTest.isNotBlank() && units.size > 1) {
                     Text(stringResource(R.string.lab_unit))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        units.forEach { unit -> FilterChip(selected = activeUnit == unit, onClick = { selectedUnit = unit }, label = { Text(unit.ifBlank { "بدون وحدة" }) }) }
+                        units.forEach { unit -> FilterChip(selected = activeUnit == unit, onClick = { selectedUnit = unit }, label = { Text(unit.ifBlank { stringResource(R.string.lab_no_unit) }) }) }
                     }
                     Text(stringResource(R.string.lab_unit_comparison_note), style = MaterialTheme.typography.bodySmall)
                 }
@@ -233,10 +233,7 @@ private fun LabResultEditor(
     }
     var lab by rememberSaveable(existing?.id) { mutableStateOf(existing?.laboratory.orEmpty()) }
     var notes by rememberSaveable(existing?.id, candidate?.sourceLine) {
-        mutableStateOf(existing?.notes ?: candidate?.let {
-            "اقتراح مستخرج من تقرير المختبر. راجع النتيجة والوحدة والمجال والتاريخ مقابل التقرير الأصلي." +
-                if (it.flag.isNotBlank()) " علامة المختبر: " + it.flag else ""
-        }.orEmpty())
+        mutableStateOf(existing?.notes.orEmpty())
     }
     var error by rememberSaveable { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }

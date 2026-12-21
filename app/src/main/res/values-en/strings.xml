@@ -173,4 +173,5 @@
     <string name="diagnostics_pdf_available">Available from each member\'s profile</string>
     <string name="diagnostics_privacy_note">The diagnostics screen does not display medical names or values.</string>
     <string name="bytes_value">%1$d bytes</string>
+    <string name="common_choose_member">Choose a member</string>
 </resources>

@@ -377,10 +377,10 @@ private fun SupportSection() {
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("ادعمنا عبر PayPal")
+            Text(stringResource(R.string.support_paypal))
         }
         Text(
-            "المساهمة اختيارية وتتم على موقع PayPal. لا يجمع صحتي أي بيانات دفع ولا يخزن معلومات البطاقة أو الحساب.",
+            stringResource(R.string.support_paypal_note),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

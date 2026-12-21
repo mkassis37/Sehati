@@ -576,4 +576,22 @@
     <string name="appt_status_completed">مكتمل</string>
     <string name="appt_status_cancelled">ملغي</string>
     <string name="appt_status_no_show">لم يحضر</string>
+    <string name="search_kind_member">فرد</string>
+    <string name="search_kind_allergy">حساسية</string>
+    <string name="search_kind_lab">فحص</string>
+    <string name="search_kind_medication">دواء</string>
+    <string name="search_kind_visit">زيارة</string>
+    <string name="search_kind_document">وثيقة</string>
+    <string name="search_kind_procedure">إجراء</string>
+    <string name="search_kind_history">حدث طبي</string>
+    <string name="search_kind_condition">حالة مزمنة</string>
+    <string name="search_kind_family_history">تاريخ عائلي</string>
+    <string name="search_kind_measurement">قياس جسدي</string>
+    <string name="search_kind_dose">سجل جرعة</string>
+    <string name="search_placeholder">ابحث في الملفات الصحية</string>
+    <string name="search_all_members">جميع الأفراد</string>
+    <string name="search_scope">نطاق البحث</string>
+    <string name="search_min_chars">أدخل حرفين على الأقل.</string>
+    <string name="search_empty">لم يعثر البحث على سجلات مطابقة.</string>
+    <string name="search_narrow">ضيّق البحث لعرض نتائج أكثر تحديدًا.</string>
 </resources>

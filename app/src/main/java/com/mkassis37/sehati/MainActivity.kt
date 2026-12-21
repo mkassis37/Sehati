@@ -551,13 +551,22 @@ private fun SehatiApp(
         )
     }) { padding ->
         when (screen) {
-            Screen.MEMBERS -> MembersScreen(members, {
-                editingId = null
-                screen = Screen.FORM
-            }, {
-                selectedId = it
-                screen = Screen.DETAILS
-            }, Modifier.padding(padding))
+            Screen.MEMBERS -> if (membersState == null) {
+                Box(
+                    Modifier.fillMaxSize().padding(padding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            } else {
+                MembersScreen(members, {
+                    editingId = null
+                    screen = Screen.FORM
+                }, {
+                    selectedId = it
+                    screen = Screen.DETAILS
+                }, Modifier.padding(padding))
+            }
 
             Screen.SEARCH -> MedicalSearchScreen(
                 members = members,

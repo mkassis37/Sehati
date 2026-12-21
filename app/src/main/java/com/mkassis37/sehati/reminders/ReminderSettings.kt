@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -55,7 +56,7 @@ internal fun ReminderSettings(reminders: MedicalReminders) {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                message = "تعذر تحديث جدول التنبيهات."
+                message = context.getString(com.mkassis37.sehati.R.string.reminder_error_schedule)
             }
         }
     }
@@ -71,40 +72,40 @@ internal fun ReminderSettings(reminders: MedicalReminders) {
     }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("الإشعارات والتنبيهات", style = MaterialTheme.typography.titleMedium)
-            Text(if (notificationsAllowed) "إذن الإشعارات متاح." else "فعّل إذن الإشعارات ليتمكن صحتي من إرسال التنبيهات.")
+            Text(stringResource(com.mkassis37.sehati.R.string.reminder_title), style = MaterialTheme.typography.titleMedium)
+            Text(if (notificationsAllowed) stringResource(com.mkassis37.sehati.R.string.reminder_allowed) else stringResource(com.mkassis37.sehati.R.string.reminder_permission_needed))
             if (Build.VERSION.SDK_INT >= 33 && !notificationsAllowed) {
                 OutlinedButton(onClick = { permission.launch(Manifest.permission.POST_NOTIFICATIONS) }) {
-                    Text("طلب إذن الإشعارات")
+                    Text(stringResource(com.mkassis37.sehati.R.string.reminder_request_permission))
                 }
             }
             OutlinedButton(onClick = {
                 context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                     .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
-            }) { Text("إعدادات الإشعارات والنغمات في Android") }
+            }) { Text(stringResource(com.mkassis37.sehati.R.string.reminder_android_settings)) }
             ReminderKind.entries.forEach { kind ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(kind.title, Modifier.weight(1f))
+                    Text(stringResource(kind.titleRes), Modifier.weight(1f))
                     Switch(checked = enabled.getValue(kind), onCheckedChange = {
                         reminders.setEnabled(kind, it)
                         refreshSchedule()
                     })
                 }
             }
-            Text("يُجدول تذكير الموعد قبل 30 دقيقة، وتذكير انتهاء العلاج الساعة 7 صباحًا في اليوم السابق أو يوم البدء للعلاج القصير.")
-            Text(if (exactAllowed) "التنبيه الدقيق متاح." else "التنبيه التقريبي قد يتأخر بسبب إعدادات Android.")
+            Text(stringResource(com.mkassis37.sehati.R.string.reminder_schedule_note))
+            Text(if (exactAllowed) stringResource(com.mkassis37.sehati.R.string.reminder_exact_available) else stringResource(com.mkassis37.sehati.R.string.reminder_approximate_warning))
             if (Build.VERSION.SDK_INT >= 31 && !exactAllowed) {
                 OutlinedButton(onClick = {
                     try {
                         context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
                             Uri.parse("package:${context.packageName}")))
                     } catch (_: android.content.ActivityNotFoundException) {
-                        message = "إعداد المنبهات الدقيقة غير متاح على هذا الجهاز."
+                        message = context.getString(com.mkassis37.sehati.R.string.reminder_exact_unavailable)
                     }
-                }) { Text("إعداد المنبهات الدقيقة") }
+                }) { Text(stringResource(com.mkassis37.sehati.R.string.reminder_exact_settings)) }
             }
             OutlinedButton(enabled = notificationsAllowed, onClick = reminders::testNotification) {
-                Text("إرسال إشعار تجريبي")
+                Text(stringResource(com.mkassis37.sehati.R.string.reminder_test))
             }
             if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.error)
         }

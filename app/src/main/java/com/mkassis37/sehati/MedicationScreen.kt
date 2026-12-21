@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mkassis37.sehati.data.DoseLog
 import com.mkassis37.sehati.data.FamilyMember
@@ -48,17 +49,17 @@ internal fun MedicationScreen(
     val active = records.filter { it.isCurrentlyActiveOn(today) }
     val visible = if (showInactive) records else active
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("أدوية وعلاجات ${member.fullName}", style = MaterialTheme.typography.titleLarge)
-        Text("كل سجل مرتبط بهذا الفرد فقط. أدخل تفاصيل العلاج كما وصفها الطبيب أو الصيدلي.", style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.med_title, member.fullName), style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.med_member_only_note), style = MaterialTheme.typography.bodySmall)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("العلاجات الحالية: ${active.size}")
-            TextButton(onClick = { showInactive = !showInactive }) { Text(if (showInactive) "إخفاء العلاجات السابقة" else "عرض العلاجات السابقة") }
+            Text(stringResource(R.string.med_current_count, active.size))
+            TextButton(onClick = { showInactive = !showInactive }) { Text(if (showInactive) stringResource(R.string.med_hide_previous) else stringResource(R.string.med_show_previous)) }
         }
-        Button(onClick = { editingId = null; showForm = true }, modifier = Modifier.fillMaxWidth()) { Text("إضافة دواء أو علاج") }
+        Button(onClick = { editingId = null; showForm = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.med_add)) }
         if (visible.isEmpty()) {
             Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(if (showInactive) "لا توجد أدوية مسجلة." else "لا توجد علاجات حالية.")
-                Text("أضف اسم الدواء والجرعة ومواعيد الاستخدام لتكوين سجل واضح.", style = MaterialTheme.typography.bodySmall)
+                Text(if (showInactive) stringResource(R.string.med_no_registered) else stringResource(R.string.med_no_current))
+                Text(stringResource(R.string.med_empty_note), style = MaterialTheme.typography.bodySmall)
             } }
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -70,36 +71,36 @@ internal fun MedicationScreen(
                                     Text(record.name, style = MaterialTheme.typography.titleMedium)
                                     if (record.strength.isNotBlank()) Text(record.strength, style = MaterialTheme.typography.bodySmall)
                                 }
-                                val treatmentStatus = when {
-                                    record.completed || (record.endDate.isNotBlank() && runCatching { LocalDate.parse(record.endDate).isBefore(today) }.getOrDefault(false)) -> "مكتمل"
-                                    record.isCurrentlyActiveOn(today) -> "نشط"
-                                    record.isActive && record.startDate.isNotBlank() && runCatching { LocalDate.parse(record.startDate).isAfter(today) }.getOrDefault(false) -> "لم يبدأ بعد"
-                                    else -> "متوقف أو تاريخ غير صالح"
+                                val treatmentStatusRes = when {
+                                    record.completed || (record.endDate.isNotBlank() && runCatching { LocalDate.parse(record.endDate).isBefore(today) }.getOrDefault(false)) -> R.string.med_status_completed
+                                    record.isCurrentlyActiveOn(today) -> R.string.med_status_active
+                                    record.isActive && record.startDate.isNotBlank() && runCatching { LocalDate.parse(record.startDate).isAfter(today) }.getOrDefault(false) -> R.string.med_status_not_started
+                                    else -> R.string.med_status_stopped
                                 }
-                                Text(treatmentStatus, style = MaterialTheme.typography.labelMedium)
+                                Text(stringResource(treatmentStatusRes), style = MaterialTheme.typography.labelMedium)
                             }
-                            DetailRow("كمية الجرعة", record.dosage.ifBlank { "غير محددة" })
-                            DetailRow("شكل الدواء", record.form.ifBlank { "غير محدد" })
-                            DetailRow("التكرار", record.frequency.ifBlank { "غير محدد" })
-                            if (record.scheduledTimes.isNotBlank()) DetailRow("أوقات الجرعات", record.scheduledTimes)
-                            DetailRow("الفترة", record.startDate + if (record.endDate.isBlank()) " – مستمر" else " إلى ${record.endDate}")
-                            if (record.prescribingDoctor.isNotBlank()) DetailRow("الطبيب", record.prescribingDoctor)
-                            if (record.instructions.isNotBlank()) DetailRow("طريقة الاستخدام", record.instructions)
+                            DetailRow(stringResource(R.string.med_dose_quantity), record.dosage.ifBlank { stringResource(R.string.med_unspecified_dose) }.let { medicationOptionLabel(it) })
+                            DetailRow(stringResource(R.string.med_form), record.form.ifBlank { stringResource(R.string.med_unspecified_form) }.let { medicationOptionLabel(it) })
+                            DetailRow(stringResource(R.string.med_frequency), record.frequency.ifBlank { stringResource(R.string.common_unspecified) })
+                            if (record.scheduledTimes.isNotBlank()) DetailRow(stringResource(R.string.med_dose_times), record.scheduledTimes)
+                            DetailRow(stringResource(R.string.med_duration), record.startDate + if (record.endDate.isBlank()) stringResource(R.string.med_continuous) else stringResource(R.string.med_until, record.endDate))
+                            if (record.prescribingDoctor.isNotBlank()) DetailRow(stringResource(R.string.med_doctor), record.prescribingDoctor)
+                            if (record.instructions.isNotBlank()) DetailRow(stringResource(R.string.med_instructions), record.instructions)
                             if (record.notes.isNotBlank()) Text(record.notes, style = MaterialTheme.typography.bodySmall)
-                            TextButton(onClick = { selectedDoseMedicationId = record.id }) { Text("سجل الجرعات") }
+                            TextButton(onClick = { selectedDoseMedicationId = record.id }) { Text(stringResource(R.string.med_dose_history)) }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (!record.completed) {
                                     TextButton(onClick = {
                                         scope.launch { updateMedication(record.copy(isActive = !record.isActive, updatedAt = System.currentTimeMillis())) }
-                                    }) { Text(if (record.isActive) "إيقاف" else "استئناف") }
+                                    }) { Text(if (record.isActive) stringResource(R.string.med_stop) else stringResource(R.string.med_resume)) }
                                     TextButton(onClick = {
                                         scope.launch { updateMedication(record.copy(isActive = false, completed = true, updatedAt = System.currentTimeMillis())) }
-                                    }) { Text("إكمال العلاج") }
+                                    }) { Text(stringResource(R.string.med_complete)) }
                                 }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextButton(onClick = { editingId = record.id; showForm = true }) { Text("تعديل") }
-                                TextButton(onClick = { scope.launch { deleteMedication(record) } }) { Text("حذف", color = MaterialTheme.colorScheme.error) }
+                                TextButton(onClick = { editingId = record.id; showForm = true }) { Text(stringResource(R.string.med_edit)) }
+                                TextButton(onClick = { scope.launch { deleteMedication(record) } }) { Text(stringResource(R.string.med_delete), color = MaterialTheme.colorScheme.error) }
                             }
                         }
                     }
@@ -122,6 +123,52 @@ internal fun MedicationScreen(
     })
 }
 
+
+@Composable
+private fun medicationOptionLabel(value: String): String = when (value) {
+    "اختر الشكل" -> stringResource(R.string.med_choose_form)
+    "حبوب / أقراص" -> stringResource(R.string.med_dose_tablet)
+    "كبسولات" -> stringResource(R.string.med_dose_capsule)
+    "شراب" -> stringResource(R.string.med_dose_syrup)
+    "معلق فموي" -> stringResource(R.string.med_dose_suspension)
+    "قطرات" -> stringResource(R.string.med_dose_drops)
+    "حقن" -> stringResource(R.string.med_dose_injection)
+    "مرهم" -> stringResource(R.string.med_dose_ointment)
+    "كريم" -> stringResource(R.string.med_dose_cream)
+    "جل" -> stringResource(R.string.med_dose_gel)
+    "بخاخ" -> stringResource(R.string.med_dose_spray)
+    "بخاخ أنفي" -> stringResource(R.string.med_dose_nasal_spray)
+    "تحاميل" -> stringResource(R.string.med_dose_suppository)
+    "لصقات" -> stringResource(R.string.med_dose_patch)
+    "أخرى" -> stringResource(R.string.med_other)
+    "مخصص" -> stringResource(R.string.med_custom)
+    "¼ حبة" -> stringResource(R.string.med_amount_quarter_tablet)
+    "½ حبة" -> stringResource(R.string.med_amount_half_tablet)
+    "حبة واحدة" -> stringResource(R.string.med_amount_one_tablet)
+    "حبتان" -> stringResource(R.string.med_amount_two_tablets)
+    "3 حبات" -> stringResource(R.string.med_amount_three_tablets)
+    "4 حبات" -> stringResource(R.string.med_amount_four_tablets)
+    "كبسولة واحدة" -> stringResource(R.string.med_amount_one_capsule)
+    "كبسولتان" -> stringResource(R.string.med_amount_two_capsules)
+    "3 كبسولات" -> stringResource(R.string.med_amount_three_capsules)
+    "4 كبسولات" -> stringResource(R.string.med_amount_four_capsules)
+    "قطرة واحدة" -> stringResource(R.string.med_amount_one_drop)
+    "قطرتان" -> stringResource(R.string.med_amount_two_drops)
+    "3 قطرات" -> stringResource(R.string.med_amount_three_drops)
+    "4 قطرات" -> stringResource(R.string.med_amount_four_drops)
+    "5 قطرات" -> stringResource(R.string.med_amount_five_drops)
+    "أمبولة واحدة" -> stringResource(R.string.med_amount_one_ampoule)
+    "طبقة رقيقة" -> stringResource(R.string.med_amount_thin_layer)
+    "كمية صغيرة" -> stringResource(R.string.med_amount_small_amount)
+    "بخة واحدة" -> stringResource(R.string.med_amount_one_puff)
+    "بختان" -> stringResource(R.string.med_amount_two_puffs)
+    "3 بخات" -> stringResource(R.string.med_amount_three_puffs)
+    "تحميلة واحدة" -> stringResource(R.string.med_amount_one_suppository)
+    "تحميلتان" -> stringResource(R.string.med_amount_two_suppositories)
+    "لصقة واحدة" -> stringResource(R.string.med_amount_one_patch)
+    else -> value
+}
+
 @Composable
 private fun DetailRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -140,7 +187,7 @@ private fun MedicationDropdown(
     var expanded by rememberSaveable(label) { mutableStateOf(false) }
     Box(Modifier.fillMaxWidth()) {
         OutlinedTextField(
-            value = selected,
+            value = medicationOptionLabel(selected),
             onValueChange = {},
             readOnly = true,
             label = { Text(label) },
@@ -156,7 +203,7 @@ private fun MedicationDropdown(
         ) {
             options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(option) },
+                    text = { Text(medicationOptionLabel(option)) },
                     onClick = {
                         onSelected(option)
                         expanded = false
@@ -226,17 +273,17 @@ private fun MedicationEditor(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "إضافة دواء أو علاج" else "تعديل العلاج") },
+        title = { Text(if (initial == null) stringResource(R.string.med_add) else stringResource(R.string.med_edit_treatment)) },
         text = {
             Column(
                 Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedTextField(name, { name = it }, label = { Text("اسم الدواء أو العلاج *") }, singleLine = true)
-                OutlinedTextField(strength, { strength = it }, label = { Text("التركيز (مثال: 500 mg)") }, singleLine = true)
+                OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.med_name_required)) }, singleLine = true)
+                OutlinedTextField(strength, { strength = it }, label = { Text(stringResource(R.string.med_strength_example)) }, singleLine = true)
 
                 MedicationDropdown(
-                    label = "شكل الدواء",
+                    label = stringResource(R.string.med_form),
                     selected = selectedForm,
                     options = medicationFormOptions,
                     onSelected = { nextForm ->
@@ -252,13 +299,13 @@ private fun MedicationEditor(
                     OutlinedTextField(
                         customForm,
                         { customForm = it },
-                        label = { Text("اكتب شكل الدواء") },
+                        label = { Text(stringResource(R.string.med_enter_form)) },
                         singleLine = true
                     )
                 }
 
                 MedicationDropdown(
-                    label = "كمية الجرعة",
+                    label = stringResource(R.string.med_dose_quantity),
                     selected = selectedDose,
                     options = medicationDoseOptions(selectedForm),
                     onSelected = {
@@ -270,13 +317,13 @@ private fun MedicationEditor(
                     OutlinedTextField(
                         customDose,
                         { customDose = it },
-                        label = { Text("اكتب الكمية والوحدة كما في الوصفة") },
-                        placeholder = { Text("مثال: 5 مل أو نصف حبة") },
+                        label = { Text(stringResource(R.string.med_enter_dose_unit)) },
+                        placeholder = { Text(stringResource(R.string.med_dose_example)) },
                         singleLine = true
                     )
                 }
                 Text(
-                    "القائمة تساعد على إدخال الجرعة فقط؛ اختر الكمية حسب وصف الطبيب أو الصيدلي.",
+                    stringResource(R.string.med_dose_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -284,14 +331,14 @@ private fun MedicationEditor(
                 OutlinedTextField(
                     frequency,
                     { frequency = it },
-                    label = { Text("معلومة عن التكرار (اختياري)") },
-                    placeholder = { Text("مثال: يومياً أو عند الحاجة") },
+                    label = { Text(stringResource(R.string.med_frequency_optional)) },
+                    placeholder = { Text(stringResource(R.string.med_frequency_example)) },
                     singleLine = true
                 )
 
-                Text("أوقات الجرعات", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.med_dose_times), style = MaterialTheme.typography.titleSmall)
                 if (doseTimes.isEmpty()) {
-                    Text("لم تتم إضافة أوقات بعد.", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.med_no_times), style = MaterialTheme.typography.bodySmall)
                 } else {
                     doseTimes.forEachIndexed { index, time ->
                         Row(
@@ -303,14 +350,14 @@ private fun MedicationEditor(
                                 onClick = { showDoseTimePicker(index) },
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("الجرعة ${index + 1}  •  $time")
+                                Text(stringResource(R.string.med_dose_index_time, index + 1, time))
                             }
                             TextButton(onClick = {
                                 doseTimes = removeDoseTime(doseTimes, index)
                                 error = ""
 
                             }) {
-                                Text("حذف", color = MaterialTheme.colorScheme.error)
+                                Text(stringResource(R.string.med_delete), color = MaterialTheme.colorScheme.error)
                             }
                         }
                     }
@@ -318,28 +365,28 @@ private fun MedicationEditor(
                 OutlinedButton(
                     onClick = {
                         if (doseTimes.size < 24) showDoseTimePicker(null)
-                        else error = "يمكن إضافة 24 وقتاً كحد أقصى في اليوم."
+                        else error = context.getString(R.string.med_max_times)
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("+ إضافة وقت جرعة")
+                    Text(stringResource(R.string.med_add_dose_time))
                 }
                 if (doseTimes.isNotEmpty()) {
                     Text(
-                        "عدد الأوقات المضافة: ${doseTimes.size}",
+                        stringResource(R.string.med_times_count, doseTimes.size),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
 
-                DatePickerField("تاريخ بداية العلاج", start, { start = it }, Modifier.fillMaxWidth())
-                DatePickerField("تاريخ انتهاء العلاج", end, { end = it }, Modifier.fillMaxWidth())
-                if (end.isNotBlank()) TextButton(onClick = { end = "" }) { Text("بدون تاريخ انتهاء") }
-                OutlinedTextField(doctor, { doctor = it }, label = { Text("الطبيب أو الصيدلي") }, singleLine = true)
-                OutlinedTextField(instructions, { instructions = it }, label = { Text("تعليمات الاستخدام") })
-                OutlinedTextField(notes, { notes = it }, label = { Text("ملاحظات") })
+                DatePickerField(stringResource(R.string.med_start_date), start, { start = it }, Modifier.fillMaxWidth())
+                DatePickerField(stringResource(R.string.med_end_date), end, { end = it }, Modifier.fillMaxWidth())
+                if (end.isNotBlank()) TextButton(onClick = { end = "" }) { Text(stringResource(R.string.med_no_end_date)) }
+                OutlinedTextField(doctor, { doctor = it }, label = { Text(stringResource(R.string.med_doctor_pharmacist)) }, singleLine = true)
+                OutlinedTextField(instructions, { instructions = it }, label = { Text(stringResource(R.string.med_usage_instructions)) })
+                OutlinedTextField(notes, { notes = it }, label = { Text(stringResource(R.string.med_notes)) })
                 if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
                 Text(
-                    "يمكن إضافة أكثر من موعد يومياً. سيستخدم التطبيق الأوقات المسجلة لتذكيرات الجرعات عند تفعيلها.",
+                    stringResource(R.string.med_reminder_note),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -350,13 +397,13 @@ private fun MedicationEditor(
                 val validEnd = end.isBlank() || runCatching { LocalDate.parse(end); true }.getOrDefault(false)
                 val selectedFormValue = resolveMedicationForm(selectedForm, customForm)
                 val dosageValue = resolveMedicationDose(selectedDose, customDose)
-                if (name.isBlank()) error = "أدخل اسم الدواء أو العلاج."
-                else if (!validStart || !validEnd) error = "استخدم صيغة التاريخ YYYY-MM-DD."
-                else if (end.isNotBlank() && end < start) error = "تاريخ الانتهاء يجب ألا يسبق البداية."
-                else if (selectedForm == "أخرى" && customForm.isBlank()) error = "اكتب شكل الدواء."
+                if (name.isBlank()) error = context.getString(R.string.med_enter_name_error)
+                else if (!validStart || !validEnd) error = context.getString(R.string.med_date_format_error)
+                else if (end.isNotBlank() && end < start) error = context.getString(R.string.med_end_before_start_error)
+                else if (selectedForm == "أخرى" && customForm.isBlank()) error = context.getString(R.string.med_enter_form_error)
                 else if (doseTimes.distinct().size != doseTimes.size || doseTimes.any {
                     runCatching { LocalTime.parse(it) }.isFailure
-                }) error = "راجع أوقات الجرعات المدخلة."
+                }) error = context.getString(R.string.med_times_invalid_error)
                 else {
                     val normalizedTimes = serializeDoseTimes(doseTimes)
                     onSave(
@@ -377,8 +424,8 @@ private fun MedicationEditor(
                         )
                     )
                 }
-            }) { Text("حفظ") }
+            }) { Text(stringResource(R.string.common_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } }
     )
 }

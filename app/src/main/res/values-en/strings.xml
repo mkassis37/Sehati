@@ -989,4 +989,19 @@
     <string name="scan_full_image">Full Image</string>
     <string name="scan_rotate">Rotate</string>
     <string name="scan_camera_setup_failed">Could not initialize the camera on this device.</string>
+    <string name="appointment_attachment_default">Medical Attachment</string>
+    <string name="appointment_attachment_saved">Encrypted attachment saved.</string>
+    <string name="appointment_attachment_failed">Could not attach the file to the appointment.</string>
+    <string name="doc_camera_start_failed">Could not start the camera. Check camera permission and try again.</string>
+    <string name="doc_camera_permission_required">Sehati needs camera permission to capture a medical image.</string>
+    <string name="doc_scan_file_invalid">The scanned file is invalid or larger than 25 MB.</string>
+    <string name="doc_picker_failed">Could not open the file picker.</string>
+    <string name="doc_camera_permission_failed">Could not request camera permission. Check app settings.</string>
+    <string name="doc_scanner_open_failed">Could not open the built-in document scanner.</string>
+    <string name="doc_scanned_name">Scanned Document</string>
+    <string name="doc_photo_name">Medical Image</string>
+    <string name="doc_attachment_name">Medical Attachment</string>
+    <string name="doc_no_viewer">No app is installed to open this file. A PDF reader or image viewer is required.</string>
+    <string name="doc_preview_failed">Could not preview the file.</string>
+    <string name="scan_splash_description">Sehati splash screen</string>
 </resources>

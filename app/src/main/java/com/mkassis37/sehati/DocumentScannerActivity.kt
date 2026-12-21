@@ -119,10 +119,10 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-internal enum class DocumentScanFilter(val label: String) {
-    COLOR("ملون"),
-    GRAYSCALE("رمادي"),
-    BLACK_WHITE("أبيض وأسود")
+internal enum class DocumentScanFilter(val labelRes: Int) {
+    COLOR(R.string.scan_filter_color),
+    GRAYSCALE(R.string.scan_filter_gray),
+    BLACK_WHITE(R.string.scan_filter_bw)
 }
 
 internal enum class ScanPaperSize(val label: String, val widthPoints: Int, val heightPoints: Int) {
@@ -131,10 +131,10 @@ internal enum class ScanPaperSize(val label: String, val widthPoints: Int, val h
     A5("A5", 420, 595)
 }
 
-private enum class CropToolGroup(val label: String) {
-    SCAN("أدوات المسح"),
-    APPEARANCE("تحسين المظهر"),
-    PAPER("حجم الورقة")
+private enum class CropToolGroup(val labelRes: Int) {
+    SCAN(R.string.scan_group_scan),
+    APPEARANCE(R.string.scan_group_appearance),
+    PAPER(R.string.scan_group_paper)
 }
 
 internal class DocumentScannerActivity : ComponentActivity() {
@@ -178,7 +178,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
 
         if (!OpenCVLoader.initLocal()) {
-            finishWithError("تعذر تشغيل محرك معالجة الصور المدمج.")
+            finishWithError(getString(R.string.scan_opencv_failed))
             return
         }
 
@@ -224,7 +224,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
                     onCornersChanged = { draftCorners = it },
                     onResetCrop = {
                         draftCorners = fullPageCorners()
-                        draftMessage = "تمت إعادة حدود القص إلى كامل الصورة. اسحبي الزوايا لتحديد الجزء المطلوب."
+                        draftMessage = getString(R.string.scan_crop_reset)
                     },
                     onAutoDetect = ::autoDetectDraft,
                     onRotateDraft = ::rotateDraft,
@@ -240,7 +240,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
 
     private fun capturePage() {
         val capture = imageCapture ?: run {
-            errorMessage = "الكاميرا ليست جاهزة بعد."
+            errorMessage = getString(R.string.scan_camera_not_ready)
             return
         }
         if (busy || pages.size >= MAX_PAGES || draftBitmap != null) return
@@ -260,7 +260,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
                 override fun onError(exception: ImageCaptureException) {
                     rawFile.delete()
                     busy = false
-                    errorMessage = "تعذر التقاط الصورة. حاول مرة أخرى."
+                    errorMessage = getString(R.string.scan_capture_failed)
                 }
             }
         )
@@ -269,7 +269,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
     private fun pickImageFromDevice() {
         if (busy || draftBitmap != null || pages.size >= MAX_PAGES) return
         runCatching { imagePickerLauncher.launch("image/*") }
-            .onFailure { errorMessage = "تعذر فتح معرض الصور." }
+            .onFailure { errorMessage = getString(R.string.scan_gallery_failed) }
     }
 
     private fun importImageFromDevice(uri: Uri) {
@@ -292,12 +292,12 @@ internal class DocumentScannerActivity : ComponentActivity() {
                                     val count = input.read(buffer)
                                     if (count < 0) break
                                     total += count
-                                    require(total <= 25L * 1024L * 1024L) { "حجم الصورة أكبر من 25 MB." }
+                                    require(total <= 25L * 1024L * 1024L) { getString(R.string.scan_image_too_large) }
                                     output.write(buffer, 0, count)
                                 }
-                                require(total > 0) { "الصورة المحددة فارغة." }
+                                require(total > 0) { getString(R.string.scan_image_empty) }
                             }
-                        } ?: throw IllegalArgumentException("تعذر فتح الصورة المحددة.")
+                        } ?: throw IllegalArgumentException(getString(R.string.scan_open_image_failed))
                         target
                     } catch (error: Exception) {
                         target.delete()
@@ -312,7 +312,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
                 staged?.delete()
                 busy = false
                 errorMessage = error.message?.takeIf { it.contains("25 MB") }
-                    ?: "تعذر تحميل الصورة من الجهاز. اختاري صورة بصيغة مدعومة."
+                    ?: getString(R.string.scan_load_image_failed)
             }
         }
     }
@@ -341,7 +341,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
                         try {
                             FileOutputStream(stableFile).use { output ->
                                 check(bitmap.compress(Bitmap.CompressFormat.JPEG, 90, output)) {
-                                    "تعذر تجهيز الصورة للمراجعة."
+                                    getString(R.string.scan_prepare_review_failed)
                                 }
                             }
                         } catch (error: Exception) {
@@ -367,11 +367,11 @@ internal class DocumentScannerActivity : ComponentActivity() {
                 draftOwnsSourceFile = ownsSource
                 editingPageIndex = editingIndex
                 draftMessage = if (initialCorners != null) {
-                    "حرّكي الزوايا لتعديل القص، أو اختاري اكتشاف الحدود من جديد."
+                    getString(R.string.scan_crop_adjust)
                 } else if (prepared.third != fullPageCorners()) {
-                    "اكتشفنا حدودًا مقترحة للورقة. راجعي الزوايا وعدّليها قبل الاعتماد."
+                    getString(R.string.scan_edges_suggested)
                 } else {
-                    "لم تُكتشف الحدود تلقائيًا؛ اسحبي الدوائر الأربع حول الورقة يدويًا."
+                    getString(R.string.scan_edges_not_found)
                 }
                 normalizedFile = null
                 preparedBitmap = null
@@ -379,7 +379,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
                 if (ownsSource) file.delete()
                 normalizedFile?.delete()
                 preparedBitmap?.recycle()
-                errorMessage = "تعذر تجهيز الصورة للمراجعة. جرّبي تصويرها مرة أخرى."
+                errorMessage = getString(R.string.scan_retry_capture)
             } finally {
                 busy = false
             }
@@ -413,12 +413,12 @@ internal class DocumentScannerActivity : ComponentActivity() {
                     )
                 } ?: fullPageCorners()
                 draftMessage = if (detected == null) {
-                    "لم أجد حدودًا مؤكدة. حدّدي الزوايا الأربع بنفسك، أو استخدمي الصورة كاملة."
+                    getString(R.string.scan_manual_corners)
                 } else {
-                    "تم تحديث حدود القص تلقائيًا. افحصيها قبل الحفظ."
+                    getString(R.string.scan_crop_auto_updated)
                 }
             } catch (_: Exception) {
-                draftMessage = "تعذر اكتشاف الحدود. يمكنك تحديدها يدويًا."
+                draftMessage = getString(R.string.scan_manual_crop_available)
             } finally {
                 busy = false
             }
@@ -443,7 +443,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
                     try {
                         FileOutputStream(target).use { output ->
                             check(outputBitmap.compress(Bitmap.CompressFormat.JPEG, 90, output)) {
-                                "تعذر تدوير الصورة."
+                                getString(R.string.scan_rotate_failed)
                             }
                         }
                         target to outputBitmap
@@ -460,7 +460,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
                 bitmap.recycle()
                 draftBitmap = rotated.second
                 draftCorners = fullPageCorners()
-                draftMessage = "دُوّرت الصورة. حدّدي زوايا الورقة من جديد."
+                draftMessage = getString(R.string.scan_rotate_success)
                 rotatedFile = null
             } catch (_: Exception) {
                 draftMessage = "تعذر تدوير الصورة."
@@ -494,7 +494,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
                         try {
                             FileOutputStream(target).use { output ->
                                 check(processed.compress(Bitmap.CompressFormat.JPEG, 82, output)) {
-                                    "تعذر ضغط الصفحة."
+                                    getString(R.string.scan_compress_failed)
                                 }
                             }
                             target
@@ -514,7 +514,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
                     pages.add(replacement)
                 } else {
                     val old = pages.getOrNull(targetIndex)
-                        ?: throw IllegalStateException("الصفحة التي نعدّلها لم تعد موجودة.")
+                        ?: throw IllegalStateException(getString(R.string.scan_page_missing))
                     pages[targetIndex] = replacement
                     old.file.delete()
                     old.thumbnail.recycle()
@@ -524,9 +524,9 @@ internal class DocumentScannerActivity : ComponentActivity() {
                 clearDraft(deleteOwnedSource = false)
                 createdFile = null
                 thumbnail = null
-                errorMessage = if (pages.size >= MAX_PAGES) "وصلت إلى الحد الأقصى: $MAX_PAGES صفحة." else ""
+                errorMessage = if (pages.size >= MAX_PAGES) getString(R.string.scan_max_pages, MAX_PAGES) else ""
             } catch (_: Exception) {
-                errorMessage = "تعذر تجهيز الصفحة. عدّلي القص أو اختاري الصورة كاملة ثم حاولي مجددًا."
+                errorMessage = getString(R.string.scan_prepare_page_failed)
             } finally {
                 createdFile?.delete()
                 thumbnail?.recycle()
@@ -569,7 +569,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
                         try {
                             pages.forEachIndexed { index, page ->
                                 val bitmap = BitmapFactory.decodeFile(page.file.absolutePath)
-                                    ?: throw IllegalStateException("تعذر قراءة صفحة ممسوحة.")
+                                    ?: throw IllegalStateException(getString(R.string.scan_read_page_failed))
                                 try {
                                     val landscape = bitmap.width > bitmap.height
                                     val baseWidth = selectedPaperSize.widthPoints
@@ -609,7 +609,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
                             document.close()
                         }
                         require(target.length() in 1..MAX_OUTPUT_BYTES) {
-                            "حجم ملف PDF الناتج أكبر من 25 MB."
+                            getString(R.string.scan_pdf_too_large)
                         }
                         target
                     } catch (error: Exception) {
@@ -623,7 +623,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
                 )
                 finish()
             } catch (_: Exception) {
-                errorMessage = "تعذر إنشاء PDF. جرّب تقليل عدد الصفحات أو تصويرها بجودة أوضح."
+                errorMessage = getString(R.string.scan_create_pdf_failed)
                 busy = false
             }
         }
@@ -659,7 +659,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
     private fun decodeThumbnail(file: File): Bitmap {
         val options = BitmapFactory.Options().apply { inSampleSize = 8 }
         return BitmapFactory.decodeFile(file.absolutePath, options)
-            ?: throw IllegalStateException("تعذر إنشاء معاينة الصفحة.")
+            ?: throw IllegalStateException(getString(R.string.scan_preview_failed))
     }
 
     private fun processDocumentImage(
@@ -771,7 +771,7 @@ internal class DocumentScannerActivity : ComponentActivity() {
     private fun decodeOrientedBitmap(file: File): Bitmap {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.absolutePath, bounds)
-        require(bounds.outWidth > 0 && bounds.outHeight > 0) { "ملف الصورة غير صالح." }
+        require(bounds.outWidth > 0 && bounds.outHeight > 0) { getString(R.string.scan_invalid_image) }
         var sampleSize = 1
         while (max(bounds.outWidth / sampleSize, bounds.outHeight / sampleSize) > MAX_IMAGE_DIMENSION * 2) {
             sampleSize *= 2
@@ -1048,7 +1048,7 @@ private fun DocumentScannerUi(
                 ) {
                     Icon(
                         androidx.compose.material.icons.Icons.Filled.Close,
-                        contentDescription = "إغلاق الماسح",
+                        contentDescription = stringResource(R.string.scan_close),
                         tint = Color.White
                     )
                 }
@@ -1057,12 +1057,12 @@ private fun DocumentScannerUi(
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        "مسح مستند طبي",
+                        stringResource(R.string.scan_title),
                         color = Color.White,
                         style = MaterialTheme.typography.titleMedium
                     )
                     Text(
-                        "صوّري الورقة ثم راجعي حدودها",
+                        stringResource(R.string.scan_subtitle),
                         color = Color(0xFF9EAFBF),
                         style = MaterialTheme.typography.labelSmall
                     )
@@ -1122,7 +1122,7 @@ private fun DocumentScannerUi(
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                "الكاميرا الخلفية",
+                                stringResource(R.string.scan_back_camera),
                                 color = Color.White,
                                 style = MaterialTheme.typography.labelSmall
                             )
@@ -1135,7 +1135,7 @@ private fun DocumentScannerUi(
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
                     ) {
                         Text(
-                            "ضعي الورقة داخل الإطار واجعلي الإضاءة واضحة",
+                            stringResource(R.string.scan_place_page),
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
                             color = Color.White,
                             style = MaterialTheme.typography.labelMedium
@@ -1156,9 +1156,9 @@ private fun DocumentScannerUi(
                         Spacer(Modifier.height(14.dp))
                         Text(
                             if (permissionDenied) {
-                                "يلزم السماح باستخدام الكاميرا لمسح المستندات."
+                                stringResource(R.string.scan_camera_required)
                             } else {
-                                "نحتاج إلى إذن الكاميرا لبدء المسح."
+                                stringResource(R.string.scan_camera_permission_explain)
                             },
                             color = Color.White,
                             style = MaterialTheme.typography.bodyMedium
@@ -1171,7 +1171,7 @@ private fun DocumentScannerUi(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text("السماح بالكاميرا")
+                            Text(stringResource(R.string.scan_allow_camera))
                         }
                     }
                 }
@@ -1223,12 +1223,12 @@ private fun DocumentScannerUi(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "الصفحات المضافة",
+                        stringResource(R.string.scan_pages_added),
                         color = Color(0xFFEAF2F8),
                         style = MaterialTheme.typography.labelLarge
                     )
                     Text(
-                        "اضغطي على الصورة لتعديلها",
+                        stringResource(R.string.scan_tap_edit),
                         color = Color(0xFF9EAFBF),
                         style = MaterialTheme.typography.labelSmall
                     )
@@ -1256,7 +1256,7 @@ private fun DocumentScannerUi(
                             ) {
                                 Image(
                                     bitmap.asImageBitmap(),
-                                    contentDescription = "تعديل الصفحة ${index + 1}",
+                                    contentDescription = stringResource(R.string.scan_edit_page, index + 1),
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = ContentScale.Crop
                                 )
@@ -1285,7 +1285,7 @@ private fun DocumentScannerUi(
                                 ) {
                                     Icon(
                                         androidx.compose.material.icons.Icons.Filled.KeyboardArrowUp,
-                                        contentDescription = "تحريك الصفحة للأعلى",
+                                        contentDescription = stringResource(R.string.scan_move_up),
                                         tint = if (index > 0) Color(0xFFB8C8D5) else Color(0xFF56636F),
                                         modifier = Modifier.size(19.dp)
                                     )
@@ -1297,7 +1297,7 @@ private fun DocumentScannerUi(
                                 ) {
                                     Icon(
                                         androidx.compose.material.icons.Icons.Filled.KeyboardArrowDown,
-                                        contentDescription = "تحريك الصفحة للأسفل",
+                                        contentDescription = stringResource(R.string.scan_move_down),
                                         tint = if (index < pageThumbnails.lastIndex) Color(0xFFB8C8D5) else Color(0xFF56636F),
                                         modifier = Modifier.size(19.dp)
                                     )
@@ -1309,7 +1309,7 @@ private fun DocumentScannerUi(
                                 ) {
                                     Icon(
                                         androidx.compose.material.icons.Icons.Filled.DeleteOutline,
-                                        contentDescription = "حذف الصفحة",
+                                        contentDescription = stringResource(R.string.scan_delete_page),
                                         tint = Color(0xFFFF9D9D),
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -1343,7 +1343,7 @@ private fun DocumentScannerUi(
                             contentDescription = null,
                             modifier = Modifier.size(19.dp)
                         )
-                        Text("من الجهاز", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        Text(stringResource(R.string.scan_from_device), style = MaterialTheme.typography.labelSmall, maxLines = 1)
                     }
                 }
 
@@ -1366,7 +1366,7 @@ private fun DocumentScannerUi(
                     ) {
                         Icon(
                             androidx.compose.material.icons.Icons.Filled.CameraAlt,
-                            contentDescription = "التقاط صورة",
+                            contentDescription = stringResource(R.string.scan_take_photo),
                             tint = Color(0xFF111820),
                             modifier = Modifier.size(29.dp)
                         )
@@ -1395,7 +1395,7 @@ private fun DocumentScannerUi(
                             contentDescription = null,
                             modifier = Modifier.size(19.dp)
                         )
-                        Text("إنشاء PDF", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        Text(stringResource(R.string.scan_create_pdf), style = MaterialTheme.typography.labelSmall, maxLines = 1)
                     }
                 }
             }
@@ -1480,7 +1480,7 @@ private fun CropEditorDialog(
                         enabled = !busy,
                         modifier = Modifier.weight(0.72f)
                     ) {
-                        Text("رجوع", color = Color.White, maxLines = 1,
+                        Text(stringResource(R.string.common_back), color = Color.White, maxLines = 1,
                             style = MaterialTheme.typography.labelMedium)
                     }
                     OutlinedButton(
@@ -1489,7 +1489,7 @@ private fun CropEditorDialog(
                         modifier = Modifier.weight(0.92f).fillMaxHeight(),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 3.dp)
                     ) {
-                        Text("صفحة كاملة", maxLines = 1, style = MaterialTheme.typography.labelSmall)
+                        Text(stringResource(R.string.scan_full_page), maxLines = 1, style = MaterialTheme.typography.labelSmall)
                     }
                     Button(
                         onClick = onApplyCrop,
@@ -1506,7 +1506,7 @@ private fun CropEditorDialog(
                         } else {
                             Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(17.dp))
                             Spacer(Modifier.width(3.dp))
-                            Text("اعتماد القص", maxLines = 1, style = MaterialTheme.typography.labelSmall)
+                            Text(stringResource(R.string.scan_apply_crop), maxLines = 1, style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
@@ -1522,7 +1522,7 @@ private fun CropEditorDialog(
                 ) {
                     Image(
                         bitmap.asImageBitmap(),
-                        contentDescription = "معاينة المستند",
+                        contentDescription = stringResource(R.string.scan_document_preview),
                         modifier = Modifier.fillMaxSize().padding(4.dp),
                         contentScale = ContentScale.Fit,
                         colorFilter = previewColorFilter
@@ -1618,7 +1618,7 @@ private fun CropEditorDialog(
                                 modifier = Modifier.weight(1f).fillMaxHeight(),
                                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 2.dp)
                             ) {
-                                Text(group.label, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                Text(stringResource(group.labelRes), style = MaterialTheme.typography.labelSmall, maxLines = 1)
                             }
                         } else {
                             OutlinedButton(
@@ -1640,13 +1640,13 @@ private fun CropEditorDialog(
                 ) {
                     when (selectedToolGroup) {
                         CropToolGroup.SCAN -> {
-                            CropToolButton("تلقائي", !busy, Modifier.weight(1f), onAutoDetect) {
+                            CropToolButton(stringResource(R.string.scan_auto), !busy, Modifier.weight(1f), onAutoDetect) {
                                 Icon(Icons.Filled.AutoFixHigh, contentDescription = null, modifier = Modifier.size(18.dp))
                             }
-                            CropToolButton("كامل الصورة", !busy, Modifier.weight(1f), onResetCrop) {
+                            CropToolButton(stringResource(R.string.scan_full_image), !busy, Modifier.weight(1f), onResetCrop) {
                                 Icon(Icons.Filled.CropFree, contentDescription = null, modifier = Modifier.size(18.dp))
                             }
-                            CropToolButton("تدوير", !busy, Modifier.weight(1f), onRotate) {
+                            CropToolButton(stringResource(R.string.scan_rotate), !busy, Modifier.weight(1f), onRotate) {
                                 Icon(Icons.AutoMirrored.Filled.RotateRight, contentDescription = null, modifier = Modifier.size(18.dp))
                             }
                         }
@@ -1657,7 +1657,7 @@ private fun CropEditorDialog(
                                     onClick = { onFilterSelected(filter) },
                                     enabled = !busy,
                                     modifier = Modifier.weight(1f),
-                                    label = { Text(filter.label, style = MaterialTheme.typography.labelSmall, maxLines = 1) }
+                                    label = { Text(stringResource(filter.labelRes), style = MaterialTheme.typography.labelSmall, maxLines = 1) }
                                 )
                             }
                         }
@@ -1800,7 +1800,7 @@ private fun CameraXPreview(
                     )
                     onCaptureReady(imageCapture)
                 } catch (_: Exception) {
-                    onError("تعذر تهيئة الكاميرا على هذا الجهاز.")
+                    onError(getString(R.string.scan_camera_setup_failed))
                 }
             }
         }, ContextCompat.getMainExecutor(context))

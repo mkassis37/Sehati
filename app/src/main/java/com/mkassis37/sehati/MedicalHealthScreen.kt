@@ -583,6 +583,7 @@ private fun editorFields(
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 private fun MedicalRecordDialog(kind: String, title: String, labels: List<String>, initial: List<String>, onDismiss: () -> Unit, onSave: suspend (List<String>) -> Unit) {
+    val context = LocalContext.current
     var values by rememberSaveable(kind, initial) { mutableStateOf(ArrayList(initial)) }
     fun updateValue(index: Int, value: String) {
         values = ArrayList(values).apply { this[index] = value }
@@ -610,37 +611,37 @@ private fun MedicalRecordDialog(kind: String, title: String, labels: List<String
                 if (dateIndices.contains(index)) DatePickerField(label, values[index], { updateValue(index, it) }, Modifier.fillMaxWidth())
                 else if (choices[index] != null) {
                     ExposedDropdownMenuBox(expanded = expandedIndex == index, onExpandedChange = { expandedIndex = if (it) index else -1 }) {
-                        OutlinedTextField(value = values[index], onValueChange = {}, readOnly = true, label = { Text(label) },
+                        OutlinedTextField(value = medicalChoiceLabel(values[index], context), onValueChange = {}, readOnly = true, label = { Text(label) },
                             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedIndex == index) },
                             modifier = Modifier.fillMaxWidth().menuAnchor(), singleLine = true)
                         ExposedDropdownMenu(expanded = expandedIndex == index, onDismissRequest = { expandedIndex = -1 }) {
-                            choices.getValue(index).forEach { option -> DropdownMenuItem(text = { Text(option) }, onClick = { updateValue(index, option); expandedIndex = -1 }) }
+                            choices.getValue(index).forEach { option -> DropdownMenuItem(text = { Text(medicalChoiceLabel(option, context)) }, onClick = { updateValue(index, option); expandedIndex = -1 }) }
                         }
                     }
-                } else OutlinedTextField(value = values[index], onValueChange = { updateValue(index, it) }, label = { Text(label) }, modifier = Modifier.fillMaxWidth(), singleLine = label != "ملاحظات")
+                } else OutlinedTextField(value = values[index], onValueChange = { updateValue(index, it) }, label = { Text(label) }, modifier = Modifier.fillMaxWidth(), singleLine = label != context.getString(R.string.common_notes))
             }
             if (validation.isNotBlank()) Text(validation, color = MaterialTheme.colorScheme.error)
             if (saveError.isNotBlank()) {
                 Text(saveError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-                Text("لم يُغلق النموذج؛ يمكنك مراجعة البيانات والمحاولة مرة أخرى.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.mh_retry_save), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
         } },
         confirmButton = { TextButton(enabled = !saving, onClick = {
             val requiredIndex = if (kind == "history") 1 else if (kind == "family") 1 else 0
-            if (values[requiredIndex].isBlank()) validation = "هذا الحقل مطلوب."
-            else if (kind == "condition" && values[3] !in listOf("نشط", "متوقف", "تحت المتابعة")) validation = "اختاري حالة من: نشط، متوقف، تحت المتابعة."
+            if (values[requiredIndex].isBlank()) validation = context.getString(R.string.mh_required)
+            else if (kind == "condition" && values[3] !in listOf("نشط", "متوقف", "تحت المتابعة")) validation = context.getString(R.string.mh_choose_status)
             else scope.launch {
                 saving = true
                 saveError = ""
                 try {
                     onSave(values.toList())
                 } catch (e: Exception) {
-                    saveError = e.message?.takeIf { it.isNotBlank() } ?: "تعذر حفظ السجل بسبب خطأ غير معروف."
+                    saveError = e.message?.takeIf { it.isNotBlank() } ?: context.getString(R.string.mh_save_unknown)
                 } finally {
                     saving = false
                 }
             }
-        }) { Text(if (saving) "جارٍ الحفظ..." else "حفظ") } }, dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text("إلغاء") } })
+        }) { Text(if (saving) stringResource(R.string.common_saving) else stringResource(R.string.common_save)) } }, dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } })
 }
 
 @Composable
@@ -652,18 +653,18 @@ private fun EmergencyEditor(member: FamilyMember, onDismiss: () -> Unit, onSave:
     var showMeds by rememberSaveable(member.id) { mutableStateOf(member.emergencyShowMedications) }
     var showConditions by rememberSaveable(member.id) { mutableStateOf(member.emergencyShowConditions) }
     var showNotes by rememberSaveable(member.id) { mutableStateOf(member.emergencyShowNotes) }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("إعداد بطاقة الطوارئ") }, text = {
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.mh_emergency_setup)) }, text = {
         Column(Modifier.fillMaxWidth().heightIn(max = 500.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedTextField(name, { name = it }, label = { Text("اسم جهة الاتصال") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(phone, { phone = it }, label = { Text("رقم الهاتف") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(relation, { relation = it }, label = { Text("صلة القرابة") }, modifier = Modifier.fillMaxWidth())
-            PreferenceRow("إظهار الحساسيات", showAllergies) { showAllergies = it }
-            PreferenceRow("إظهار الأدوية النشطة", showMeds) { showMeds = it }
-            PreferenceRow("إظهار الحالات المزمنة", showConditions) { showConditions = it }
-            PreferenceRow("إظهار الملاحظات الطبية", showNotes) { showNotes = it }
-            Text("لا تظهر هذه البطاقة على شاشة القفل. تبقى تحذيرات الحساسية المهددة للحياة ظاهرة في بطاقة الطوارئ حتى عند إخفاء بقية الحساسيات.", style = MaterialTheme.typography.bodySmall)
+            OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.mh_contact_name)) }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(phone, { phone = it }, label = { Text(stringResource(R.string.mh_phone)) }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(relation, { relation = it }, label = { Text(stringResource(R.string.mh_relationship)) }, modifier = Modifier.fillMaxWidth())
+            PreferenceRow(stringResource(R.string.mh_show_allergies), showAllergies) { showAllergies = it }
+            PreferenceRow(stringResource(R.string.mh_show_medications), showMeds) { showMeds = it }
+            PreferenceRow(stringResource(R.string.mh_show_conditions), showConditions) { showConditions = it }
+            PreferenceRow(stringResource(R.string.mh_show_notes), showNotes) { showNotes = it }
+            Text(stringResource(R.string.mh_emergency_privacy_note), style = MaterialTheme.typography.bodySmall)
         }
-    }, confirmButton = { TextButton(onClick = { onSave(member.copy(emergencyContactName = name.trim(), emergencyContactPhone = phone.trim(), emergencyContactRelation = relation.trim(), emergencyShowAllergies = showAllergies, emergencyShowMedications = showMeds, emergencyShowConditions = showConditions, emergencyShowNotes = showNotes)) }) { Text("حفظ") } }, dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } })
+    }, confirmButton = { TextButton(onClick = { onSave(member.copy(emergencyContactName = name.trim(), emergencyContactPhone = phone.trim(), emergencyContactRelation = relation.trim(), emergencyShowAllergies = showAllergies, emergencyShowMedications = showMeds, emergencyShowConditions = showConditions, emergencyShowNotes = showNotes)) }) { Text(stringResource(R.string.common_save)) } }, dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } })
 }
 
 @Composable

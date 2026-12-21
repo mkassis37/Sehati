@@ -93,7 +93,7 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
         try {
             val result = withContext(Dispatchers.IO) {
                 if (isImage) {
-                    val bitmap = readLabImage(context.contentResolver, uri)
+                    val bitmap = readLabImage(context, uri)
                     return@withContext try {
                         1 to recognizeLabImage(context, bitmap)
                     } finally {
@@ -255,7 +255,7 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
                         Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(candidate.testName, style = MaterialTheme.typography.titleSmall)
                             Text(listOfNotNull(candidate.qualitativeValue ?: candidate.value?.toString(), candidate.unit.takeIf { it.isNotBlank() }).joinToString(" "))
-                            Text(stringResource(R.string.lab_pdf_reference_read) + ": " + (candidate.referenceLow?.toString() ?: "—") + " " + stringResource(R.string.lab_reference_compare_to) + " " + (candidate.referenceHigh?.toString() ?: "—"), style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.lab_pdf_reference_read) + ": " + (candidate.referenceLow?.toString() ?: "—") + " " + stringResource(R.string.report_comparison_separator) + " " + (candidate.referenceHigh?.toString() ?: "—"), style = MaterialTheme.typography.bodySmall)
                             Text(stringResource(R.string.lab_pdf_original_text) + ": " + candidate.sourceLine, style = MaterialTheme.typography.bodySmall)
                             Button(onClick = { selectedUri?.let { onCandidateSelected(candidate, it) } }) { Text(stringResource(R.string.lab_pdf_review_add)) }
                         }
@@ -275,7 +275,8 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
     }
 }
 
-private fun readLabImage(resolver: android.content.ContentResolver, uri: Uri): Bitmap {
+private fun readLabImage(context: android.content.Context, uri: Uri): Bitmap {
+    val resolver = context.contentResolver
     resolver.openFileDescriptor(uri, "r")?.use {
         require(it.statSize in 1..MAX_LAB_PDF_BYTES) { context.getString(R.string.lab_image_size_limit) }
     } ?: error(context.getString(R.string.lab_image_open_failed))

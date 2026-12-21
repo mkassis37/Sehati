@@ -1142,6 +1142,8 @@ private fun MemberFormScreen(
     onSave: suspend (String, String, String, String, String, String, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val unknownBloodGroup = stringResource(R.string.main_unknown_blood_group)
     val scope = rememberCoroutineScope()
     var name by rememberSaveable(member?.id) { mutableStateOf(member?.fullName.orEmpty()) }
     var dob by rememberSaveable(member?.id) { mutableStateOf(member?.dateOfBirth.orEmpty()) }
@@ -1169,7 +1171,7 @@ private fun MemberFormScreen(
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = sexMenuExpanded) },
                 modifier = Modifier.fillMaxWidth().menuAnchor(), singleLine = true)
             ExposedDropdownMenu(expanded = sexMenuExpanded, onDismissRequest = { sexMenuExpanded = false }) {
-                listOf(context.getString(R.string.main_male), context.getString(R.string.main_female)).forEach { option ->
+                listOf(stringResource(R.string.main_male), stringResource(R.string.main_female)).forEach { option ->
                     DropdownMenuItem(text = { Text(option) }, onClick = { sex = option; sexMenuExpanded = false })
                 }
             }
@@ -1187,15 +1189,15 @@ private fun MemberFormScreen(
                 singleLine = true
             )
             ExposedDropdownMenu(expanded = bloodMenuExpanded, onDismissRequest = { bloodMenuExpanded = false }) {
-                (listOf(stringResource(R.string.main_unknown_blood_group)) + listOf("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")).forEach { group ->
+                (listOf(unknownBloodGroup) + listOf("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")).forEach { group ->
                     DropdownMenuItem(
                         text = { Text(group) },
-                        onClick = { blood = if (group == stringResource(R.string.main_unknown_blood_group)) "" else group; bloodMenuExpanded = false }
+                        onClick = { blood = if (group == unknownBloodGroup) "" else group; bloodMenuExpanded = false }
                     )
                 }
             }
         }
-        OutlinedTextField(notes, { notes = it }, label = { Text("التاريخ والملاحظات الطبية") },
+        OutlinedTextField(notes, { notes = it }, label = { Text(stringResource(R.string.main_medical_history_notes)) },
             modifier = Modifier.fillMaxWidth(), minLines = 4)
         OutlinedTextField(additionalInfo, { additionalInfo = it }, label = { Text(stringResource(R.string.main_optional_additional_info)) },
             modifier = Modifier.fillMaxWidth(), minLines = 2)
@@ -1208,7 +1210,7 @@ private fun MemberFormScreen(
                 finally { saving = false }
             }
         }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) stringResource(R.string.common_saving_long) else stringResource(R.string.main_save_profile)) }
-        TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) { Text("إلغاء") }
+        TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.common_cancel)) }
         if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
         Text(stringResource(R.string.main_local_encrypted_storage), style = MaterialTheme.typography.bodySmall)
     }
@@ -1223,6 +1225,7 @@ private fun AllergyScreen(
     deleteAllergy: suspend (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var showDialog by rememberSaveable(member.id) { mutableStateOf(false) }
     var editingId by rememberSaveable(member.id) { mutableStateOf<Long?>(null) }
@@ -1236,7 +1239,7 @@ private fun AllergyScreen(
     val lifeThreateningCount = records.count { it.severity.isLifeThreateningAllergySeverity() }
     Column(modifier.fillMaxSize().padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Column { Text(stringResource(R.string.main_allergies_for, member.fullName), style = MaterialTheme.typography.titleLarge); Text("هذا السجل خاص بهذا الفرد", style = MaterialTheme.typography.bodySmall); Text("عدد السجلات: ${records.size}", style = MaterialTheme.typography.labelSmall) }
+            Column { Text(stringResource(R.string.main_allergies_for, member.fullName), style = MaterialTheme.typography.titleLarge); Text(stringResource(R.string.main_this_record_for_member), style = MaterialTheme.typography.bodySmall); Text(stringResource(R.string.main_records_count, records.size), style = MaterialTheme.typography.labelSmall) }
             Button(onClick = { editingId = null; showDialog = true }) { Icon(Icons.Outlined.Add, null); Text(stringResource(R.string.common_add)) }
         }
         Spacer(Modifier.height(12.dp))
@@ -1244,27 +1247,27 @@ private fun AllergyScreen(
             Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                 Column(Modifier.weight(1f)) {
-                    Text("تنبيه مهم: حساسية مهددة للحياة", color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.titleMedium)
-                    Text("يوجد $lifeThreateningCount سجل مصنّف بأنه مهدد للحياة. يظهر في مقدمة القائمة وبطاقة الطوارئ.", color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.main_life_threatening_alert), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.main_life_threatening_count, lifeThreateningCount), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
-        if (orderedRecords.isEmpty()) Card(Modifier.fillMaxWidth()) { Text("لا توجد حساسيات مسجلة لهذا الفرد.", Modifier.padding(20.dp)) }
+        if (orderedRecords.isEmpty()) Card(Modifier.fillMaxWidth()) { Text(stringResource(R.string.main_no_allergies), Modifier.padding(20.dp)) }
         else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(orderedRecords, key = { it.id }) { record ->
                 val lifeThreatening = record.severity.isLifeThreateningAllergySeverity()
                 val severe = record.severity.isSevereAllergySeverity()
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = if (lifeThreatening) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        if (lifeThreatening) Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error); Text("تحذير: مهددة للحياة", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall) }
+                        if (lifeThreatening) Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error); Text(stringResource(R.string.main_life_threatening), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall) }
                         else if (severe) Text(stringResource(R.string.main_severe_allergy), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
-                        Text(record.substance.ifBlank { record.commercialName.ifBlank { record.activeIngredient.ifBlank { "حساسية دون اسم محدد" } } }, style = MaterialTheme.typography.titleMedium)
+                        Text(record.substance.ifBlank { record.commercialName.ifBlank { record.activeIngredient.ifBlank { stringResource(R.string.main_unnamed_allergy) } } }, style = MaterialTheme.typography.titleMedium)
                         Text(stringResource(R.string.main_cause, record.substance.ifBlank { stringResource(R.string.common_not_registered) }))
                         if (record.commercialName.isNotBlank()) Text(stringResource(R.string.main_commercial_name, record.commercialName))
                         if (record.activeIngredient.isNotBlank()) Text(stringResource(R.string.main_active_ingredient, record.activeIngredient))
                         Text(stringResource(R.string.main_allergy_category, record.category.ifBlank { stringResource(R.string.common_unspecified) }))
                         Text(stringResource(R.string.main_reaction, record.reaction.ifBlank { stringResource(R.string.common_not_registered) }))
-                        Text("درجة الخطورة: ${record.severity.ifBlank { "غير محددة" }}", color = if (severe) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+                        Text(stringResource(R.string.main_severity, record.severity.ifBlank { stringResource(R.string.main_severity_unknown) }), color = if (severe) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
                         if (record.notes.isNotBlank()) Text(stringResource(R.string.main_notes_value, record.notes))
                         Row { TextButton(onClick = { editingId = record.id; showDialog = true }) { Text(stringResource(R.string.common_edit)) }; TextButton(onClick = { pendingDelete = record }) { Text(stringResource(R.string.common_delete_record), color = MaterialTheme.colorScheme.error) } }
                     }
@@ -1276,8 +1279,8 @@ private fun AllergyScreen(
     pendingDelete?.let { record ->
         AlertDialog(
             onDismissRequest = { if (!saving) pendingDelete = null },
-            title = { Text(if (record.severity.isLifeThreateningAllergySeverity()) "حذف حساسية مهددة للحياة؟" else "حذف سجل الحساسية؟") },
-            text = { Column { Text(stringResource(R.string.main_delete_allergy_body, record.substance.ifBlank { record.commercialName.ifBlank { context.getString(R.string.main_allergies_for, member.fullName) } }, member.fullName)); if (operationError.isNotBlank()) Text(operationError, color = MaterialTheme.colorScheme.error) } },
+            title = { Text(if (record.severity.isLifeThreateningAllergySeverity()) stringResource(R.string.main_delete_life_threatening) else stringResource(R.string.main_delete_allergy_title)) },
+            text = { Column { Text(stringResource(R.string.main_delete_allergy_body, record.substance.ifBlank { record.commercialName.ifBlank { context.getString(R.string.main_allergy_record) } }, member.fullName)); if (operationError.isNotBlank()) Text(operationError, color = MaterialTheme.colorScheme.error) } },
             confirmButton = { TextButton(enabled = !saving, onClick = {
                 scope.launch {
                     saving = true; operationError = ""
@@ -1309,8 +1312,24 @@ private fun AllergyScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AllergyDialog(memberId: Long, initial: AllergyRecord?, saving: Boolean = false, error: String = "", onDismiss: () -> Unit, onSave: (AllergyRecord) -> Unit) {
-    val knownCategories = listOf("دواء", "طعام", "حساسية أخرى", "مسبب آخر", "مادة بيئية", "لسعة أو لدغة حشرة")
-    val knownSeverities = listOf("مهددة للحياة", "شديدة", "متوسطة", "خفيفة", "غير معروفة")
+    val context = LocalContext.current
+    val categoryOptions = listOf(
+        "دواء" to stringResource(R.string.main_allergy_medicine),
+        "طعام" to stringResource(R.string.main_allergy_food),
+        "حساسية أخرى" to stringResource(R.string.main_allergy_other),
+        "مسبب آخر" to stringResource(R.string.main_allergy_trigger),
+        "مادة بيئية" to stringResource(R.string.main_allergy_environment),
+        "لسعة أو لدغة حشرة" to stringResource(R.string.main_allergy_bite)
+    )
+    val knownCategories = categoryOptions.map { it.first }
+    val severityOptions = listOf(
+        "مهددة للحياة" to stringResource(R.string.main_severity_life),
+        "شديدة" to stringResource(R.string.main_severity_severe),
+        "متوسطة" to stringResource(R.string.main_severity_moderate),
+        "خفيفة" to stringResource(R.string.main_severity_mild),
+        "غير معروفة" to stringResource(R.string.main_severity_unknown)
+    )
+    val knownSeverities = severityOptions.map { it.first }
     var category by rememberSaveable(initial?.id) { mutableStateOf(initial?.category?.takeIf { it in knownCategories } ?: if (initial == null) "دواء" else "أخرى") }
     var categoryMenuExpanded by rememberSaveable { mutableStateOf(false) }
     var customCategory by rememberSaveable(initial?.id) { mutableStateOf(initial?.category?.takeIf { it !in knownCategories }.orEmpty()) }
@@ -1329,23 +1348,27 @@ private fun AllergyDialog(memberId: Long, initial: AllergyRecord?, saving: Boole
             Column(Modifier.fillMaxWidth().height(420.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ExposedDropdownMenuBox(expanded = categoryMenuExpanded, onExpandedChange = { categoryMenuExpanded = it }) {
-                    OutlinedTextField(value = category, onValueChange = {}, readOnly = true,
+                    OutlinedTextField(value = categoryOptions.firstOrNull { it.first == category }?.second ?: customCategory.ifBlank { stringResource(R.string.common_other) }, onValueChange = {}, readOnly = true,
                         label = { Text(stringResource(R.string.main_allergy_type)) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryMenuExpanded) },
                         modifier = Modifier.fillMaxWidth().menuAnchor(), singleLine = true)
                     ExposedDropdownMenu(expanded = categoryMenuExpanded, onDismissRequest = { categoryMenuExpanded = false }) {
-                        (knownCategories + context.getString(R.string.main_other_enter_category)).forEach { option ->
-                            DropdownMenuItem(text = { Text(option) }, onClick = {
-                                category = if (option.startsWith("أخرى")) "أخرى" else option
+                        categoryOptions.forEach { (storedValue, label) ->
+                            DropdownMenuItem(text = { Text(label) }, onClick = {
+                                category = storedValue
                                 categoryMenuExpanded = false
                             })
                         }
+                        DropdownMenuItem(text = { Text(stringResource(R.string.common_other)) }, onClick = {
+                            category = "أخرى"
+                            categoryMenuExpanded = false
+                        })
                     }
                 }
                 if (category == "أخرى") OutlinedTextField(customCategory, { customCategory = it }, label = { Text(stringResource(R.string.main_enter_category)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                 OutlinedTextField(substance, { substance = it }, label = { Text(stringResource(R.string.main_allergy_substance)) },
                     modifier = Modifier.fillMaxWidth(), singleLine = true)
-                if (category.contains("دواء")) {
+                if (category == "دواء") {
                     OutlinedTextField(commercialName, { commercialName = it },
                         label = { Text(stringResource(R.string.main_drug_brand_name)) },
                         modifier = Modifier.fillMaxWidth(), singleLine = true)
@@ -1357,24 +1380,28 @@ private fun AllergyDialog(memberId: Long, initial: AllergyRecord?, saving: Boole
                 OutlinedTextField(reaction, { reaction = it }, label = { Text(stringResource(R.string.main_reaction_symptoms)) },
                     modifier = Modifier.fillMaxWidth(), minLines = 2)
                 ExposedDropdownMenuBox(expanded = severityMenuExpanded, onExpandedChange = { severityMenuExpanded = it }) {
-                    OutlinedTextField(value = severity, onValueChange = {}, readOnly = true,
+                    OutlinedTextField(value = severityOptions.firstOrNull { it.first == severity }?.second ?: customSeverity.ifBlank { stringResource(R.string.common_other) }, onValueChange = {}, readOnly = true,
                         label = { Text(stringResource(R.string.main_reaction_severity)) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = severityMenuExpanded) },
                         modifier = Modifier.fillMaxWidth().menuAnchor(), singleLine = true)
                     ExposedDropdownMenu(expanded = severityMenuExpanded, onDismissRequest = { severityMenuExpanded = false }) {
-                        (knownSeverities + context.getString(R.string.main_other_enter_severity)).forEach { option ->
-                            DropdownMenuItem(text = { Text(option) }, onClick = {
-                                severity = if (option.startsWith("أخرى")) "أخرى" else option
+                        severityOptions.forEach { (storedValue, label) ->
+                            DropdownMenuItem(text = { Text(label) }, onClick = {
+                                severity = storedValue
                                 severityMenuExpanded = false
                             })
                         }
+                        DropdownMenuItem(text = { Text(stringResource(R.string.common_other)) }, onClick = {
+                            severity = "أخرى"
+                            severityMenuExpanded = false
+                        })
                     }
                 }
                 if ((if (severity == "أخرى") customSeverity else severity).isLifeThreateningAllergySeverity()) {
                     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
                         Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                            Text("سيظهر هذا السجل بتحذير واضح في مقدمة سجل الحساسيات، وسيبقى ظاهراً في بطاقة الطوارئ.", color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.main_life_threatening_notice), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
@@ -1485,7 +1512,7 @@ private fun PinSetupDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) {
     }, confirmButton = { TextButton(onClick = {
         if (first.length != 6 || first != second) error = context.getString(R.string.main_pin_mismatch)
         else onSave(first)
-    }) { Text(stringResource(R.string.main_save_profile)) } }, dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } })
+    }) { Text(stringResource(R.string.common_save)) } }, dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } })
 }
 
 @Composable

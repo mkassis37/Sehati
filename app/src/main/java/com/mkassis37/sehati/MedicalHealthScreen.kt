@@ -47,6 +47,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mkassis37.sehati.data.AllergyRecord
 import com.mkassis37.sehati.data.isLifeThreateningAllergySeverity
@@ -94,6 +96,7 @@ internal fun MedicalHealthScreen(
     onOpenTimelineRecord: (String, Long) -> Unit
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var tab by rememberSaveable(member.id, initialTab) { mutableIntStateOf(initialTab) }
     var editor by rememberSaveable(member.id, stateSaver = editorStateSaver) { mutableStateOf<EditorState?>(null) }
     var emergencyEditor by rememberSaveable(member.id) { mutableStateOf(false) }
@@ -103,11 +106,11 @@ internal fun MedicalHealthScreen(
         val procedureId = attachProcedureId
         if (uri != null && procedureId != null) scope.launch {
             runCatching { onAttachProcedure(procedureId, uri) }
-                .onFailure { error = "تعذر حفظ المرفق مشفرًا." }
+                .onFailure { error = context.getString(R.string.mh_attach_failed) }
         }
         attachProcedureId = null
     }
-    val tabs = listOf("ملخص", "الحالات", "العمليات", "التاريخ السابق", "تاريخ العائلة", "القياسات", "الطوارئ", "السجل الزمني")
+    val tabs = listOf(stringResource(R.string.mh_tab_summary), stringResource(R.string.mh_tab_conditions), stringResource(R.string.mh_tab_procedures), stringResource(R.string.mh_tab_history), stringResource(R.string.mh_tab_family), stringResource(R.string.mh_tab_measurements), stringResource(R.string.mh_tab_emergency), stringResource(R.string.mh_tab_timeline))
     Column(modifier.fillMaxSize()) {
         ScrollableTabRow(selectedTabIndex = tab) {
             tabs.forEachIndexed { index, label -> Tab(selected = tab == index, onClick = { tab = index }, text = { Text(label) }) }
@@ -115,36 +118,36 @@ internal fun MedicalHealthScreen(
         if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
         when (tab) {
             0 -> SummaryPanel(member, conditions, allergies, measurements, onEditEmergency = { emergencyEditor = true }, onGo = { tab = it })
-            1 -> RecordListPanel("الأمراض والحالات المزمنة", "لا توجد حالات مسجلة. أضيفي الحالة التي شخّصها مختص.", conditions,
-                titleOf = { it.name }, detailOf = { "${it.status} • ${it.diagnosedOn.toDisplayDate().ifBlank { "التاريخ غير محدد" }}\nالعلاج: ${it.treatment.ifBlank { "غير مسجل" }}\nالطبيب: ${it.diagnosingDoctor.ifBlank { "غير مسجل" }}\n${it.notes}" },
+            1 -> RecordListPanel(stringResource(R.string.mh_conditions_title), stringResource(R.string.mh_conditions_empty), conditions,
+                titleOf = { it.name }, detailOf = { "${it.status} • ${it.diagnosedOn.toDisplayDate().ifBlank { context.getString(R.string.mh_date_unspecified) }}\n${context.getString(R.string.mh_treatment_label, it.treatment.ifBlank { context.getString(R.string.common_not_registered) })}\n${context.getString(R.string.mh_doctor_label, it.diagnosingDoctor.ifBlank { context.getString(R.string.common_not_registered) })}\n${it.notes}" },
                 add = { editor = EditorState("condition", null) }, edit = { editor = EditorState("condition", it.id) }, delete = { row -> scope.launch { onDeleteCondition(row.id) } })
             2 -> ProcedurePanel(procedures, documents, onAdd = { editor = EditorState("procedure", null) },
                 onEdit = { editor = EditorState("procedure", it.id) }, onDelete = { row -> scope.launch { onDeleteProcedure(row.id) } },
                 onAttach = { attachProcedureId = it; attachmentPicker.launch(arrayOf("application/pdf", "image/jpeg", "image/png", "image/webp")) },
                 onOpenDocument = onOpenDocument, onDeleteDocument = onDeleteDocument)
-            3 -> RecordListPanel("الأمراض والإصابات والإقامات السابقة", "أضيفي أحداثًا صحية سابقة مهمة مع تواريخها.", history,
-                titleOf = { "${it.category}: ${it.title}" }, detailOf = { "${it.eventDate.toDisplayDate().ifBlank { "التاريخ غير محدد" }}\n${it.notes}" },
+            3 -> RecordListPanel(stringResource(R.string.mh_history_title), stringResource(R.string.mh_history_empty), history,
+                titleOf = { "${context.getString(R.string.mh_event_type)}: ${it.title}" }, detailOf = { "${it.eventDate.toDisplayDate().ifBlank { context.getString(R.string.mh_date_unspecified) }}\n${it.notes}" },
                 add = { editor = EditorState("history", null) }, edit = { editor = EditorState("history", it.id) }, delete = { row -> scope.launch { onDeleteHistory(row.id) } })
             4 -> {
                 Column(Modifier.fillMaxSize()) {
-                    Text("تاريخ الأمراض العائلية لا يعني تشخيص الفرد نفسه.", style = MaterialTheme.typography.bodyMedium,
+                    Text(stringResource(R.string.mh_family_note), style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                    RecordListPanel("أمراض العائلة", "سجلي المرض وصلته بصاحب الملف.", familyHistory,
+                    RecordListPanel(stringResource(R.string.mh_family_title), stringResource(R.string.mh_family_empty), familyHistory,
                         titleOf = { "${it.disease} — ${it.relative}" }, detailOf = { it.notes },
                         add = { editor = EditorState("family", null) }, edit = { editor = EditorState("family", it.id) }, delete = { row -> scope.launch { onDeleteFamilyHistory(row.id) } })
                 }
             }
             5 -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("متابعة القياسات عبر الزمن", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp))
-                MeasurementTrendChart("الوزن", measurements.mapNotNull { row -> row.weightKg?.let { row.measuredOn to it } }, "كغ")
-                MeasurementTrendChart("الطول", measurements.mapNotNull { row -> row.heightCm?.let { row.measuredOn to it } }, "سم")
-                RecordListPanel("الطول والوزن", "احتفظي بقياسات مؤرخة لمتابعة التغير مع الوقت.", measurements,
-                    titleOf = { "${it.measuredOn.toDisplayDate()} • ${it.heightCm?.let { v -> "$v سم" } ?: "الطول —"} • ${it.weightKg?.let { v -> "$v كغ" } ?: "الوزن —"}" },
+                Text(stringResource(R.string.mh_measurements_trend), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp))
+                MeasurementTrendChart(stringResource(R.string.mh_weight), measurements.mapNotNull { row -> row.weightKg?.let { row.measuredOn to it } }, "kg")
+                MeasurementTrendChart(stringResource(R.string.mh_height), measurements.mapNotNull { row -> row.heightCm?.let { row.measuredOn to it } }, "cm")
+                RecordListPanel(stringResource(R.string.mh_height_weight), stringResource(R.string.mh_measurements_note), measurements,
+                    titleOf = { "${it.measuredOn.toDisplayDate()} • ${it.heightCm?.let { v -> stringResource(R.string.mh_height_value, v.toString()) } ?: "${stringResource(R.string.mh_height)} —"} • ${it.weightKg?.let { v -> stringResource(R.string.mh_weight_value, v.toString()) } ?: "${stringResource(R.string.mh_weight)} —"}" },
                     detailOf = { it.notes }, add = { editor = EditorState("measurement", null) }, edit = { editor = EditorState("measurement", it.id) },
                     delete = { row -> scope.launch { onDeleteMeasurement(row.id) } }, modifier = Modifier.weight(1f))
             }
             6 -> EmergencyPanel(member, allergies, medications, conditions, onEdit = { emergencyEditor = true })
-            else -> TimelinePanel(buildTimeline(conditions, procedures, history, familyHistory, allergies, medications, labResults, documents, measurements, appointments), onOpen = onOpenTimelineRecord)
+            else -> TimelinePanel(buildTimeline(conditions, procedures, history, familyHistory, allergies, medications, labResults, documents, measurements, appointments, context), onOpen = onOpenTimelineRecord)
         }
     }
     editor?.takeIf { request ->
@@ -158,7 +161,7 @@ internal fun MedicalHealthScreen(
             else -> false
         }
     }?.let { request ->
-        val initial = editorFields(request, conditions, procedures, history, familyHistory, measurements, member.id)
+        val initial = editorFields(request, conditions, procedures, history, familyHistory, measurements, member.id, context)
         MedicalRecordDialog(request.kind, initial.first, initial.second, initial.third,
             onDismiss = { editor = null }, onSave = { values ->
                     try {
@@ -189,23 +192,23 @@ internal fun MedicalHealthScreen(
                                 val old = measurements.firstOrNull { it.id == request.id }
                                 val height = values[1].trim().takeIf(String::isNotEmpty)?.replace(',', '.')?.toDoubleOrNull()
                                 val weight = values[2].trim().takeIf(String::isNotEmpty)?.replace(',', '.')?.toDoubleOrNull()
-                                require(height != null || weight != null) { "أدخلي الطول أو الوزن على الأقل." }
-                                require(height == null || height in 20.0..260.0) { "تحققي من قيمة الطول بالسنتيمتر." }
-                                require(weight == null || weight in 1.0..500.0) { "تحققي من قيمة الوزن بالكيلوغرام." }
+                                require(height != null || weight != null) { context.getString(R.string.mh_measurement_required) }
+                                require(height == null || height in 20.0..260.0) { context.getString(R.string.mh_height_invalid) }
+                                require(weight == null || weight in 1.0..500.0) { context.getString(R.string.mh_weight_invalid) }
                                 val row = BodyMeasurement(id = old?.id ?: 0, memberId = member.id, measuredOn = values[0], heightCm = height, weightKg = weight, notes = values[3].trim(), createdAt = old?.createdAt ?: System.currentTimeMillis())
                                 if (old == null) onAddMeasurement(row) else onUpdateMeasurement(row)
                             }
                         }
                         editor = null
                         error = ""
-                    } catch (e: Exception) { error = e.message ?: "تعذر حفظ السجل."; throw e }
+                    } catch (e: Exception) { error = e.message ?: context.getString(R.string.mh_save_record_failed); throw e }
             })
     }
     if (emergencyEditor) EmergencyEditor(member, onDismiss = { emergencyEditor = false }, onSave = { updated ->
         scope.launch {
             runCatching { onSaveMember(updated.copy(updatedAt = System.currentTimeMillis())) }
                 .onSuccess { emergencyEditor = false; error = "" }
-                .onFailure { error = "تعذر حفظ بطاقة الطوارئ." }
+                .onFailure { error = context.getString(R.string.mh_save_emergency_failed) }
         }
     })
 }

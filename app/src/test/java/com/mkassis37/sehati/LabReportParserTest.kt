@@ -137,7 +137,8 @@ class LabReportParserTest {
         assertEquals(4.0, a1c.referenceLow!!, 0.0001)
         assertEquals(5.7, a1c.referenceHigh!!, 0.0001)
         assertEquals("%", a1c.unit)
-        val hb = rows.single { it.testName.contains("الهيموغلوبين") }
+        val hb = rows.single { it.testName == "Hemoglobin" }
+        assertTrue(hb.sourceLine.contains("الهيموغلوبين"))
         assertEquals(13.2, hb.value!!, 0.0001)
         assertEquals("g/dL", hb.unit)
     }

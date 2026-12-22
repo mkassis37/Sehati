@@ -40,32 +40,32 @@ class DocumentScannerWorkflowTest {
         val existingFiles = outputDirectory.listFiles().orEmpty().map { it.name }.toSet()
 
         try {
-            composeRule.onNodeWithContentDescription("التقاط صورة").assertIsDisplayed()
-            captureCurrentCameraPage()
+            composeRule.onNodeWithContentDescription(context.getString(R.string.scan_take_photo)).assertIsDisplayed()
+            captureCurrentCameraPage(context)
 
             // Assert the actual crop-screen controls; there is no separate title in this UI.
-            composeRule.onNodeWithText("أدوات المسح").assertIsDisplayed()
-            composeRule.onNodeWithText("اعتماد القص").assertIsDisplayed()
-            composeRule.onNodeWithText("صفحة كاملة").assertIsDisplayed()
-            composeRule.onNodeWithText("تحسين المظهر").assertIsDisplayed().performClick()
-            composeRule.onNodeWithText("أبيض وأسود").assertIsDisplayed().performClick()
-            composeRule.onNodeWithText("حجم الورقة").assertIsDisplayed().performClick()
+            composeRule.onNodeWithText(context.getString(R.string.scan_group_scan)).assertIsDisplayed()
+            composeRule.onNodeWithText(context.getString(R.string.scan_apply_crop)).assertIsDisplayed()
+            composeRule.onNodeWithText(context.getString(R.string.scan_full_page)).assertIsDisplayed()
+            composeRule.onNodeWithText(context.getString(R.string.scan_group_appearance)).assertIsDisplayed().performClick()
+            composeRule.onNodeWithText(context.getString(R.string.scan_filter_bw)).assertIsDisplayed().performClick()
+            composeRule.onNodeWithText(context.getString(R.string.scan_group_paper)).assertIsDisplayed().performClick()
             composeRule.onNodeWithText("A5").assertIsDisplayed().performClick()
-            composeRule.onNodeWithText("أدوات المسح").assertIsDisplayed().performClick()
-            composeRule.onNodeWithText("تدوير").assertIsDisplayed().performClick()
+            composeRule.onNodeWithText(context.getString(R.string.scan_group_scan)).assertIsDisplayed().performClick()
+            composeRule.onNodeWithText(context.getString(R.string.scan_rotate)).assertIsDisplayed().performClick()
             composeRule.waitUntil(timeoutMillis = 60_000) {
-                runCatching { composeRule.onNodeWithText("اعتماد القص").assertIsEnabled() }.isSuccess
+                runCatching { composeRule.onNodeWithText(context.getString(R.string.scan_apply_crop)).assertIsEnabled() }.isSuccess
             }
-            composeRule.onNodeWithText("اعتماد القص").assertIsDisplayed().performClick()
+            composeRule.onNodeWithText(context.getString(R.string.scan_apply_crop)).assertIsDisplayed().performClick()
             waitForPageCount(1)
 
             // Both bottom actions must be visible and tappable after a page is added.
-            composeRule.onNodeWithText("إنشاء PDF").assertIsDisplayed()
-            captureCurrentCameraPage()
-            composeRule.onNodeWithText("صفحة كاملة").assertIsDisplayed().performClick()
+            composeRule.onNodeWithText(context.getString(R.string.scan_create_pdf)).assertIsDisplayed()
+            captureCurrentCameraPage(context)
+            composeRule.onNodeWithText(context.getString(R.string.scan_full_page)).assertIsDisplayed().performClick()
             waitForPageCount(2)
 
-            composeRule.onNodeWithText("إنشاء PDF").assertIsDisplayed().performClick()
+            composeRule.onNodeWithText(context.getString(R.string.scan_create_pdf)).assertIsDisplayed().performClick()
             var exportedPdf: File? = null
             composeRule.waitUntil(timeoutMillis = 60_000) {
                 exportedPdf = outputDirectory.listFiles().orEmpty().firstOrNull {
@@ -98,23 +98,23 @@ class DocumentScannerWorkflowTest {
         }
     }
 
-    private fun captureCurrentCameraPage() {
+    private fun captureCurrentCameraPage(context) {
         // CameraX binds asynchronously; the shutter remains disabled until ImageCapture is ready.
         composeRule.waitUntil(timeoutMillis = 60_000) {
             runCatching {
-                composeRule.onNodeWithContentDescription("التقاط صورة").assertIsEnabled()
+                composeRule.onNodeWithContentDescription(context.getString(R.string.scan_take_photo)).assertIsEnabled()
             }.isSuccess
         }
-        composeRule.onNodeWithContentDescription("التقاط صورة").performClick()
-        waitForCropReview()
+        composeRule.onNodeWithContentDescription(context.getString(R.string.scan_take_photo)).performClick()
+        waitForCropReview(context)
     }
 
-    private fun waitForCropReview() {
+    private fun waitForCropReview(context) {
         composeRule.waitUntil(timeoutMillis = 90_000) {
-            composeRule.onAllNodesWithText("اعتماد القص").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText(context.getString(R.string.scan_apply_crop)).fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("اعتماد القص").assertIsDisplayed()
-        composeRule.onNodeWithText("صفحة كاملة").assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.scan_apply_crop)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.scan_full_page)).assertIsDisplayed()
     }
 
     private fun waitForPageCount(count: Int) {

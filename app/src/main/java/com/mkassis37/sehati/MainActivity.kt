@@ -276,6 +276,9 @@ private fun SehatiApp(
         }
     }
     val members by dao.observeMembers().collectAsState(initial = emptyList())
+    val memberSelectionPreferences = remember {
+        context.getSharedPreferences("sehati_member_selection", Context.MODE_PRIVATE)
+    }
     var searchText by rememberSaveable { mutableStateOf("") }
     var searchMemberId by rememberSaveable { mutableStateOf<Long?>(null) }
     var focusedRecordId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -284,6 +287,22 @@ private fun SehatiApp(
     var quickAddLab by rememberSaveable { mutableStateOf(false) }
     var quickDoseId by rememberSaveable { mutableStateOf<Long?>(null) }
     var selectedId by rememberSaveable { mutableStateOf<Long?>(null) }
+    LaunchedEffect(members) {
+        if (selectedId == null && members.isNotEmpty()) {
+            val savedMemberId = memberSelectionPreferences.getLong("last_opened_member_id", -1L)
+            if (savedMemberId != -1L) {
+                if (members.any { it.id == savedMemberId }) {
+                    selectedId = savedMemberId
+                    screen = Screen.DETAILS
+                } else {
+                    memberSelectionPreferences.edit().remove("last_opened_member_id").apply()
+                }
+            }
+        }
+    }
+    LaunchedEffect(selectedId) {
+        selectedId?.let { memberSelectionPreferences.edit().putLong("last_opened_member_id", it).apply() }
+    }
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var healthInitialTab by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(lockStore.isEnabled(), lockStore.timeoutMinutes(), appInForeground, locked) {
@@ -569,6 +588,7 @@ private fun SehatiApp(
                         scope.launch {
                             try {
                                 val removedDocuments = db.deleteMemberAndRecords(selected.id)
+                                memberSelectionPreferences.edit().remove("last_opened_member_id").apply()
                                 selectedId = null
                                 screen = Screen.MEMBERS
                                 val cleanupFailed = removedDocuments.map { document ->
@@ -770,6 +790,19 @@ private fun SehatiApp(
                         }
                     },
                     selectedMemberName = selected?.fullName,
+                    members = members,
+                    selectedMemberId = selectedId,
+                    onSelectMember = { memberId ->
+                        selectedId = memberId
+                        settingsSection = null
+                        focusedRecordId = null
+                        focusedRecordKind = null
+                        screen = Screen.DETAILS
+                    },
+                    onManageMembers = {
+                        settingsSection = null
+                        screen = Screen.MEMBERS
+                    },
                     onOpenMedications = {
                         if (selected != null) {
                             medicationOpenedFromSettings = true
@@ -777,7 +810,7 @@ private fun SehatiApp(
                             screen = Screen.MEDICATIONS
                         }
                     },
-                    onSelectMember = { settingsSection = null; screen = Screen.MEMBERS },
+                    onChooseMember = { settingsSection = null; screen = Screen.MEMBERS },
                     modifier = Modifier.padding(padding)
                 )
             }

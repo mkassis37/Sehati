@@ -185,7 +185,7 @@ internal fun SettingsSectionScreen(
     onSelectMember: (Long) -> Unit,
     onManageMembers: () -> Unit,
     onOpenMedications: () -> Unit,
-    onSelectMember: () -> Unit,
+    onChooseMember: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     @Suppress("UNUSED_VARIABLE")
@@ -212,7 +212,7 @@ internal fun SettingsSectionScreen(
             )
             SettingsSection.DRIVE -> DriveSettings(backup, driveAuthorization, onDrivePreview)
             SettingsSection.NOTIFICATIONS -> ReminderSettings(reminders)
-            SettingsSection.MEDICATIONS -> MedicationSettingsSection(selectedMemberName, onOpenMedications, onSelectMember)
+            SettingsSection.MEDICATIONS -> MedicationSettingsSection(selectedMemberName, onOpenMedications, onChooseMember)
             SettingsSection.UPDATES -> UpdatesSection(updateStatus, updateBusy, onCheckUpdates)
             SettingsSection.ABOUT -> AboutSection()
             SettingsSection.SUPPORT -> SupportSection()

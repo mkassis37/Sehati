@@ -17,7 +17,7 @@
     <string name="settings_notifications">Notifications and Reminders</string>
     <string name="settings_notifications_desc">Reminder settings and permissions</string>
     <string name="settings_medications">Medications</string>
-    <string name="settings_medications_desc">Open a family member's medication list</string>
+    <string name="settings_medications_desc">Open a family member\'s medication list</string>
     <string name="settings_updates">Updates and Version</string>
     <string name="settings_updates_desc">Installed version and update check</string>
     <string name="settings_about">About Sehati</string>
@@ -278,7 +278,7 @@
     <string name="main_medical_library">Medical File Library</string>
     <string name="main_medical_reports_pdf">Medical PDF Reports</string>
     <string name="main_emergency_card">Emergency Card</string>
-    <string name="main_member_allergies_only">This Member's Allergies Only</string>
+    <string name="main_member_allergies_only">This Member\'s Allergies Only</string>
     <string name="main_member_dose_log">Doses and treatment periods recorded for this member</string>
     <string name="main_results_compare">Enter results and compare them over time</string>
     <string name="main_member_summary">Member Summary</string>
@@ -291,12 +291,12 @@
     <string name="main_add_test">Add Test</string>
     <string name="main_open_dose_history">Open Dose History</string>
     <string name="main_log_dose">Log Dose · %1$s</string>
-    <string name="main_delete_profile">Delete This Member's Medical Profile</string>
+    <string name="main_delete_profile">Delete This Member\'s Medical Profile</string>
     <string name="main_confirm_delete_profile">Confirm Medical Profile Deletion</string>
     <string name="main_delete_profile_warning">The profile for %1$s and its allergy records, results, medications and attachments will be permanently deleted from this device. This cannot be undone.</string>
     <string name="common_delete_permanently">Delete Permanently</string>
-    <string name="main_new_member_prompt">Enter the New Member's Information</string>
-    <string name="main_update_member_prompt">Update %1$s's Information</string>
+    <string name="main_new_member_prompt">Enter the New Member\'s Information</string>
+    <string name="main_update_member_prompt">Update %1$s\'s Information</string>
     <string name="main_gender_optional">Sex (optional)</string>
     <string name="main_choose_gender">Select sex</string>
     <string name="main_male">Male</string>
@@ -329,7 +329,7 @@
     <string name="common_delete_record">Delete Record</string>
     <string name="main_delete_life_threatening">Delete life-threatening allergy?</string>
     <string name="main_delete_allergy_title">Delete allergy record?</string>
-    <string name="main_delete_allergy_body">The record for %1$s will be permanently deleted from %2$s's profile. This cannot be undone.</string>
+    <string name="main_delete_allergy_body">The record for %1$s will be permanently deleted from %2$s\'s profile. This cannot be undone.</string>
     <string name="main_delete_allergy_failed">Could not delete the allergy record. The confirmation remains open; try again.</string>
     <string name="main_deleting">Deleting…</string>
     <string name="main_save_allergy_failed">Could not save the allergy record. The form remains open; try again.</string>
@@ -413,7 +413,7 @@
     <string name="main_sex_female">Female</string>
     <string name="main_sex_unspecified">Not recorded</string>
     <string name="main_section_allergies">Allergies</string>
-    <string name="main_section_member_allergies">This member's allergies only</string>
+    <string name="main_section_member_allergies">This member\'s allergies only</string>
     <string name="main_section_medications">Medications</string>
     <string name="main_section_member_meds">Doses and treatment periods recorded for this member</string>
     <string name="main_section_labs">Laboratory Tests</string>
@@ -552,7 +552,7 @@
     <string name="appt_add">Add Appointment</string>
     <string name="appt_none_view">No appointments in this view.</string>
     <string name="appt_delete_confirm_title">Delete Appointment?</string>
-    <string name="appt_delete_confirm_body">The appointment with %1$s and its visit details will be deleted. Attachments will remain in the member's file.</string>
+    <string name="appt_delete_confirm_body">The appointment with %1$s and its visit details will be deleted. Attachments will remain in the member\'s file.</string>
     <string name="appt_not_found">The appointment could not be found.</string>
     <string name="appt_delete_failed">Could not delete the appointment.</string>
     <string name="appt_specialty">Specialty</string>
@@ -568,7 +568,7 @@
     <string name="appt_medical_center">Medical Center</string>
     <string name="appt_time">Time · %1$s</string>
     <string name="appt_diagnosis_as_recorded">Diagnosis as recorded by the physician</string>
-    <string name="appt_enter_doctor">Enter the doctor's name.</string>
+    <string name="appt_enter_doctor">Enter the doctor\'s name.</string>
     <string name="appt_save_failed">Could not save the appointment.</string>
     <string name="appt_time_title">Appointment Time</string>
     <string name="appt_status_upcoming">Upcoming</string>
@@ -616,7 +616,7 @@
     <string name="doc_category_other">Other Documents</string>
     <string name="doc_title">Medical Files · %1$s</string>
     <string name="doc_linked">Linked Attachments</string>
-    <string name="doc_member_files">This Member's Files</string>
+    <string name="doc_member_files">This Member\'s Files</string>
     <string name="doc_count">%1$d attachments</string>
     <string name="doc_count_total">%1$d of %2$d files</string>
     <string name="doc_pick_file">Choose File</string>
@@ -627,7 +627,7 @@
     <string name="doc_filter_date">Filter by Date</string>
     <string name="doc_clear_filters">Clear Search and Filters</string>
     <string name="doc_none_saved">No attachments have been saved for this member yet.</string>
-    <string name="doc_add_note">You can add a PDF report or medical image. Attachments are stored in the app's private storage.</string>
+    <string name="doc_add_note">You can add a PDF report or medical image. Attachments are stored in the app\'s private storage.</string>
     <string name="doc_no_match">No matching results</string>
     <string name="doc_change_filters">Try changing the search, file type or date.</string>
     <string name="doc_show_all">Show All Files</string>
@@ -719,7 +719,7 @@
     <string name="mh_delete_procedure_text">The procedure record %1$s will be deleted. Encrypted attachments will remain in the Files section, unlinked from this procedure.</string>
     <string name="mh_delete_record">Delete Record</string>
     <string name="mh_delete_attachment_title">Confirm Attachment Deletion</string>
-    <string name="mh_delete_attachment_text">%1$s will be deleted from the app's encrypted storage.</string>
+    <string name="mh_delete_attachment_text">%1$s will be deleted from the app\'s encrypted storage.</string>
     <string name="common_delete_permanent">Delete Permanently</string>
     <string name="mh_emergency_card">Emergency Card</string>
     <string name="mh_emergency_private_note">This card is available only inside the app and does not appear on the lock screen. Choose which information to display.</string>
@@ -1082,7 +1082,7 @@
     <string name="update_download_failed">The update download failed.</string>
     <string name="update_apk_invalid">The APK file is invalid.</string>
     <string name="update_package_mismatch">The update package ID or version does not match the expected release.</string>
-    <string name="update_signature_mismatch">The APK signature does not match the installed app's signature.</string>
+    <string name="update_signature_mismatch">The APK signature does not match the installed app\'s signature.</string>
     <string name="update_integrity_failed">APK integrity verification failed.</string>
     <string name="update_verified_install">The update integrity and signature were verified. Complete installation in the Android installer.</string>
     <string name="update_connection_failed">Could not connect to the releases service.</string>

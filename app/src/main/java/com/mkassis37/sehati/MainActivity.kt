@@ -116,38 +116,28 @@ class MainActivity : FragmentActivity() {
         val screenshotsInitiallyAllowed = screenshotPreferences.getBoolean("allow_screenshots", false)
         if (screenshotsInitiallyAllowed) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         else window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        if (savedInstanceState == null) window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
         setContent {
             val appearanceStore = remember { AppearanceSettingsStore(applicationContext) }
             val appearance by appearanceStore.settings.collectAsState(initial = AppearanceSettings())
             var allowScreenshots by rememberSaveable { mutableStateOf(screenshotsInitiallyAllowed) }
             val appearanceScope = rememberCoroutineScope()
-            var showSplash by remember { mutableStateOf(savedInstanceState == null) }
             SehatiTheme(appearance = appearance) {
                 CompositionLocalProvider(LocalLayoutDirection provides appLayoutDirection) {
-                    if (showSplash) {
-                        SehatiSplashScreen()
-                        LaunchedEffect(Unit) {
-                            delay(1800)
-                            showSplash = false
-                            window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-                        }
-                    } else {
-                        SehatiApp(
-                            db = db,
-                            appearance = appearance,
-                            allowScreenshots = allowScreenshots,
-                            onAllowScreenshots = { enabled ->
-                                screenshotPreferences.edit().putBoolean("allow_screenshots", enabled).apply()
-                                allowScreenshots = enabled
-                                if (enabled) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                                else window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                            },
-                            onPaletteSelected = { palette -> appearanceScope.launch { appearanceStore.updatePalette(palette) } },
-                            onThemeModeSelected = { mode -> appearanceScope.launch { appearanceStore.updateMode(mode) } },
-                            onResetAppearance = { appearanceScope.launch { appearanceStore.reset() } }
-                        )
-                    }
+                    SehatiApp(
+                        db = db,
+                        appearance = appearance,
+                        allowScreenshots = allowScreenshots,
+                        onAllowScreenshots = { enabled ->
+                            screenshotPreferences.edit().putBoolean("allow_screenshots", enabled).apply()
+                            allowScreenshots = enabled
+                            if (enabled) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                            else window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        },
+                        onPaletteSelected = { palette -> appearanceScope.launch { appearanceStore.updatePalette(palette) } },
+                        onThemeModeSelected = { mode -> appearanceScope.launch { appearanceStore.updateMode(mode) } },
+                        onResetAppearance = { appearanceScope.launch { appearanceStore.reset() } }
+                    )
                 }
             }
         }
@@ -205,7 +195,13 @@ private fun SehatiApp(
     var lastBackgroundAt by remember { mutableLongStateOf(0L) }
     var lastInteractionAt by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var settingsRefresh by remember { mutableIntStateOf(0) }
-    var screen by rememberSaveable { mutableStateOf(Screen.MEMBERS) }
+    val memberSelectionPreferences = remember {
+        context.getSharedPreferences("sehati_member_selection", Context.MODE_PRIVATE)
+    }
+    val savedMemberIdAtLaunch = remember {
+        memberSelectionPreferences.getLong("last_opened_member_id", -1L).takeIf { it != -1L }
+    }
+    var screen by rememberSaveable { mutableStateOf(if (savedMemberIdAtLaunch != null) Screen.DETAILS else Screen.MEMBERS) }
     var settingsSection by rememberSaveable { mutableStateOf<SettingsSection?>(null) }
     var medicationOpenedFromSettings by rememberSaveable { mutableStateOf(false) }
     var lastBackupAt by remember { mutableStateOf(backupStatusStore.lastSuccessAt) }
@@ -276,9 +272,6 @@ private fun SehatiApp(
         }
     }
     val members by dao.observeMembers().collectAsState(initial = emptyList())
-    val memberSelectionPreferences = remember {
-        context.getSharedPreferences("sehati_member_selection", Context.MODE_PRIVATE)
-    }
     var searchText by rememberSaveable { mutableStateOf("") }
     var searchMemberId by rememberSaveable { mutableStateOf<Long?>(null) }
     var focusedRecordId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -286,17 +279,16 @@ private fun SehatiApp(
     var focusedRecordKind by rememberSaveable { mutableStateOf<String?>(null) }
     var quickAddLab by rememberSaveable { mutableStateOf(false) }
     var quickDoseId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var selectedId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var selectedId by rememberSaveable { mutableStateOf(savedMemberIdAtLaunch) }
     LaunchedEffect(members) {
-        if (selectedId == null && members.isNotEmpty()) {
-            val savedMemberId = memberSelectionPreferences.getLong("last_opened_member_id", -1L)
-            if (savedMemberId != -1L) {
-                if (members.any { it.id == savedMemberId }) {
-                    selectedId = savedMemberId
-                    screen = Screen.DETAILS
-                } else {
-                    memberSelectionPreferences.edit().remove("last_opened_member_id").apply()
-                }
+        if (members.isNotEmpty()) {
+            val savedMemberId = selectedId
+            if (savedMemberId != null && members.any { it.id == savedMemberId }) {
+                screen = Screen.DETAILS
+            } else if (savedMemberId != null) {
+                memberSelectionPreferences.edit().remove("last_opened_member_id").apply()
+                selectedId = null
+                screen = Screen.MEMBERS
             }
         }
     }
@@ -604,9 +596,11 @@ private fun SehatiApp(
                             }
                         }
                     }, modifier = Modifier.padding(padding))
-            } else {
+            } else if (selectedId == null) {
                 MembersScreen(members, { editingId = null; screen = Screen.FORM },
                     { selectedId = it; screen = Screen.DETAILS }, Modifier.padding(padding))
+            } else {
+                Box(Modifier.fillMaxSize().padding(padding))
             }
 
             Screen.HEALTH_RECORDS -> if (selected != null) {

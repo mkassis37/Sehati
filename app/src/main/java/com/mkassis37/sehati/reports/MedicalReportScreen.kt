@@ -154,7 +154,6 @@ internal fun MedicalReportScreen(
     person: String, records: List<ReportRecord>, actions: MedicalReportActions,
     modifier: Modifier = Modifier
 ) {
-    val english = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]?.language == "en"
     var type by rememberSaveable { mutableStateOf(ReportType.COMPLETE) }
     var omitted by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     var from by rememberSaveable { mutableStateOf("") }

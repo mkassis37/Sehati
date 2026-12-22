@@ -40,32 +40,32 @@ class DocumentScannerWorkflowTest {
         val existingFiles = outputDirectory.listFiles().orEmpty().map { it.name }.toSet()
 
         try {
-            composeRule.onNodeWithContentDescription(context.getString(R.string.scan_take_photo)).assertIsDisplayed()
+            composeRule.onNodeWithContentDescription(composeRule.activity.getString(R.string.scan_take_photo)).assertIsDisplayed()
             captureCurrentCameraPage(context)
 
             // Assert the actual crop-screen controls; there is no separate title in this UI.
-            composeRule.onNodeWithText(context.getString(R.string.scan_group_scan)).assertIsDisplayed()
-            composeRule.onNodeWithText(context.getString(R.string.scan_apply_crop)).assertIsDisplayed()
-            composeRule.onNodeWithText(context.getString(R.string.scan_full_page)).assertIsDisplayed()
-            composeRule.onNodeWithText(context.getString(R.string.scan_group_appearance)).assertIsDisplayed().performClick()
-            composeRule.onNodeWithText(context.getString(R.string.scan_filter_bw)).assertIsDisplayed().performClick()
-            composeRule.onNodeWithText(context.getString(R.string.scan_group_paper)).assertIsDisplayed().performClick()
+            composeRule.onNodeWithText(composeRule.activity.getString(R.string.scan_group_scan)).assertIsDisplayed()
+            composeRule.onNodeWithText(composeRule.activity.getString(R.string.scan_apply_crop)).assertIsDisplayed()
+            composeRule.onNodeWithText(composeRule.activity.getString(R.string.scan_full_page)).assertIsDisplayed()
+            composeRule.onNodeWithText(composeRule.activity.getString(R.string.scan_group_appearance)).assertIsDisplayed().performClick()
+            composeRule.onNodeWithText(composeRule.activity.getString(R.string.scan_filter_bw)).assertIsDisplayed().performClick()
+            composeRule.onNodeWithText(composeRule.activity.getString(R.string.scan_group_paper)).assertIsDisplayed().performClick()
             composeRule.onNodeWithText("A5").assertIsDisplayed().performClick()
-            composeRule.onNodeWithText(context.getString(R.string.scan_group_scan)).assertIsDisplayed().performClick()
-            composeRule.onNodeWithText(context.getString(R.string.scan_rotate)).assertIsDisplayed().performClick()
+            composeRule.onNodeWithText(composeRule.activity.getString(R.string.scan_group_scan)).assertIsDisplayed().performClick()
+            composeRule.onNodeWithText(composeRule.activity.getString(R.string.scan_rotate)).assertIsDisplayed().performClick()
             composeRule.waitUntil(timeoutMillis = 60_000) {
-                runCatching { composeRule.onNodeWithText(context.getString(R.string.scan_apply_crop)).assertIsEnabled() }.isSuccess
+                runCatching { composeRule.onNodeWithText(composeRule.activity.getString(R.string.scan_apply_crop)).assertIsEnabled() }.isSuccess
             }
-            composeRule.onNodeWithText(context.getString(R.string.scan_apply_crop)).assertIsDisplayed().performClick()
+            composeRule.onNodeWithText(composeRule.activity.getString(R.string.scan_apply_crop)).assertIsDisplayed().performClick()
             waitForPageCount(1)
 
             // Both bottom actions must be visible and tappable after a page is added.
-            composeRule.onNodeWithText(context.getString(R.string.scan_create_pdf)).assertIsDisplayed()
+            composeRule.onNodeWithText(composeRule.activity.getString(R.string.scan_create_pdf)).assertIsDisplayed()
             captureCurrentCameraPage(context)
-            composeRule.onNodeWithText(context.getString(R.string.scan_full_page)).assertIsDisplayed().performClick()
+            composeRule.onNodeWithText(composeRule.activity.getString(R.string.scan_full_page)).assertIsDisplayed().performClick()
             waitForPageCount(2)
 
-            composeRule.onNodeWithText(context.getString(R.string.scan_create_pdf)).assertIsDisplayed().performClick()
+            composeRule.onNodeWithText(composeRule.activity.getString(R.string.scan_create_pdf)).assertIsDisplayed().performClick()
             var exportedPdf: File? = null
             composeRule.waitUntil(timeoutMillis = 60_000) {
                 exportedPdf = outputDirectory.listFiles().orEmpty().firstOrNull {

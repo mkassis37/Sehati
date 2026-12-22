@@ -33,19 +33,58 @@ object LabReportParser {
         "إنزيم الكبد alt" to "ALT", "انزيم الكبد alt" to "ALT",
         "إنزيم الكبد ast" to "AST", "انزيم الكبد ast" to "AST",
         "هرمون الغدة الدرقية tsh" to "Thyroid Stimulating Hormone (TSH)",
-        "تحليل البول" to "Urinalysis", "البول" to "Urinalysis"
+        "تحليل البول" to "Urinalysis", "البول" to "Urinalysis",
+        "الهيماتوكريت" to "Hematocrit", "حجم الخلايا المرصوصة" to "Hematocrit",
+        "متوسط حجم الكرية" to "Mean Corpuscular Volume (MCV)", "حجم الكرية الوسطي" to "Mean Corpuscular Volume (MCV)",
+        "متوسط هيموجلوبين الكرية" to "Mean Corpuscular Hemoglobin (MCH)",
+        "تركيز الهيموجلوبين الوسطي" to "Mean Corpuscular Hemoglobin Concentration (MCHC)",
+        "توزيع كريات الدم الحمراء" to "Red Cell Distribution Width (RDW)",
+        "العدلات" to "Neutrophils", "الخلايا اللمفاوية" to "Lymphocytes",
+        "الوحيدات" to "Monocytes", "الحمضات" to "Eosinophils", "القعدات" to "Basophils",
+        "سرعة ترسيب الدم" to "Erythrocyte Sedimentation Rate (ESR)",
+        "البروتين المتفاعل سي" to "C-Reactive Protein (CRP)",
+        "وظائف الكبد" to "Liver Function Tests", "وظائف الكلى" to "Kidney Function Tests",
+        "البيليروبين الكلي" to "Total Bilirubin", "البيليروبين المباشر" to "Direct Bilirubin",
+        "الفوسفاتاز القلوي" to "Alkaline Phosphatase (ALP)", "انزيمات الكبد" to "Liver Enzymes",
+        "الالبومين" to "Albumin", "الألبومين" to "Albumin",
+        "الصوديوم" to "Sodium", "البوتاسيوم" to "Potassium", "الكلوريد" to "Chloride",
+        "الكالسيوم" to "Calcium", "المغنيسيوم" to "Magnesium", "الفوسفور" to "Phosphorus",
+        "الجلوكوز" to "Glucose", "الغلوكوز" to "Glucose", "السكر" to "Glucose",
+        "الحديد" to "Iron", "مخزون الحديد" to "Ferritin", "الفيريتين" to "Ferritin",
+        "فيتامين ب 12" to "Vitamin B12", "حمض الفوليك" to "Folate",
+        "هرمون الغدة الدرقية" to "Thyroid Stimulating Hormone (TSH)",
+        "الثيروكسين الحر" to "Free Thyroxine (Free T4)", "ثلاثي يود الثيرونين" to "Triiodothyronine (T3)",
+        "الكوليسترول عالي الكثافة" to "HDL Cholesterol",
+        "الكوليسترول منخفض الكثافة" to "LDL Cholesterol",
+        "نسبة الدهون" to "Lipid Profile", "الدهون" to "Lipids",
+        "تحليل مزرعة البول" to "Urine Culture", "مزرعة البول" to "Urine Culture",
+        "الرقم الهيدروجيني" to "pH", "الكثافة النوعية" to "Specific Gravity"
     )
+
+    private fun normalizeArabicTestName(value: String): String =
+        value.lowercase(java.util.Locale.ROOT)
+            .replace(Regex("[\\u064B-\\u065F\\u0670]"), "")
+            .replace("ـ", "")
+            .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
+            .replace('ى', 'ي').replace('ؤ', 'و').replace('ئ', 'ي')
+            .replace(Regex("[\\s:：()（）\\[\\]{}.,،؛;\\-_/]+"), " ")
+            .trim()
 
     private fun canonicalTestName(raw: String): String {
         val cleaned = raw.trim().replace(Regex("\\s+"), " ")
-        val normalized = cleaned.lowercase(java.util.Locale.ROOT)
-            .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
-            .replace('ى', 'ي')
-        return arabicTestNames.entries.firstOrNull { (arabic, _) ->
-            val key = arabic.lowercase(java.util.Locale.ROOT)
-                .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ى', 'ي')
-            normalized == key
-        }?.value ?: cleaned
+        val normalized = normalizeArabicTestName(cleaned)
+        val exact = arabicTestNames.entries.firstOrNull { (arabic, _) ->
+            normalizeArabicTestName(arabic) == normalized
+        }?.value
+        if (exact != null) return exact
+        // OCR often appends the Latin abbreviation to an Arabic analyte label.
+        val prefixed = arabicTestNames.entries
+            .sortedByDescending { normalizeArabicTestName(it.key).length }
+            .firstOrNull { (arabic, _) ->
+                val key = normalizeArabicTestName(arabic)
+                normalized.startsWith("$key ") || normalized.endsWith(" $key")
+            }?.value
+        return prefixed ?: cleaned
     }
     private val qualitativeValues = setOf(
         "positive", "negative", "pos", "neg", "nil", "hazy", "trace",

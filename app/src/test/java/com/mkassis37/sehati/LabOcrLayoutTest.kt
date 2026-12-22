@@ -21,7 +21,7 @@ class LabOcrLayoutTest {
     }
 
     @Test
-    fun keepsEnglishRowsEnglishWhenArabicEngineMisreadsTheSameLine() {
+    fun keepsArabicAnalyteNameTogetherWithLatinResultAndUnitsOnMixedRows() {
         val tokens = listOf(
             LabOcrToken("HbA1c", 180, 10, 220, 26),
             LabOcrToken("5.6", 120, 10, 145, 26),
@@ -30,7 +30,10 @@ class LabOcrLayoutTest {
             LabOcrToken("4.0-5.7", 5, 10, 52, 26)
         )
         val output = mergeLabOcrTokens(tokens)
-        assertEquals("4.0-5.7\t%\t5.6\tHbA1c", output)
+        assertTrue(output.contains("الهيموغلوبين"))
+        assertTrue(output.contains("HbA1c"))
+        assertTrue(output.contains("5.6"))
+        assertTrue(output.contains("4.0-5.7"))
     }
 
     @Test

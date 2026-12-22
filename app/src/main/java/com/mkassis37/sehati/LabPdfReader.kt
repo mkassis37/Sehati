@@ -183,7 +183,7 @@ fun LabPdfReader(onExtractedText: (String) -> Unit, onCandidateSelected: (LabRep
         if (pageCount == 0) return@LaunchedEffect
         try {
             val bitmap = withContext(Dispatchers.IO) {
-                if (isImage) return@withContext readLabImage(context.contentResolver, uri)
+                if (isImage) return@withContext readLabImage(context, uri)
                 val descriptor = context.contentResolver.openFileDescriptor(uri, "r") ?: error(context.getString(R.string.lab_pdf_open_page_failed))
                 descriptor.use { parcel ->
                     PdfRenderer(parcel).use { renderer ->

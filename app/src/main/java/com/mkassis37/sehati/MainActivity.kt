@@ -517,9 +517,12 @@ private fun SehatiApp(
                     IconButton(onClick = { screen = Screen.SEARCH }) {
                         Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.main_screen_search))
                     }
-                    IconButton(onClick = { screen = Screen.SETTINGS }) {
-                        Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.main_settings))
-                    }
+                }
+                IconButton(onClick = {
+                    settingsSection = null
+                    screen = Screen.SETTINGS
+                }) {
+                    Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.main_settings))
                 }
             },
             navigationIcon = {

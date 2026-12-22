@@ -1094,5 +1094,6 @@
     <string name="settings_member_current">الملف الطبي المفتوح حالياً</string>
     <string name="settings_member_selected">محدد</string>
     <string name="settings_member_switch">فتح الملف</string>
+    <string name="settings_member_delete">Delete</string>
     <string name="settings_manage_members">إضافة أو تعديل الأفراد</string>
 </resources>

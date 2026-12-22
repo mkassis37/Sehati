@@ -267,6 +267,8 @@ private fun SehatiApp(
         }
     }
     val members by dao.observeMembers().collectAsState(initial = emptyList())
+    // Keep the exact tapped row available during the first frame of navigation.
+    var selectedMemberSnapshot by remember { mutableStateOf<FamilyMember?>(null) }
     var searchText by rememberSaveable { mutableStateOf("") }
     var searchMemberId by rememberSaveable { mutableStateOf<Long?>(null) }
     var focusedRecordId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -292,7 +294,7 @@ private fun SehatiApp(
     // temporarily leaves the foreground (for example, to open a PDF picker).
     // FLAG_SECURE remains enabled, and the configured app lock still covers the UI
     // after its timeout; unlocking restores this same destination.
-    val selected = members.firstOrNull { it.id == selectedId }
+    val selected = selectedMemberSnapshot ?: members.firstOrNull { it.id == selectedId }
     val allergyFlow = remember(selectedId) {
         selectedId?.let { dao.observeAllergies(it) } ?: flowOf(emptyList())
     }
@@ -418,7 +420,11 @@ private fun SehatiApp(
     val navigateBack: () -> Unit = {
         quickAddLab = false
         quickDoseId = null
-        if (focusedRecordId != null) {
+        if (screen == Screen.DETAILS) {
+            // The profile is a terminal destination for the back control.
+            // Family switching is available only through Settings > Family Members.
+            // Stay in this member profile and do not clear the selected member.
+        } else if (focusedRecordId != null) {
             focusedRecordId = null
             focusedRecordKind = null
             if (focusFromTimeline) {
@@ -428,7 +434,7 @@ private fun SehatiApp(
             focusFromTimeline = false
         } else screen = when (screen) {
             Screen.FORM -> if (editingId == null) Screen.MEMBERS else Screen.DETAILS
-            Screen.DETAILS -> Screen.MEMBERS
+            Screen.DETAILS -> Screen.DETAILS
             Screen.ALLERGIES, Screen.LAB_RESULTS, Screen.HEALTH_RECORDS -> Screen.DETAILS
             Screen.MEDICATIONS -> if (medicationOpenedFromSettings) {
                 medicationOpenedFromSettings = false
@@ -515,8 +521,14 @@ private fun SehatiApp(
             Screen.MEMBERS -> MembersScreen(members, {
                 editingId = null
                 screen = Screen.FORM
-            }, {
-                selectedId = it
+            }, { member ->
+                // Starting a fresh member profile must not inherit search/timeline
+                // record focus from an earlier navigation path.
+                focusedRecordId = null
+                focusedRecordKind = null
+                focusFromTimeline = false
+                selectedMemberSnapshot = member
+                selectedId = member.id
                 screen = Screen.DETAILS
             }, Modifier.padding(padding))
 
@@ -528,6 +540,7 @@ private fun SehatiApp(
                 onChooseMember = { searchMemberId = it },
                 search = dao::searchMedicalRecords,
                 open = { result ->
+                    selectedMemberSnapshot = members.firstOrNull { it.id == result.memberId }
                     selectedId = result.memberId
                     openRecord(result.kind, result.recordId, fromTimeline = false)
                 },

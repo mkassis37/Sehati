@@ -360,4 +360,30 @@ class LabReportParserTest {
         assertEquals(45.0, hdl.referenceLow!!, 0.0001)
     }
 
+
+    @Test
+    fun normalizesArabicDiacriticsAndMapsExpandedArabicLabNames() {
+        val rows = LabReportParser.parse(
+            "الهيماتوكريت | ٤٢ | % | ٣٦ - ٤٦\n" +
+            "الصُّوديوم | ١٤٠ | mmol/L | ١٣٦ - ١٤٥\n" +
+            "مخزون الحديد | ٥٠ | ng/mL | ١٥ - ١٥٠\n" +
+            "الكوليسترول عالي الكثافة | ٥٥ | mg/dL | ٤٠ - ٦٠"
+        )
+        assertEquals(4, rows.size)
+        assertTrue(rows.any { it.testName == "Hematocrit" && it.value == 42.0 })
+        assertTrue(rows.any { it.testName == "Sodium" && it.value == 140.0 })
+        assertTrue(rows.any { it.testName == "Ferritin" && it.value == 50.0 })
+        assertTrue(rows.any { it.testName == "HDL Cholesterol" && it.value == 55.0 })
+    }
+
+    @Test
+    fun mapsArabicAnalyteWhenOcrAddsEnglishAbbreviationOnSameLabel() {
+        val rows = LabReportParser.parse(
+            "الهيموجلوبين Hb | ١٣٫٢ | g/dL | ١٢ - ١٦"
+        )
+        assertEquals(1, rows.size)
+        assertEquals("Hemoglobin", rows.single().testName)
+        assertEquals(13.2, rows.single().value!!, 0.0001)
+    }
+
 }

@@ -1093,5 +1093,6 @@
     <string name="settings_member_current">Currently open medical file</string>
     <string name="settings_member_selected">Selected</string>
     <string name="settings_member_switch">Open file</string>
+    <string name="settings_member_delete">Delete</string>
     <string name="settings_manage_members">Add or edit people</string>
 </resources>

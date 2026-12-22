@@ -421,14 +421,9 @@ private fun SehatiApp(
         quickAddLab = false
         quickDoseId = null
         if (screen == Screen.DETAILS) {
-            // A patient profile always returns directly to the family list,
-            // even if a previously focused record id is still present.
-            selectedId = null
-            selectedMemberSnapshot = null
-            focusedRecordId = null
-            focusedRecordKind = null
-            focusFromTimeline = false
-            screen = Screen.MEMBERS
+            // The profile is a terminal destination for the back control.
+            // Family switching is available only through Settings > Family Members.
+            // Stay in this member profile and do not clear the selected member.
         } else if (focusedRecordId != null) {
             focusedRecordId = null
             focusedRecordKind = null
@@ -439,7 +434,7 @@ private fun SehatiApp(
             focusFromTimeline = false
         } else screen = when (screen) {
             Screen.FORM -> if (editingId == null) Screen.MEMBERS else Screen.DETAILS
-            Screen.DETAILS -> Screen.MEMBERS
+            Screen.DETAILS -> Screen.DETAILS
             Screen.ALLERGIES, Screen.LAB_RESULTS, Screen.HEALTH_RECORDS -> Screen.DETAILS
             Screen.MEDICATIONS -> if (medicationOpenedFromSettings) {
                 medicationOpenedFromSettings = false

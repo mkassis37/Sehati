@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.mkassis37.sehati.BuildConfig
+import com.mkassis37.sehati.R
 import com.mkassis37.sehati.data.EncryptedBackup
 import java.time.Instant
 import java.time.LocalTime

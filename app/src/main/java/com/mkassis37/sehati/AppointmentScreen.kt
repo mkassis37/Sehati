@@ -93,7 +93,7 @@ internal fun AppointmentScreen(
     val day = LocalDate.parse(selectedDay)
     val weekStart = day.with(WeekFields.of(locale).dayOfWeek(), 1)
     val monthStart = day.withDayOfMonth(1)
-    val monthGridStart = monthStart.with(WeekFields.of(arabicLocale).dayOfWeek(), 1)
+    val monthGridStart = monthStart.with(WeekFields.of(locale).dayOfWeek(), 1)
     val groups = appointments.groupBy { it.date }
     val visible = if (focusedId != null) appointments else when (view) {
         CalendarView.MONTH, CalendarView.DAY -> groups[selectedDay].orEmpty()
@@ -149,7 +149,7 @@ internal fun AppointmentScreen(
                 item {
                     Row(Modifier.fillMaxWidth()) {
                         repeat(7) { offset ->
-                            val label = start.plusDays(offset.toLong()).format(DateTimeFormatter.ofPattern("EEE", arabicLocale))
+                            val label = start.plusDays(offset.toLong()).format(DateTimeFormatter.ofPattern("EEE", locale))
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(label, style = MaterialTheme.typography.labelSmall)
                             }

@@ -1087,4 +1087,12 @@
     <string name="update_integrity_failed">فشل التحقق من سلامة APK.</string>
     <string name="update_verified_install">تم التحقق من سلامة التحديث وتوقيعه. أكمل التثبيت من شاشة أندرويد.</string>
     <string name="update_connection_failed">تعذر الاتصال بخدمة الإصدارات.</string>
+    <string name="settings_members">الأفراد</string>
+    <string name="settings_members_desc">اختيار الملف الطبي النشط وإدارة ملفات العائلة.</string>
+    <string name="settings_members_description">اختاري الملف الطبي الذي تريدين فتحه. سيفتح التطبيق هذا الملف تلقائياً في المرة القادمة.</string>
+    <string name="settings_members_empty">لا توجد ملفات أفراد بعد.</string>
+    <string name="settings_member_current">الملف الطبي المفتوح حالياً</string>
+    <string name="settings_member_selected">محدد</string>
+    <string name="settings_member_switch">فتح الملف</string>
+    <string name="settings_manage_members">إضافة أو تعديل الأفراد</string>
 </resources>

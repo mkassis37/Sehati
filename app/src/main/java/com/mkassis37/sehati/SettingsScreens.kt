@@ -184,6 +184,7 @@ internal fun SettingsSectionScreen(
     selectedMemberId: Long?,
     onSelectMember: (Long) -> Unit,
     onManageMembers: () -> Unit,
+    onDeleteMember: (FamilyMember) -> Unit,
     onOpenMedications: () -> Unit,
     onChooseMember: () -> Unit,
     modifier: Modifier = Modifier
@@ -195,7 +196,7 @@ internal fun SettingsSectionScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         when (section) {
-            SettingsSection.MEMBERS -> MembersSettingsSection(members, selectedMemberId, onSelectMember, onManageMembers)
+            SettingsSection.MEMBERS -> MembersSettingsSection(members, selectedMemberId, onSelectMember, onManageMembers, onDeleteMember)
             SettingsSection.APPEARANCE -> AppearanceSettingsSection(
                 settings = appearance,
                 onPaletteSelected = onPaletteSelected,
@@ -226,8 +227,10 @@ private fun MembersSettingsSection(
     members: List<FamilyMember>,
     selectedMemberId: Long?,
     onSelectMember: (Long) -> Unit,
-    onManageMembers: () -> Unit
+    onManageMembers: () -> Unit,
+    onDeleteMember: (FamilyMember) -> Unit
 ) {
+    var memberPendingDelete by remember { mutableStateOf<FamilyMember?>(null) }
     InfoCard(stringResource(R.string.settings_members)) {
         Text(stringResource(R.string.settings_members_description), style = MaterialTheme.typography.bodySmall)
         if (members.isEmpty()) {
@@ -250,6 +253,9 @@ private fun MembersSettingsSection(
                     } else {
                         TextButton(onClick = { onSelectMember(member.id) }) { Text(stringResource(R.string.settings_member_switch)) }
                     }
+                    TextButton(onClick = { memberPendingDelete = member }) {
+                        Text(stringResource(R.string.settings_member_delete), color = MaterialTheme.colorScheme.error)
+                    }
                 }
                 HorizontalDivider()
             }
@@ -257,6 +263,22 @@ private fun MembersSettingsSection(
         OutlinedButton(onClick = onManageMembers, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.settings_manage_members))
         }
+    }
+    memberPendingDelete?.let { member ->
+        AlertDialog(
+            onDismissRequest = { memberPendingDelete = null },
+            title = { Text(stringResource(R.string.main_confirm_delete_profile)) },
+            text = { Text(stringResource(R.string.main_delete_profile_warning, member.fullName)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    memberPendingDelete = null
+                    onDeleteMember(member)
+                }) { Text(stringResource(R.string.settings_member_delete), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { memberPendingDelete = null }) { Text(stringResource(R.string.common_cancel)) }
+            }
+        )
     }
 }
 

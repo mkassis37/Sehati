@@ -201,7 +201,7 @@ private fun SehatiApp(
     val savedMemberIdAtLaunch = remember {
         memberSelectionPreferences.getLong("last_opened_member_id", -1L).takeIf { it != -1L }
     }
-    var screen by rememberSaveable { mutableStateOf(if (savedMemberIdAtLaunch != null) Screen.DETAILS else Screen.MEMBERS) }
+    var screen by remember { mutableStateOf(if (savedMemberIdAtLaunch != null) Screen.DETAILS else Screen.MEMBERS) }
     var settingsSection by rememberSaveable { mutableStateOf<SettingsSection?>(null) }
     var medicationOpenedFromSettings by rememberSaveable { mutableStateOf(false) }
     var lastBackupAt by remember { mutableStateOf(backupStatusStore.lastSuccessAt) }
@@ -279,7 +279,7 @@ private fun SehatiApp(
     var focusedRecordKind by rememberSaveable { mutableStateOf<String?>(null) }
     var quickAddLab by rememberSaveable { mutableStateOf(false) }
     var quickDoseId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var selectedId by rememberSaveable { mutableStateOf(savedMemberIdAtLaunch) }
+    var selectedId by remember { mutableStateOf(savedMemberIdAtLaunch) }
     LaunchedEffect(members) {
         if (members.isNotEmpty()) {
             val savedMemberId = selectedId

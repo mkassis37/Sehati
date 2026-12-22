@@ -170,6 +170,8 @@ private fun SehatiApp(
     val dao = db.medicalDao()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val pinNegativeButtonText = stringResource(R.string.main_use_pin)
+    val english = SehatiLocaleManager.isEnglish(context)
     val reminders = remember(context, db) { MedicalReminders(context, db) }
     LaunchedEffect(reminders) {
         db.invalidationTrackerFlow("medication_records", "medical_appointments", "dose_logs").collect {
@@ -473,7 +475,7 @@ private fun SehatiApp(
                         .setTitle(getString(R.string.main_open_app))
                         .setSubtitle(getString(R.string.main_verify_identity))
                         .setAllowedAuthenticators(authenticators)
-                    if (Build.VERSION.SDK_INT < 30) promptInfo.setNegativeButtonText(stringResource(R.string.main_use_pin))
+                    if (Build.VERSION.SDK_INT < 30) promptInfo.setNegativeButtonText(pinNegativeButtonText)
                     prompt.authenticate(promptInfo.build())
                 }
             }
@@ -807,7 +809,7 @@ private fun SehatiApp(
                     person = selected.fullName,
                     records = reportRecords(selected, allergies, labResults, medications, appointments,
                         medicalDocuments, conditions, procedures, historyEvents, familyHistory, measurements,
-                        english = selectedLanguage == AppLanguage.ENGLISH),
+                        english = english),
                     actions = reportActions,
                     modifier = Modifier.padding(padding)
                 )
@@ -1476,6 +1478,7 @@ internal fun String.ageOnDate(today: LocalDate = LocalDate.now()): Int? = runCat
 
 @Composable
 private fun LockScreen(store: AppLockStore, onUnlocked: () -> Unit, biometricAvailable: Boolean, onBiometric: () -> Unit) {
+    val context = LocalContext.current
     var pin by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
     var remainingLock by remember { mutableLongStateOf(store.remainingLockMillis()) }
@@ -1504,6 +1507,7 @@ private fun LockScreen(store: AppLockStore, onUnlocked: () -> Unit, biometricAva
 
 @Composable
 private fun PinSetupDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    val context = LocalContext.current
     var first by remember { mutableStateOf("") }
     var second by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }

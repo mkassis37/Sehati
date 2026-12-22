@@ -219,7 +219,6 @@ internal class DocumentScannerActivity : ComponentActivity() {
                             val removed = pages.removeAt(index)
                             removed.file.delete()
                             removed.sourceFile.delete()
-                            removed.thumbnail.recycle()
                         }
                     },
                     onCornersChanged = { draftCorners = it },
@@ -458,7 +457,8 @@ internal class DocumentScannerActivity : ComponentActivity() {
                 if (draftOwnsSourceFile) draftSourceFile?.delete()
                 draftSourceFile = rotated.first
                 draftOwnsSourceFile = true
-                bitmap.recycle()
+                // Compose may still be drawing the previous draft bitmap. Drop the reference
+                // without recycling it synchronously; the old bitmap is reclaimed by GC.
                 draftBitmap = rotated.second
                 draftCorners = fullPageCorners()
                 draftMessage = getString(R.string.scan_rotate_success)
@@ -518,7 +518,6 @@ internal class DocumentScannerActivity : ComponentActivity() {
                         ?: throw IllegalStateException(getString(R.string.scan_page_missing))
                     pages[targetIndex] = replacement
                     old.file.delete()
-                    old.thumbnail.recycle()
                     if (old.sourceFile != sourceFile) old.sourceFile.delete()
                 }
                 draftOwnsSourceFile = false
@@ -544,7 +543,8 @@ internal class DocumentScannerActivity : ComponentActivity() {
     private fun clearDraft(deleteOwnedSource: Boolean) {
         val source = draftSourceFile
         if (deleteOwnedSource && draftOwnsSourceFile) source?.delete()
-        draftBitmap?.recycle()
+        // The draft bitmap may still be referenced by a Compose painter for the current frame.
+        // Clear the state and let GC reclaim it instead of recycling during drawing.
         draftBitmap = null
         draftSourceFile = null
         draftCorners = fullPageCorners()
@@ -635,7 +635,6 @@ internal class DocumentScannerActivity : ComponentActivity() {
         pages.forEach { page ->
             page.file.delete()
             page.sourceFile.delete()
-            page.thumbnail.recycle()
         }
         pages.clear()
         // The PDF is intentionally retained only after a successful result. The caller

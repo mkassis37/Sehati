@@ -75,14 +75,13 @@ internal fun mergeLabOcrTokens(tokens: List<LabOcrToken>): String {
 
     return rows.sortedBy { row -> row.map { it.centerY }.average() }.joinToString("\n") { row ->
         val arabicTokens = row.filter { it.isArabic }
-        val latinTokens = row.filterNot { it.isArabic }
-
-        // The two OCR engines may interpret the same English glyphs differently.
-        // Never splice Arabic-engine guesses into an English/Latin row: doing so
-        // corrupts test names, values and units. Arabic text on its own visual
-        // row is retained, so genuine Arabic comments remain available.
-        val rowTokens = if (latinTokens.isNotEmpty()) latinTokens else arabicTokens
-        val rightToLeft = latinTokens.isEmpty() && arabicTokens.isNotEmpty()
+        // Arabic OCR contributes analyte names while ML Kit contributes Latin
+        // abbreviations, values and units. Keep both engines' tokens on mixed
+        // rows; dropping Arabic tokens here used to erase Arabic test names.
+        val rowTokens = row.distinctBy { token ->
+            listOf(token.text.trim().lowercase(), token.left / 4, token.top / 4)
+        }
+        val rightToLeft = arabicTokens.isNotEmpty()
         val ordered = if (rightToLeft) rowTokens.sortedByDescending { it.left }
             else rowTokens.sortedBy { it.left }
         if (ordered.isEmpty()) return@joinToString ""

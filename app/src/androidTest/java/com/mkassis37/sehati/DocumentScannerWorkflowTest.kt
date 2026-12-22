@@ -98,7 +98,7 @@ class DocumentScannerWorkflowTest {
         }
     }
 
-    private fun captureCurrentCameraPage(context) {
+    private fun captureCurrentCameraPage(context: Context) {
         // CameraX binds asynchronously; the shutter remains disabled until ImageCapture is ready.
         composeRule.waitUntil(timeoutMillis = 60_000) {
             runCatching {
@@ -109,7 +109,7 @@ class DocumentScannerWorkflowTest {
         waitForCropReview(context)
     }
 
-    private fun waitForCropReview(context) {
+    private fun waitForCropReview(context: Context) {
         composeRule.waitUntil(timeoutMillis = 90_000) {
             composeRule.onAllNodesWithText(context.getString(R.string.scan_apply_crop)).fetchSemanticsNodes().isNotEmpty()
         }

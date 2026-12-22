@@ -420,7 +420,16 @@ private fun SehatiApp(
     val navigateBack: () -> Unit = {
         quickAddLab = false
         quickDoseId = null
-        if (focusedRecordId != null) {
+        if (screen == Screen.DETAILS) {
+            // A patient profile always returns directly to the family list,
+            // even if a previously focused record id is still present.
+            selectedId = null
+            selectedMemberSnapshot = null
+            focusedRecordId = null
+            focusedRecordKind = null
+            focusFromTimeline = false
+            screen = Screen.MEMBERS
+        } else if (focusedRecordId != null) {
             focusedRecordId = null
             focusedRecordKind = null
             if (focusFromTimeline) {
@@ -430,11 +439,7 @@ private fun SehatiApp(
             focusFromTimeline = false
         } else screen = when (screen) {
             Screen.FORM -> if (editingId == null) Screen.MEMBERS else Screen.DETAILS
-            Screen.DETAILS -> {
-                selectedId = null
-                selectedMemberSnapshot = null
-                Screen.MEMBERS
-            }
+            Screen.DETAILS -> Screen.MEMBERS
             Screen.ALLERGIES, Screen.LAB_RESULTS, Screen.HEALTH_RECORDS -> Screen.DETAILS
             Screen.MEDICATIONS -> if (medicationOpenedFromSettings) {
                 medicationOpenedFromSettings = false
@@ -522,6 +527,11 @@ private fun SehatiApp(
                 editingId = null
                 screen = Screen.FORM
             }, { member ->
+                // Starting a fresh member profile must not inherit search/timeline
+                // record focus from an earlier navigation path.
+                focusedRecordId = null
+                focusedRecordKind = null
+                focusFromTimeline = false
                 selectedMemberSnapshot = member
                 selectedId = member.id
                 screen = Screen.DETAILS

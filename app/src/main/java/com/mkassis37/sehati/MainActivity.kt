@@ -472,8 +472,8 @@ private fun SehatiApp(
                             }
                         })
                     val promptInfo = BiometricPrompt.PromptInfo.Builder()
-                        .setTitle(getString(R.string.main_open_app))
-                        .setSubtitle(getString(R.string.main_verify_identity))
+                        .setTitle(context.getString(R.string.main_open_app))
+                        .setSubtitle(context.getString(R.string.main_verify_identity))
                         .setAllowedAuthenticators(authenticators)
                     if (Build.VERSION.SDK_INT < 30) promptInfo.setNegativeButtonText(pinNegativeButtonText)
                     prompt.authenticate(promptInfo.build())

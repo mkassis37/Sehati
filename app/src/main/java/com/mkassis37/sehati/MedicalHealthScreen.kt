@@ -180,7 +180,7 @@ internal fun MedicalHealthScreen(
                 MeasurementTrendChart(stringResource(R.string.mh_weight), measurements.mapNotNull { row -> row.weightKg?.let { row.measuredOn to it } }, "kg")
                 MeasurementTrendChart(stringResource(R.string.mh_height), measurements.mapNotNull { row -> row.heightCm?.let { row.measuredOn to it } }, "cm")
                 RecordListPanel(stringResource(R.string.mh_height_weight), stringResource(R.string.mh_measurements_note), measurements,
-                    titleOf = { "${it.measuredOn.toDisplayDate()} • ${it.heightCm?.let { v -> context.getString(R.string.mh_height_value, v.toString()) } ?: "${stringResource(R.string.mh_height)} —"} • ${it.weightKg?.let { v -> context.getString(R.string.mh_weight_value, v.toString()) } ?: "${stringResource(R.string.mh_weight)} —"}" },
+                    titleOf = { "${it.measuredOn.toDisplayDate()} • ${it.heightCm?.let { v -> context.getString(R.string.mh_height_value, v.toString()) } ?: "${context.getString(R.string.mh_height)} —"} • ${it.weightKg?.let { v -> context.getString(R.string.mh_weight_value, v.toString()) } ?: "${context.getString(R.string.mh_weight)} —"}" },
                     detailOf = { it.notes }, add = { editor = EditorState("measurement", null) }, edit = { editor = EditorState("measurement", it.id) },
                     delete = { row -> scope.launch { onDeleteMeasurement(row.id) } }, modifier = Modifier.weight(1f))
             }
@@ -279,6 +279,7 @@ private fun ProfileInfoLine(label: String, value: String) {
 
 @Composable
 private fun SummaryPanel(member: FamilyMember, conditions: List<ChronicCondition>, allergies: List<AllergyRecord>, measurements: List<BodyMeasurement>, onEditEmergency: () -> Unit, onGo: (Int) -> Unit) {
+    val context = LocalContext.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.mh_profile_title, member.fullName), style = MaterialTheme.typography.headlineSmall)
         Card(Modifier.fillMaxWidth()) {
@@ -320,7 +321,7 @@ private fun SummaryPanel(member: FamilyMember, conditions: List<ChronicCondition
         val activeConditions = conditions.filter { it.status != "متوقف" }
         if (activeConditions.isNotEmpty()) Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) {
             Text(stringResource(R.string.mh_important_conditions), style = MaterialTheme.typography.titleMedium)
-            activeConditions.forEach { Text("${it.name} — ${medicalChoiceLabel(it.status, LocalContext.current)}") }
+            activeConditions.forEach { Text("${it.name} — ${medicalChoiceLabel(it.status, context)}") }
         } }
         Button(onClick = onEditEmergency, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.mh_open_emergency)) }
         listOf(stringResource(R.string.mh_tab_conditions) to 1, stringResource(R.string.mh_tab_procedures) to 2, stringResource(R.string.mh_tab_history) to 3, stringResource(R.string.mh_tab_family) to 4, stringResource(R.string.mh_tab_measurements) to 5, stringResource(R.string.mh_tab_timeline) to 7).forEach { (title, index) ->

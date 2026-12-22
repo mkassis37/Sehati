@@ -2,7 +2,7 @@ name: Android CI
 
 on:
   push:
-    branches: [main, "restore/v0.4.6-stable", "feature/full-english-global-labs-settings-grid"]
+    branches: [main, "restore/v0.4.6-stable", "feature/full-english-global-labs-settings-grid", "feature/remember-last-member-scanner-fix"]
   pull_request:
     branches: [main, "upgrade/android-api-36"]
   workflow_dispatch:

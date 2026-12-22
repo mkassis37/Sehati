@@ -526,7 +526,7 @@ private fun SehatiApp(
                 }
             },
             navigationIcon = {
-                if (screen != Screen.MEMBERS) {
+                if (screen != Screen.MEMBERS && screen != Screen.DETAILS) {
                     IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.main_back))
                     }
@@ -579,26 +579,7 @@ private fun SehatiApp(
                     appointmentCount = appointments.size,
                     onDocuments = { screen = Screen.DOCUMENTS },
                     onReports = { screen = Screen.REPORTS },
-                    onDelete = {
-                        scope.launch {
-                            try {
-                                val removedDocuments = db.deleteMemberAndRecords(selected.id)
-                                memberSelectionPreferences.edit().remove("last_opened_member_id").apply()
-                                selectedId = null
-                                screen = Screen.MEMBERS
-                                val cleanupFailed = removedDocuments.map { document ->
-                                    runCatching {
-                                        documentStore.clearTemporaryPdf(document.id)
-                                        documentStore.delete(document)
-                                    }.isFailure
-                                }.any { it }
-                                val message = if (cleanupFailed) context.getString(R.string.main_member_deleted_cleanup_warning) else context.getString(R.string.main_member_deleted)
-                                android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
-                            } catch (_: Exception) {
-                                android.widget.Toast.makeText(context, context.getString(R.string.main_member_delete_failed), android.widget.Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    }, modifier = Modifier.padding(padding))
+                    modifier = Modifier.padding(padding))
             } else if (selectedId == null) {
                 MembersScreen(members, { editingId = null; screen = Screen.FORM },
                     { selectedId = it; screen = Screen.DETAILS }, Modifier.padding(padding))
@@ -799,6 +780,27 @@ private fun SehatiApp(
                     onManageMembers = {
                         settingsSection = null
                         screen = Screen.MEMBERS
+                    },
+                    onDeleteMember = { member ->
+                        scope.launch {
+                            try {
+                                val removedDocuments = db.deleteMemberAndRecords(member.id)
+                                if (selectedId == member.id) {
+                                    memberSelectionPreferences.edit().remove("last_opened_member_id").apply()
+                                    selectedId = null
+                                }
+                                val cleanupFailed = removedDocuments.map { document ->
+                                    runCatching {
+                                        documentStore.clearTemporaryPdf(document.id)
+                                        documentStore.delete(document)
+                                    }.isFailure
+                                }.any { it }
+                                val message = if (cleanupFailed) context.getString(R.string.main_member_deleted_cleanup_warning) else context.getString(R.string.main_member_deleted)
+                                android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
+                            } catch (_: Exception) {
+                                android.widget.Toast.makeText(context, context.getString(R.string.main_member_delete_failed), android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        }
                     },
                     onOpenMedications = {
                         if (selected != null) {

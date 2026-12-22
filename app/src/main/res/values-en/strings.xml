@@ -1086,4 +1086,12 @@
     <string name="update_integrity_failed">APK integrity verification failed.</string>
     <string name="update_verified_install">The update integrity and signature were verified. Complete installation in the Android installer.</string>
     <string name="update_connection_failed">Could not connect to the releases service.</string>
+    <string name="settings_members">People</string>
+    <string name="settings_members_desc">Choose the active medical file and manage family profiles.</string>
+    <string name="settings_members_description">Choose the medical file to open. The app will open this file automatically next time.</string>
+    <string name="settings_members_empty">No family profiles yet.</string>
+    <string name="settings_member_current">Currently open medical file</string>
+    <string name="settings_member_selected">Selected</string>
+    <string name="settings_member_switch">Open file</string>
+    <string name="settings_manage_members">Add or edit people</string>
 </resources>

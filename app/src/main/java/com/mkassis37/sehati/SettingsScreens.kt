@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Medication
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.SystemUpdateAlt
 import androidx.compose.material3.Button
@@ -48,6 +49,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mkassis37.sehati.data.EncryptedBackup
+import com.mkassis37.sehati.data.FamilyMember
 import com.mkassis37.sehati.drive.DriveAuthorization
 import com.mkassis37.sehati.drive.DriveSettings
 import com.mkassis37.sehati.reminders.MedicalReminders
@@ -61,6 +63,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 internal enum class SettingsSection(val titleRes: Int, val subtitleRes: Int) {
+    MEMBERS(R.string.settings_members, R.string.settings_members_desc),
     APPEARANCE(R.string.settings_appearance, R.string.settings_appearance_desc),
     LANGUAGE(R.string.settings_language, R.string.settings_language_desc),
     SECURITY(R.string.settings_security, R.string.settings_security_desc),
@@ -128,6 +131,7 @@ private fun SettingsNavigationCard(section: SettingsSection, onClick: () -> Unit
 }
 
 private fun SettingsSection.icon(): ImageVector = when (this) {
+    SettingsSection.MEMBERS -> Icons.Outlined.People
     SettingsSection.APPEARANCE -> Icons.Outlined.Palette
     SettingsSection.LANGUAGE -> Icons.Outlined.Language
     SettingsSection.SECURITY -> Icons.Outlined.Security
@@ -176,6 +180,10 @@ internal fun SettingsSectionScreen(
     updateBusy: Boolean,
     onCheckUpdates: () -> Unit,
     selectedMemberName: String?,
+    members: List<FamilyMember>,
+    selectedMemberId: Long?,
+    onSelectMember: (Long) -> Unit,
+    onManageMembers: () -> Unit,
     onOpenMedications: () -> Unit,
     onSelectMember: () -> Unit,
     modifier: Modifier = Modifier
@@ -187,6 +195,7 @@ internal fun SettingsSectionScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         when (section) {
+            SettingsSection.MEMBERS -> MembersSettingsSection(members, selectedMemberId, onSelectMember, onManageMembers)
             SettingsSection.APPEARANCE -> AppearanceSettingsSection(
                 settings = appearance,
                 onPaletteSelected = onPaletteSelected,
@@ -208,6 +217,45 @@ internal fun SettingsSectionScreen(
             SettingsSection.ABOUT -> AboutSection()
             SettingsSection.SUPPORT -> SupportSection()
             SettingsSection.DIAGNOSTICS -> DiagnosticsSection(backupLastSuccessAt)
+        }
+    }
+}
+
+@Composable
+private fun MembersSettingsSection(
+    members: List<FamilyMember>,
+    selectedMemberId: Long?,
+    onSelectMember: (Long) -> Unit,
+    onManageMembers: () -> Unit
+) {
+    InfoCard(stringResource(R.string.settings_members)) {
+        Text(stringResource(R.string.settings_members_description), style = MaterialTheme.typography.bodySmall)
+        if (members.isEmpty()) {
+            Text(stringResource(R.string.settings_members_empty), style = MaterialTheme.typography.bodyMedium)
+        } else {
+            members.forEach { member ->
+                Row(
+                    Modifier.fillMaxWidth().clickable { onSelectMember(member.id) }.padding(vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(member.fullName, style = MaterialTheme.typography.titleSmall)
+                        if (member.id == selectedMemberId) {
+                            Text(stringResource(R.string.settings_member_current), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                    if (member.id == selectedMemberId) {
+                        Text(stringResource(R.string.settings_member_selected), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                    } else {
+                        TextButton(onClick = { onSelectMember(member.id) }) { Text(stringResource(R.string.settings_member_switch)) }
+                    }
+                }
+                HorizontalDivider()
+            }
+        }
+        OutlinedButton(onClick = onManageMembers, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.settings_manage_members))
         }
     }
 }

@@ -1057,10 +1057,8 @@ private fun MemberDetailsScreen(
     appointmentCount: Int,
     onDocuments: () -> Unit,
     onReports: () -> Unit,
-    onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var showDeleteConfirmation by rememberSaveable(member.id) { mutableStateOf(false) }
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -1146,19 +1144,7 @@ private fun MemberDetailsScreen(
                 }
             }
         }
-        OutlinedButton(
-            onClick = { showDeleteConfirmation = true },
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
-        ) { Text(stringResource(R.string.main_delete_profile)) }
     }
-    if (showDeleteConfirmation) AlertDialog(
-        onDismissRequest = { showDeleteConfirmation = false },
-        title = { Text(stringResource(R.string.main_confirm_delete_profile)) },
-        text = { Text(stringResource(R.string.main_delete_profile_warning, member.fullName)) },
-        confirmButton = { TextButton(onClick = { showDeleteConfirmation = false; onDelete() }) { Text(stringResource(R.string.common_delete_permanently)) } },
-        dismissButton = { TextButton(onClick = { showDeleteConfirmation = false }) { Text(stringResource(R.string.common_cancel)) } }
-    )
 }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -1628,7 +1628,7 @@ private fun CropEditorDialog(
                                 modifier = Modifier.weight(1f).fillMaxHeight(),
                                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 2.dp)
                             ) {
-                                Text(group.label, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                Text(stringResource(group.labelRes), style = MaterialTheme.typography.labelSmall, maxLines = 1)
                             }
                         }
                     }
@@ -1801,7 +1801,7 @@ private fun CameraXPreview(
                     )
                     onCaptureReady(imageCapture)
                 } catch (_: Exception) {
-                    onError(getString(R.string.scan_camera_setup_failed))
+                    onError(context.getString(R.string.scan_camera_setup_failed))
                 }
             }
         }, ContextCompat.getMainExecutor(context))
